@@ -1,0 +1,47 @@
+{
+  "selected_segment": "69363",
+  "status_sample_rows": 2150,
+  "los_sample_rows": 42,
+  "los_total_rows": 33441,
+  "los_segments": 10027,
+  "los_label_counts": {
+    "A": 13278,
+    "B": 4700,
+    "C": 3839,
+    "D": 3707,
+    "E": 3828,
+    "F": 4089
+  },
+  "status_duplicate_key_extra_rows": 0,
+  "los_rows_matching_utc_status_bin": 33441,
+  "los_rows_matching_local_status_bin": 177,
+  "timezone_note": "Bin matches are evidence of alignment, not source documentation of timezone.",
+  "best_los_candidate_by_pairs": {
+    "segment_id": "47407",
+    "street_name": "Đường Lý Thường Kiệt",
+    "rows": 54,
+    "days_source_calendar": 16,
+    "first_slot_timezone_unverified": "2020-08-02T23:30:00",
+    "last_slot_timezone_unverified": "2021-04-14T01:00:00",
+    "pairs_30min": 34,
+    "pairs_60min": 24,
+    "occupied_bin_fraction": 0.004428
+  },
+  "selected_segment_endpoints": {
+    "s_node_id": {
+      "_id": "2210869161",
+      "long": "106.6159407",
+      "lat": "10.8434268"
+    },
+    "e_node_id": {
+      "_id": "1611021940",
+      "long": "106.6152871",
+      "lat": "10.8429984"
+    }
+  },
+  "sample_los_counts": {
+    "A": 32,
+    "F": 10
+  },
+  "gate": "BLOCKED_PENDING_SOURCE_VALIDATION"
+}
