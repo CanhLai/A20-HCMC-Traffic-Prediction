@@ -17,6 +17,6 @@ $python = '.\.venv\Scripts\python.exe'
 
 Chọn một thư mục đầu ra mới mỗi lần chạy. Với fixture, pipeline xuất `synthetic_predictions.csv` và `synthetic_metrics.csv`, gắn nhãn **SYNTHETIC TEST RESULT**. Thư mục ví dụ nằm trong `.venv/` để Git bỏ qua artifact. Chỉ dùng kết quả này để kiểm tra pipeline.
 
-Khi có dữ liệu bàn giao, thay `--input` bằng đường dẫn CSV của Thịnh, đặt cutoff theo kỳ dữ liệu, chọn horizon có nhãn và `--mode route_eta_proxy` hoặc `--mode segment_eta_proxy` theo Gate. Xem [yêu cầu dữ liệu](ML_DATA_REQUIREMENTS.md) và [thiết kế baseline](../reports/model_design.md).
+Dùng [lệnh tạo CSV demo Day 2](ML_DAY2_DEMO_HANDOFF.md) để chạy Historical Median và XGBoost trên cùng holdout. Chạy cả hai bộ test bằng `python -m pytest -q tests/test_ml_day1.py tests/test_ml_day2.py` trong môi trường ML.
 
-Ngày 10/11 cần xác nhận Gate, đo baseline trên dữ liệu thật nếu có nhãn phù hợp, huấn luyện và so sánh XGBoost nếu điều kiện dữ liệu đáp ứng, rồi bàn giao predictions/metrics cho Khoa. Nếu Gate chỉ cho tốc độ hoặc LOS, chuyển target và metric theo hợp đồng trước khi tích hợp.
+Sau khi xác nhận Gate, dùng [hướng dẫn dữ liệu thật](ML_REAL_DATA_HANDOFF.md) để chọn mode, cutoff, horizon và truyền `--label-delay-min` đã xác minh. [Yêu cầu dữ liệu](ML_DATA_REQUIREMENTS.md) mô tả mapping và [thiết kế Day 1](../reports/model_design.md) mô tả baseline.

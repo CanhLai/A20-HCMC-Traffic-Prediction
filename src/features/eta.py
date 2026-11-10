@@ -76,14 +76,17 @@ def align_horizon(series: pd.DataFrame, horizon_min: int) -> tuple[pd.DataFrame,
 
 
 def temporal_split(
-    aligned: pd.DataFrame, cutoff: pd.Timestamp
+    aligned: pd.DataFrame, cutoff: pd.Timestamp, *, label_delay_min: int = 0
 ) -> tuple[pd.DataFrame, pd.DataFrame, int]:
-    """Drop training candidates whose label reaches the test period."""
+    """Keep only labels available strictly before the test cutoff."""
     if pd.isna(cutoff) or cutoff.tzinfo is None:
         raise ValueError("cutoff must be a timezone-aware timestamp")
+    if label_delay_min < 0:
+        raise ValueError("label_delay_min must be nonnegative")
     ordered = aligned.sort_values(["issued_at", "route_id"])
     before_cutoff = ordered["issued_at"] < cutoff
-    train = ordered.loc[before_cutoff & (ordered["target_at"] < cutoff)].copy()
+    label_available_at = ordered["target_at"] + pd.Timedelta(minutes=label_delay_min)
+    train = ordered.loc[before_cutoff & (label_available_at < cutoff)].copy()
     test = ordered.loc[~before_cutoff].copy()
     if train.empty or test.empty:
         raise ValueError("Temporal split has an empty train or test set; check cutoff and horizon coverage")
