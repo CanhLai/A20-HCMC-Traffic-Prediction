@@ -1,0 +1,9 @@
+model_name,mode,horizon_min,split,metric_name,metric_value,unit,n_samples,result_status
+historical_median,route_eta_proxy,30,test,MAE,0.982641791044776,minutes,335,SYNTHETIC — NOT FOR EVALUATION
+historical_median,route_eta_proxy,30,test,peak_hour_MAE,0.9824999999999999,minutes,56,SYNTHETIC — NOT FOR EVALUATION
+xgboost,route_eta_proxy,30,test,MAE,0.9795126149191783,minutes,335,SYNTHETIC — NOT FOR EVALUATION
+xgboost,route_eta_proxy,30,test,peak_hour_MAE,0.9886840316227504,minutes,56,SYNTHETIC — NOT FOR EVALUATION
+historical_median,route_eta_proxy,60,test,MAE,0.9826047904191614,minutes,334,SYNTHETIC — NOT FOR EVALUATION
+historical_median,route_eta_proxy,60,test,peak_hour_MAE,0.9824999999999999,minutes,56,SYNTHETIC — NOT FOR EVALUATION
+xgboost,route_eta_proxy,60,test,MAE,0.9757486130948549,minutes,334,SYNTHETIC — NOT FOR EVALUATION
+xgboost,route_eta_proxy,60,test,peak_hour_MAE,0.9870543725149972,minutes,56,SYNTHETIC — NOT FOR EVALUATION
