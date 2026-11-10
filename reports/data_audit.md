@@ -1,4 +1,38 @@
-# Data audit — bản nháp kiểm tra file thật
+# Data audit — kết luận xác minh ngày 10/11/2026
+
+## Quyết định hiện hành
+
+**Data Gate C / segment_los: chọn hướng prototype LOS; không phê duyệt ETA proxy hoặc target tốc độ từ bản xuất hiện tại.** Đánh giá dự báo thật vẫn **BLOCKED** vì chưa xác minh cận trên độ trễ nhãn và chất lượng đo. Không tự đặt delay=0. Metric học thuật hiện N/A; Lai cần nhánh classification nếu tiếp tục LOS, không đưa bảng này vào CLI ETA/XGBRegressor hiện tại.
+
+| Câu hỏi của nhóm | Kết luận và bằng chứng |
+|---|---|
+| velocity_raw có đơn vị gì? | Code BKTraffic hỗ trợ quy ước **km/h**, nhưng file v3 chỉ xác nhận đây là tốc độ được báo cáo. Chưa chứng minh đúng bản code triển khai lịch sử hoặc mọi dòng là phép đo tin cậy. |
+| 1 và 197 là gì? | Giá trị số trong report, không có bằng chứng là mã LOS/missing. Có 21.235 dòng bằng 1 và 9 dòng bằng 197. Không thể xác nhận đó là tốc độ thật; cả hai ngoài bước lọc tham chiếu 5–80 của BKTraffic. Không tự xóa/đổi giá trị. |
+| length_raw=85? | **85 mét = 0,085 km.** File mô tả Kaggle v3 xác nhận mét; segments.csv lịch sử khớp byte với local. Tọa độ hai đầu cho khoảng cách xấp xỉ 85,815 m. |
+| period_raw? | **Đầu khung 30 phút theo UTC** cho train.csv hiện tại. Toàn bộ 33.441 khóa bằng tập khóa trạng thái floor UTC; giả thuyết local/đầu hoặc UTC/cuối không khớp. Chuẩn hóa observed_at = cuối khung, đổi sang +07:00. |
+| Tính ETA hợp lệ được chưa? | Chưa. Đơn vị không đủ bảo đảm chất lượng tốc độ, thời điểm đo, đồng bộ tuyến, phép tổng hợp và độ trễ. Dùng LOS nguồn cho prototype có giới hạn; chưa báo kết quả dự báo thực địa. |
+
+Bằng chứng gốc, URL cố định, phân biệt xác nhận/suy luận và giới hạn: **[source_validation.md](source_validation.md)**. Quyết định máy đọc: [data_gate_decision.json](data_gate_decision.json).
+
+### File bàn giao mới
+
+- `data/processed/segment_observations.csv`: 33.441 dòng LOS, 10.027 segment. Đúng header contract, speed_kmh trống; chiều dài đổi sang km khi hợp lệ; observed_at là cuối khung +07:00, không chứng minh thời điểm phát hành.
+- `data/processed/los_source_lineage.csv`: truy ngược từng nhãn về date/period gốc và report trong khung.
+- [schema_mapping.md](schema_mapping.md), [data_manifest.csv](data_manifest.csv): schema và checksum. CSV trong data/processed bàn giao riêng hoặc tái tạo bằng script.
+- [period_hypothesis_checks.csv](period_hypothesis_checks.csv), [velocity_value_checks.csv](velocity_value_checks.csv), [los_gate_candidates.csv](los_gate_candidates.csv): bằng chứng kiểm tra tự động.
+- 5.456 khung LOS chứa report ngoài khoảng tham chiếu 5–80, gắn cờ nhưng giữ nhãn. 57 dòng có chiều dài không dương, để trống chiều dài và gắn cờ. Không nội suy, không sinh nhãn ETA.
+- 7.898 cặp 30 phút toàn mạng trước split không phải số mẫu của một tuyến cố định. Đoạn nhiều cặp nhất chỉ có 34 cặp và nhãn lệch mạnh; chưa đủ cơ sở khẳng định chất lượng dự báo.
+
+```powershell
+py -X utf8 src/data/validate_source_semantics.py
+py -X utf8 -m unittest src.data.test_source_semantics -v
+```
+
+Đã chạy kiểm tra nguồn/hình học, đối chiếu toàn bộ nhãn và 5 test đạt. Chưa chạy train/evaluate trên dữ liệu thật. Giữ nguyên phần ML/demo của các thành viên.
+
+## Hồ sơ audit ngày 09/11 — lưu lịch sử
+
+Các trạng thái “chưa xác minh/chưa chốt Gate” dưới đây là kết quả ngày đầu, đã được cập nhật bởi quyết định 10/11 ở trên. Hai sample audit cũ giữ nguyên byte và cờ tại lúc xuất để bảo toàn checksum; chúng không phải bảng chuẩn mới.
 
 Trạng thái: **đã có sample thật phục vụ audit; chưa chốt Gate, chưa xuất nhãn ETA hoặc dữ liệu sẵn sàng train**.
 

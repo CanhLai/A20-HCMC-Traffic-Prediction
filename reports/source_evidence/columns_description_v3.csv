@@ -1,0 +1,38 @@
+,Table,Row,Description,Special
+1,daily_traffic_los.csv,_id,ID of sample,
+2,daily_traffic_los.csv,segment_id,ID of segment relate to the report,
+5,daily_traffic_los.csv,date,Reported date of the record,Not including time
+6,daily_traffic_los.csv,weekday,"Day in week: Mon-0, Tue-1, Wed-2, Thu-3, Fri-4, Sat-5, Sun-6",
+7,daily_traffic_los.csv,period_{h}_00,Period begin at hour h:00 and end at h:30. For ex: period_0_00 means 0:00 to 0:30 represented for time period that status was recorded,
+8,daily_traffic_los.csv,perio_{h}_30,Same at above but begin at h:30 to (h+1):30,Max h is 23
+9,daily_traffic_los.csv,s_node_id,ID of node at one end of segment (denote as start node),
+10,daily_traffic_los.csv,e_node_id,ID of node at another end of segment (denote as end node),
+11,daily_traffic_los.csv,length,Length of segment in meters,
+12,daily_traffic_los.csv,street_id,ID of street containing the segment,
+13,daily_traffic_los.csv,max_velocity,Velocity allowed in segment when free flow,"Relative to street, not segment"
+14,daily_traffic_los.csv,street_level,Level of the street,"Depend on local assessment, 1 - big road (highway, ie.) to 4 - normal street"
+15,daily_traffic_los.csv,street_name,Name of the street,
+16,daily_traffic_los.csv,street_type,Type of the street,Fairly relative to level of street
+17,segment_reports.csv,_id,ID of segment report in sample,
+18,segment_reports.csv,updated_at,Last udpated datetime of a report,
+19,segment_reports.csv,segment_id,ID of segment related to report,
+20,segment_reports.csv,velocity,Velocity reported,
+21,segments.csv,_id,How many days before the application the person started current employment,
+22,segments.csv,created_at,How many days before the application did client change his registration,
+23,segments.csv,updated_at,How many days before the application did client change the identity document with which he applied for the loan,
+24,segments.csv,s_node_id,ID of node at one end of segment (denote as start node),
+25,segments.csv,e_node_id,ID of node at another end of segment (denote as end node),
+26,segments.csv,length,Length of segment in meters,
+27,segments.csv,street_id,ID of street containing the segment,
+28,segments.csv,max_velocity,Velocity allow in segment when free flow,
+29,segments.csv,street_level,Level of the street,"Depend on local assessment, 1 - big road (highway, ie.) to 4 - normal street"
+30,segments.csv,street_name,Name of the street,
+31,segments.csv,street_type,Type of the street,Fairly relative to level of street
+32,streets.csv,_id,ID of street in sample,
+33,streets.csv,level,Level of street,
+34,streets.csv,max_velocity,Velocity allowed when free flow,"Depend on local assessment, 1 - big road (highway, ie.) to 4 - normal street"
+35,streets.csv,name,Name of street,
+36,streets.csv,type,Type of street,Fairly relative to level of street
+37,nodes.csv,_id,ID of node in sample,
+38,nodes.csv,long,Longitude measurement of node,
+39,nodes.csv,lat,Latitude measurement of node,

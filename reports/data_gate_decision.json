@@ -1,0 +1,104 @@
+{
+  "gate": "C",
+  "mode": "segment_los",
+  "readiness": "retrospective_source_label_prototype_only",
+  "eta_proxy_approved": false,
+  "speed_target_approved": false,
+  "measurement_truth_verified": false,
+  "source_release_latency_verified": false,
+  "label_delay_min": null,
+  "real_forecast_training_status": "BLOCKED_UNKNOWN_LABEL_DELAY_AND_LABEL_QUALITY",
+  "source_velocity_unit": "km/h supported by BKTraffic reference code; exact historical deployment not proven",
+  "period_interpretation": "UTC interval start; full key-set equality against raw Z timestamps",
+  "observed_at": "UTC interval start + 30 minutes, converted to +07:00; label endpoint, not proven release time",
+  "source_rows": 33441,
+  "output_rows": 33441,
+  "segments": 10027,
+  "rows_with_reference_range_flag": 5456,
+  "rows_with_invalid_length_blank_in_export": 57,
+  "total_pairs_30min": 7898,
+  "total_pairs_60min": 3219,
+  "period_hypotheses": [
+    {
+      "hypothesis": "UTC_start",
+      "matched_source_rows": 33441,
+      "source_rows": 33441,
+      "hypothesis_unique_keys": 33441,
+      "set_equal": true
+    },
+    {
+      "hypothesis": "UTC_end",
+      "matched_source_rows": 7898,
+      "source_rows": 33441,
+      "hypothesis_unique_keys": 33441,
+      "set_equal": false
+    },
+    {
+      "hypothesis": "UTC+07_start",
+      "matched_source_rows": 177,
+      "source_rows": 33441,
+      "hypothesis_unique_keys": 33441,
+      "set_equal": false
+    },
+    {
+      "hypothesis": "UTC+07_end",
+      "matched_source_rows": 140,
+      "source_rows": 33441,
+      "hypothesis_unique_keys": 33441,
+      "set_equal": false
+    }
+  ],
+  "value_checks": [
+    {
+      "velocity_raw": 0,
+      "rows": 448,
+      "segments": 421,
+      "utc_dates": 2,
+      "selected_69363_rows": 0
+    },
+    {
+      "velocity_raw": 1,
+      "rows": 21235,
+      "segments": 1367,
+      "utc_dates": 96,
+      "selected_69363_rows": 2097
+    },
+    {
+      "velocity_raw": 197,
+      "rows": 9,
+      "segments": 9,
+      "utc_dates": 4,
+      "selected_69363_rows": 1
+    }
+  ],
+  "geometry_check": {
+    "segment_id": "69363",
+    "length_m": 85.0,
+    "endpoint_great_circle_m": 85.8149101380881
+  },
+  "selected_69363": {
+    "status_rows": 2150,
+    "ones": 2097,
+    "rows_on_2020_12_06_utc": 2105
+  },
+  "top_los_candidate": {
+    "segment_id": "47407",
+    "street_name": "Đường Lý Thường Kiệt",
+    "rows": 54,
+    "pairs_30min": 34,
+    "pairs_60min": 24,
+    "pairs_30min_both_within_reference_range": 0,
+    "bins_with_report_outside_reference_range": 50,
+    "first_label_end_local": "2020-08-03T07:00:00+07:00",
+    "last_label_end_local": "2021-04-14T08:30:00+07:00",
+    "distinct_labels": 3,
+    "label_counts": "{\"B\": 1, \"C\": 1, \"F\": 52}"
+  },
+  "limitations": [
+    "Source LOS labels preserved, aggregation and measurement reliability unverified",
+    "5-80 is a reference-code screening flag, not a universal physical or legal limit",
+    "Flagged bins retained; no automatic relabeling or imputation",
+    "Use calendar-only features for initial retrospective prototype; do not assume lag availability",
+    "Freeze temporal cutoff and quality policy before evaluation; very few pairs per fixed segment"
+  ]
+}

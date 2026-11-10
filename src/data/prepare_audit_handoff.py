@@ -147,8 +147,15 @@ def main():
     write_csv(los_path, los_sample)
     write_csv(REPORTS / "los_candidates.csv", ranking[:20])
 
+    # Preserve newer handoff files when rerunning the original Day 1 audit.
+    manifest_paths = {*RAW.glob("*.csv"), status_path, los_path}
+    manifest_file = REPORTS / "data_manifest.csv"
+    if manifest_file.exists():
+        with manifest_file.open(encoding="utf-8-sig", newline="") as handle:
+            manifest_paths.update(ROOT / row["path"] for row in csv.DictReader(handle)
+                                  if (ROOT / row["path"]).is_file())
     manifest = []
-    for path in [*sorted(RAW.glob("*.csv")), status_path, los_path]:
+    for path in sorted(manifest_paths):
         with path.open("rb") as handle:
             digest = hashlib.file_digest(handle, "sha256").hexdigest()
         manifest.append({"path": path.relative_to(ROOT).as_posix(),
@@ -187,6 +194,13 @@ def main():
         "sample_los_counts": dict(sorted(sample_labels.items())),
         "gate": "BLOCKED_PENDING_SOURCE_VALIDATION",
     }
+    decision_file = REPORTS / "data_gate_decision.json"
+    if decision_file.exists():
+        decision = json.loads(decision_file.read_text(encoding="utf-8"))
+        summary.update({"gate": decision["gate"],
+                        "current_gate_decision_file": "reports/data_gate_decision.json",
+                        "sample_scope": "Day 1 raw audit samples retained unchanged; current schema in reports/schema_mapping.md",
+                        "real_forecast_training_status": decision["real_forecast_training_status"]})
     (REPORTS / "audit_handoff_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))

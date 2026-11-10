@@ -1,4 +1,32 @@
-# Schema mapping — sample thật phục vụ audit
+# Schema mapping — Gate C và sample audit
+
+## Bản bàn giao hiện hành ngày 10/11/2026
+
+**Gate C / segment_los, chỉ prototype nhãn LOS nguồn; đánh giá dự báo thật vẫn BLOCKED vì độ trễ và chất lượng nhãn chưa xác minh.** Quyết định chi tiết và bằng chứng tại [source_validation.md](source_validation.md), trạng thái máy đọc tại [data_gate_decision.json](data_gate_decision.json). Không thay đổi data contract chung.
+
+`data/processed/segment_observations.csv`: 33.441 dòng, CSV UTF-8, ID đọc kiểu chuỗi, khóa `(segment_id, observed_at)` duy nhất; sắp theo observed_at rồi ID. Giữ tất cả nhãn LOS nguồn, không nội suy hoặc tự sửa nhãn.
+
+| Cột theo đúng thứ tự contract | Mapping và kiểm tra |
+|---|---|
+| segment_id | train.segment_id dạng chuỗi, nối segments._id |
+| observed_at | Parse date + period như **đầu khung UTC**, cộng 30 phút rồi astimezone(+07:00). Mốc cuối khung nhãn, chưa chứng minh lúc công bố. Kiểm tra ngày qua nửa đêm/năm mới |
+| speed_kmh | **Trống toàn bộ**. Không coi velocity báo cáo là tốc độ quan sát đã kiểm chứng và không suy tốc độ từ LOS |
+| segment_length_km | segments.length / 1000; nguồn lịch sử xác nhận mét. 57 dòng có length không dương để trống và thêm cờ invalid_length; không ảnh hưởng nhãn phân loại LOS |
+| los | train.LOS giữ nguyên A–F, không map sang phút hoặc đổi lớp |
+| source_file | train.csv |
+| data_quality_flag | Các cờ phân cách dấu chấm phẩy, mô tả dưới đây |
+
+Cờ bổ sung theo quyền mở rộng đã nêu trong contract: `source_los` (nhãn nguồn), `reported_not_sensor_verified` (chưa xác minh phép đo), `availability_unknown` (chưa có thời điểm/cận trên độ trễ phát hành), `invalid_length` (chiều dài không dương, xuất trống), `has_report_outside_reference_5_80` (khung chứa ít nhất một report ngoài khoảng sàng lọc 5–80 của code BKTraffic tham chiếu). Cờ cuối là kiểm tra tham chiếu, không khẳng định ngưỡng pháp lý hoặc mọi báo cáo bị cờ đều sai. Có 5.456 dòng bị cờ này. Các dòng vẫn được giữ để nhóm thống nhất chính sách chất lượng trước khi đánh giá.
+
+**Khả dụng:** không dùng observed_at làm bằng chứng nhãn đã có lúc issued_at. label_delay_min chưa biết; không mặc định 0. Bảng có thể phục vụ EDA và phát triển pipeline classification. Train/evaluate thật cần Lai chốt protocol, cận trên độ trễ, cutoff, support lớp và metric. Không đưa trực tiếp vào CLI ETA hiện tại. Chưa có route_timeseries.csv hoặc ETA proxy được phê duyệt.
+
+`data/processed/los_source_lineage.csv`: `source_row_id,segment_id,date_raw,period_raw,bin_start_utc,bin_end_local,source_status_rows,outside_reference_5_80`. Mỗi dòng nối với nhãn bằng `(segment_id, bin_end_local)`; hai cột cuối là số report trong khung và số report ngoài khoảng tham chiếu. Đây là provenance/audit, **không dùng các số đếm tại khung tương lai làm feature**.
+
+Tái tạo offline: `py -X utf8 src/data/validate_source_semantics.py`; kiểm tra: `py -X utf8 -m unittest src.data.test_source_semantics -v`. Script xác minh raw còn khớp hash nguồn lịch sử trước khi xuất. Checksum/cỡ file hiện hành tại [data_manifest.csv](data_manifest.csv). Chạy lại script audit ngày 1 giữ lại các mục manifest mới.
+
+## Hai sample audit ngày 09/11 — giữ nguyên để đối chiếu
+
+Phần dưới mô tả schema và cờ tại thời điểm xuất sample ngày đầu. Các cờ `length_unit_unverified`/`timezone_unverified` trong **sample cũ** là trạng thái lịch sử, không ghi đè kết luận mới ở trên. Không dùng sample cũ làm bảng huấn luyện chuẩn.
 
 **Trạng thái: REAL_SOURCE_EXTRACT, chưa phải dữ liệu sẵn sàng train.** Schema này mô tả hai sample audit; không thay thế hoặc sửa data contract v0.1. Không có cột ETA, speed_kmh, segment_length_km hoặc observed_at vì đơn vị và ý nghĩa quan sát chưa đủ bằng chứng.
 

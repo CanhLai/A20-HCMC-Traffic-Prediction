@@ -1,0 +1,116 @@
+{
+  "retrieved_at_utc": "2026-11-10T13:57:01.719398+00:00",
+  "dataset_url": "https://www.kaggle.com/datasets/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam",
+  "metadata_url": "https://www.kaggle.com/api/v1/datasets/view/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam",
+  "license": "CC0: Public Domain",
+  "current_version": 6,
+  "version_notes": [
+    {
+      "versionNumber": 6,
+      "creationDate": "2021-05-20T14:55:22.35Z",
+      "versionNotes": "Minimize dataset"
+    },
+    {
+      "versionNumber": 5,
+      "creationDate": "2021-05-12T08:22:15.007Z",
+      "versionNotes": "Add transformed and labelled segment reports"
+    },
+    {
+      "versionNumber": 4,
+      "creationDate": "2021-05-11T19:01:25.86Z",
+      "versionNotes": "Remove column file descriptors"
+    },
+    {
+      "versionNumber": 3,
+      "creationDate": "2021-05-11T18:45:39.06Z",
+      "versionNotes": "Change the segment_status by segment_reports and re-built daily_traffic_los.csv, add columns description file"
+    },
+    {
+      "versionNumber": 2,
+      "creationDate": "2021-05-08T14:35:06.853Z",
+      "versionNotes": "Add streets.csv"
+    },
+    {
+      "versionNumber": 1,
+      "creationDate": "2021-05-08T12:15:50.96Z",
+      "versionNotes": "Initial release"
+    }
+  ],
+  "historical_files": [
+    {
+      "name": "columns_description.csv",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam/columns_description.csv?datasetVersionNumber=3",
+      "bytes": 2956,
+      "sha256": "a0c09427cfccbe5bb67ed8c9c241354591fe435ebc74e5a20c6c31c415821071"
+    },
+    {
+      "name": "segment_reports.csv",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam/segment_reports.csv?datasetVersionNumber=3",
+      "bytes": 3579383,
+      "sha256": "c7338da7648d43628044a2d1458d2639411fff5eb85ec599b0bbc2b2554af678",
+      "local_file": "data/raw/segment_status.csv",
+      "local_sha256": "c7338da7648d43628044a2d1458d2639411fff5eb85ec599b0bbc2b2554af678",
+      "byte_identical": true
+    },
+    {
+      "name": "segments.csv",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam/segments.csv?datasetVersionNumber=3",
+      "bytes": 10287487,
+      "sha256": "ffca2198455225baed8dd59e9ca6123779e16d9d55f50453bba3579ba67c03aa",
+      "local_file": "data/raw/segments.csv",
+      "local_sha256": "ffca2198455225baed8dd59e9ca6123779e16d9d55f50453bba3579ba67c03aa",
+      "byte_identical": true
+    }
+  ],
+  "bktraffic_reference": [
+    {
+      "path": "src/state.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 938,
+      "sha256": "d35638e63a3afd73715b891e4da5db08aa34b77f2a89de6eb2ef1ccb555a043d",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/state.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/state.js"
+    },
+    {
+      "path": "src/modules/map/models/segment.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 1103,
+      "sha256": "fade07e88d4d5c02c0e9bed495da4f1be947a1a964bf26ab80a5f3a60756896a",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/map/models/segment.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/map/models/segment.js"
+    },
+    {
+      "path": "src/modules/map/services/segment.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 15707,
+      "sha256": "bd8886696facfa03b2ed9a5f0c2986def997be5362894428ce25e4c10da7e8f7",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/map/services/segment.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/map/services/segment.js"
+    },
+    {
+      "path": "src/modules/report/models/segment-report.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 1499,
+      "sha256": "138bc3fc1a98e52ae596b26378fffb5608622c65a123fd57436dde13622c8a4d",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/report/models/segment-report.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/report/models/segment-report.js"
+    },
+    {
+      "path": "src/modules/traffic-status/traffic-status.service.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 2290,
+      "sha256": "63d3811afc7c296ab4fcd980f1f922db26a01e8f795a337e37c1460afe356e04",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/traffic-status/traffic-status.service.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/modules/traffic-status/traffic-status.service.js"
+    },
+    {
+      "path": "src/core/utils.js",
+      "commit": "1e1e24f9a158d60595c439efc5fe7367f175d7a0",
+      "bytes": 9172,
+      "sha256": "043ec7376391e10522551255330a1b4f20740c58f13c5cf7624f6d4c3d77187f",
+      "download_url": "https://raw.githubusercontent.com/duyhung311/bk-traffic-server/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/core/utils.js",
+      "browse_url": "https://github.com/duyhung311/bk-traffic-server/blob/1e1e24f9a158d60595c439efc5fe7367f175d7a0/src/core/utils.js"
+    }
+  ],
+  "reference_limit": "Public BKTraffic snapshot; not proven to be the exact deployed code that generated the 2021 export."
+}

@@ -43,5 +43,8 @@
     "A": 32,
     "F": 10
   },
-  "gate": "BLOCKED_PENDING_SOURCE_VALIDATION"
+  "gate": "C",
+  "current_gate_decision_file": "reports/data_gate_decision.json",
+  "sample_scope": "Day 1 raw audit samples retained unchanged; current schema in reports/schema_mapping.md",
+  "real_forecast_training_status": "BLOCKED_UNKNOWN_LABEL_DELAY_AND_LABEL_QUALITY"
 }
