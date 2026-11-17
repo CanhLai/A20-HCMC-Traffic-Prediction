@@ -1,0 +1,7 @@
+model,config,validation_mae
+HistoricalMedian,"OD x weekend x 2-hour; bin n>=10, OD fallback",2.8517768780926676
+Ridge,1.0,2.9808504941859315
+Ridge,10.0,2.9820360605978684
+Ridge,100.0,3.0062970701646483
+XGBoost,2,3.0282533214910576
+XGBoost,3,2.9620342336149297

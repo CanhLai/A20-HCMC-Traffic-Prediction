@@ -1,0 +1,9 @@
+{
+  "dataset_sha256": "abe58bc811326d0c00e5e627f4bdf5a8ef27e2aac69966444f89e0fdbf9ff6a7",
+  "fit_ids_sha256": "66d4080080348f45bf50965d897d1937240b48e5950b1a15b41955fae1230c95",
+  "model_sha256": "4b3503384746936bc46c4f66431e088f5ce284704b541764eddf718fed836996",
+  "support_sha256": "158a5bb92fcf1ac2dc575fac807795b4136c3e57de32de4e7a846f61953d73b7",
+  "dataset_version": "porto-od-v2.0.0",
+  "fit_count": 9919,
+  "training_cutoff_utc": "2014-03-16T23:42:55Z"
+}

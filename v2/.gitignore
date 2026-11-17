@@ -1,0 +1,12 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.zip
+/data/data/
+/ml/gate01/data/
+/ml/gate01/models/
+/ml/gate01/reports/
+/ml/gate02/reports/
+!/inference/assets/HistoricalMedian.joblib
