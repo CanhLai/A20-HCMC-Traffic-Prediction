@@ -9,3 +9,4 @@ threadpoolctl==3.8.0
 python-dateutil==4.0.0
 narwhals==2.28.0
 cloudpickle==3.1.2
+streamlit==1.46.1
