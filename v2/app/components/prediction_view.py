@@ -50,7 +50,8 @@ def _render_historical_notice(prediction: dict[str, Any]) -> None:
         st.warning(
             "**Lưu ý ngoài giai đoạn dữ liệu lịch sử (2013–2014):** Ngày bạn chọn nằm ngoài "
             "phạm vi quan sát taxi Porto (chuyến quan sát cuối cùng: 01/07/2014 00:37 giờ Porto). "
-            "Kết quả chỉ minh họa theo quy luật lịch tuần và khung giờ quá khứ, không phải giao thông hiện tại."
+            "Kết quả chỉ minh họa theo quy luật lịch tuần và khung giờ quá khứ, không phải giao thông hiện tại. "
+            "Dự báo ngoài giai đoạn dữ liệu lịch sử chưa được kiểm chứng bằng quan sát thực tế mới."
         )
     elif period == "historical_test_gap_no_observations":
         st.warning(
@@ -63,7 +64,8 @@ def _render_historical_notice(prediction: dict[str, Any]) -> None:
         st.warning(
             "**Lưu ý sau thời điểm quan sát cuối cùng (01/07/2014 00:37 giờ Porto):** "
             "Ngày này nằm sau cả chuyến quan sát cuối cùng và mốc kết thúc cửa sổ test (07/07/2014). "
-            "Kết quả chỉ minh họa theo quy luật quá khứ, không có dữ liệu giao thông trực tiếp."
+            "Kết quả chỉ minh họa theo quy luật quá khứ, không có dữ liệu giao thông trực tiếp. "
+            "Dự báo ngoài giai đoạn dữ liệu lịch sử chưa được kiểm chứng bằng quan sát thực tế mới."
         )
     else:
         st.info(

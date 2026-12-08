@@ -249,6 +249,30 @@ class TestStreamlitApp(unittest.TestCase):
         self.assertIn("2013–2014", warning_text)
         self.assertIn("minh họa", warning_text)
 
+    def test_release_dates_against_bundled_inference(self) -> None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from eta_service import predict
+
+        at = AppTest.from_file(str(APP_FILE), default_timeout=30).run()
+        lisbon = ZoneInfo("Europe/Lisbon")
+        historical = date(2014, 5, 14)
+        for departure_date in (historical, date(2014, 8, 15), date(2026, 12, 10)):
+            with self.subTest(departure_date=departure_date):
+                departure = datetime.combine(departure_date, time(8), lisbon)
+                expected = predict("OD_MAIN", departure.isoformat(), 30)
+                at.sidebar.date_input(key="trip_date").set_value(departure_date).run()
+                at.sidebar.button(key="btn_predict_eta").click().run()
+                self.assertFalse(at.exception)
+                self.assertFalse(at.error)
+                rendered = _visible_main_markdown(at)
+                self.assertIn(f'{expected["predicted_travel_time_min"]:.2f} phút', rendered)
+                arrival = datetime.fromisoformat(expected["predicted_arrival_local"])
+                self.assertIn(arrival.strftime("%H:%M:%S"), rendered)
+                if departure_date != historical:
+                    warnings = "\n".join(w.value for w in at.warning)
+                    self.assertIn("chưa được kiểm chứng bằng quan sát thực tế mới", warnings)
+
     def test_dst_nonexistent_and_ambiguous_ui_handling(self) -> None:
         at = AppTest.from_file(str(APP_FILE), default_timeout=20)
         at.run()
