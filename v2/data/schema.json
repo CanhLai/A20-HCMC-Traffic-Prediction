@@ -1,0 +1,170 @@
+[
+  {
+    "name": "trip_id",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "od_pair_id",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "prediction_candidate"
+  },
+  {
+    "name": "departure_utc",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "departure_datetime_local",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "travel_time_min",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "target"
+  },
+  {
+    "name": "hour",
+    "parquet_type": "INT32",
+    "nullable": false,
+    "role": "prediction_candidate"
+  },
+  {
+    "name": "weekday",
+    "parquet_type": "INT32",
+    "nullable": false,
+    "role": "prediction_candidate"
+  },
+  {
+    "name": "is_weekend",
+    "parquet_type": "INT32",
+    "nullable": false,
+    "role": "prediction_candidate"
+  },
+  {
+    "name": "source_dataset",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "data_quality_flag",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "origin_lon",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "origin_lat",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "destination_lon",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "destination_lat",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "gps_point_count",
+    "parquet_type": "INT32",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "duration_source",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "source_record_hash",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "source_row_number",
+    "parquet_type": "INT64",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "timestamp_unix",
+    "parquet_type": "INT64",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "missing_data_raw",
+    "parquet_type": "BOOLEAN",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "max_segment_speed_mps",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "path_length_km",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "straight_distance_km",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "detour_ratio",
+    "parquet_type": "DOUBLE",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "week_start",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "is_peak_proxy",
+    "parquet_type": "BOOLEAN",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "split",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  },
+  {
+    "name": "dataset_version",
+    "parquet_type": "UTF8",
+    "nullable": false,
+    "role": "audit_or_control"
+  }
+]

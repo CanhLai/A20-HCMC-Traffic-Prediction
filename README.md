@@ -1,58 +1,59 @@
-# A20 — Dự báo ùn tắc và thời gian di chuyển tại TP.HCM
+# DỰ BÁO THỜI GIAN DI CHUYỂN THEO KHUNG GIỜ
 
-Mục tiêu đồ án là dự báo theo khung giờ trên 1–3 tuyến cố định ở TP.HCM. MVP cho sprint 09–10/11/2026 ưu tiên kiểm chứng một tuyến, horizon 30 phút, historical median và một mô hình boosting, đánh giá theo thời gian và demo kết quả lịch sử. Mở rộng 60/15 phút khi dữ liệu hỗ trợ. Nếu dữ liệu chưa đủ để ghép tuyến, chuyển sang proxy/tốc độ đoạn hoặc LOS theo Gate. Báo cáo tiến độ **một slide vào 11/11/2026**.
+**NT120 · Nhóm A20 · Porto ETA Planner — V2**
 
-| Thành viên | Branch | Phần phụ trách |
-|---|---|---|
-| Thịnh | `feature/data` | [Data, audit, tuyến, EDA và bàn giao](docs/TASK_THINH.md) |
-| Lai | `feature/ml` | [Feature, baseline, ML và đánh giá](docs/TASK_LAI.md) |
-| Khoa | `feature/demo` | [Tích hợp, demo, tài liệu chung và slide](docs/TASK_KHOA.md) |
+Ứng dụng Streamlit ước lượng thời lượng chuyến taxi và giờ đến tại Porto theo ngày, giờ khởi hành và cặp vùng đi–đến. Người dùng có thể đối chiếu nhiều giờ khởi hành, xem sơ đồ hai vùng, và phân biệt thời lượng ngắn nhất với giờ đến sớm nhất.
 
-Đọc [hợp đồng dữ liệu](docs/COMMON_DATA_CONTRACT.md) và [checklist tiến độ](docs/PROGRESS_CHECKLIST.md) trước khi làm việc.
+![Giao diện Porto ETA Planner V2 với ví dụ lịch sử](docs/porto-eta-planner.jpg)
 
-## Cài môi trường
+| Thành viên | Phụ trách |
+|---|---|
+| Lai | Mô hình, đánh giá và tích hợp |
+| Thịnh | Kiểm tra, xử lý và bàn giao dữ liệu |
+| Khoa | Ứng dụng và demo |
 
-Sau khi được cấp quyền vào repo Private, dùng URL do maintainer gửi và thay `OWNER` bằng tên tài khoản hoặc tổ chức trên GitHub. Ví dụ PowerShell với Python 3.12 hoặc 3.13.
+## Cài đặt và chạy
+
+Từ thư mục gốc của bản clone, dùng Python 3.13. Các lệnh PowerShell sau chạy ứng dụng Antigravity chính thức tại http://127.0.0.1:8507.
 
 ```powershell
-git clone https://github.com/OWNER/A20-HCMC-Traffic-Prediction.git
-cd A20-HCMC-Traffic-Prediction
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r v2/app/requirements.txt
 .\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m streamlit run v2/app/app.py --server.port 8507
 ```
 
-## Branch và Pull Request
+Chọn **OD_MAIN**, ngày **14/05/2014**, giờ **08:00 Europe/Lisbon**, mốc dự báo **30 phút**, rồi bấm **Dự báo ETA**. Ví dụ cho **21,25 phút** và giờ đến ước tính **08:21:15** giờ Porto. Ứng dụng xử lý giờ không tồn tại hoặc xuất hiện hai lần khi đổi giờ mùa hè.
 
 ```powershell
-git fetch origin
-git switch --track origin/feature/data
-# Lai dùng origin/feature/ml. Khoa dùng origin/feature/demo.
-git status --short
-# Sau khi commit các file thuộc phạm vi của mình
-git push
+.\.venv\Scripts\python.exe -m unittest discover -s v2/tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s v2/app/tests -v
 ```
 
-Nếu branch đã có ở local, dùng `git switch feature/data` hoặc branch tương ứng. Mở PR trên GitHub với base `main`, compare là branch của mình. Ghi phạm vi, Gate/mode, bằng chứng kiểm tra, đường dẫn bàn giao và thay đổi schema nếu có. Nhờ ít nhất một thành viên review trước khi merge. Thay đổi contract cần Thịnh, Lai và Khoa thống nhất. Đồng bộ bằng `git fetch origin` rồi merge `origin/main` vào branch đang làm khi cần. Dùng PR cho mọi thay đổi sau commit khởi tạo và giữ lịch sử branch khi cập nhật.
+Hai bộ test và ứng dụng dùng artifact trong Git. Dữ liệu GPS gốc dùng cho tái tạo dữ liệu, huấn luyện và các test nghiên cứu tùy chọn.
 
-### Đưa bản Git cục bộ lên GitHub lần đầu
+## Dữ liệu và đánh giá
 
-Tạo repo tên `A20-HCMC-Traffic-Prediction` với chế độ **Private** và để repo trống, bỏ qua tùy chọn khởi tạo README, license và .gitignore. Chạy từ thư mục gốc của bản Git đã khởi tạo và thay `OWNER` bằng chủ repo.
+Dữ liệu gốc là **Taxi Service Trajectory — Prediction Challenge (ECML PKDD 2015)** từ UCI, giấy phép CC BY 4.0. Bốn cặp **OD_MAIN, OD_ALT1, OD_ALT2, OD_ALT3** đại diện cho các ô địa lý đi–đến. Sơ đồ hiển thị vị trí hai ô. Thời lượng mục tiêu là khoảng thời gian suy ra từ chu kỳ lấy mẫu GPS 15 giây. [Nguồn dữ liệu](https://doi.org/10.24432/C55W25)
 
-```powershell
-git remote add origin https://github.com/OWNER/A20-HCMC-Traffic-Prediction.git
-git push -u origin main
-git push -u origin feature/data feature/ml feature/demo
-```
+Pipeline chọn cặp ô, lọc dữ liệu, tính thời lượng GPS rồi chia **14.454 chuyến** theo thời gian thành train **9.919**, validation **2.223** và test **2.312**. Việc chọn mô hình dùng validation. MAE đo trung bình độ lệch tuyệt đối theo phút trên tập test đã được xem trong quá trình nghiên cứu.
 
-Nếu đã có `origin`, kiểm tra bằng `git remote -v` trước khi push. Nếu repo đích đã có lịch sử, kiểm tra lịch sử đó trước khi tích hợp. Sau khi push, xác nhận visibility Private, branch mặc định `main` và đủ ba branch thành viên. Mời nhóm trong **Settings → Collaborators**. Nếu gói GitHub hỗ trợ bảo vệ `main` cho repo Private, bật yêu cầu PR và ít nhất một lượt review.
+| Mô hình | MAE test hồi cứu (phút) |
+|---|---:|
+| Historical Median | 3,141382 |
+| Ridge Regression | 3,202934 |
+| XGBoost | 3,164880 |
+| Walk-forward EWMA | 3,649966 |
 
-## Chạy sau khi các thành phần được triển khai
+EWMA cập nhật khi chuyến đi lịch sử đủ điều kiện. Ba mô hình còn lại dùng tham số đóng băng. Ứng dụng triển khai **Historical Median**, tra cứu theo OD, ngày thường/cuối tuần và ô hai giờ địa phương, với trung vị OD dự phòng. [Kết quả Gate 01](v2/docs/gate01/metrics.csv) · [Kết quả EWMA](v2/docs/gate02/TIMESERIES_RESULTS.md)
 
-Chạy từ gốc repo. Thịnh sẽ ghi lệnh audit/chuyển đổi và đầu vào trong `reports/data_audit.md`. Lai sẽ ghi tham số Gate, path và horizon trong `reports/model_design.md`. Điểm chạy dự kiến là `python -m src.models.train` và `python -m src.evaluation.evaluate` với Python trong `.venv`. Khoa sẽ ghi cách chọn dữ liệu demo và chạy `.\.venv\Scripts\python.exe -m streamlit run app/app.py`. Clone mới cần nhận riêng CSV được phép chia sẻ rồi kiểm tra SHA-256.
+## Phạm vi sử dụng
 
-## Trạng thái
+Mô hình học từ taxi Porto năm **2013–2014**, dùng giờ khởi hành và OD đã chọn. Các mốc 15/30/45/60 phút đổi thời điểm lập dự báo. ETA giữ nguyên khi giờ khởi hành và OD giống nhau. Ngày sau giai đoạn quan sát được hỗ trợ trong phạm vi bộ chọn ngày (đến 31/12/2030), kèm cảnh báo về khả năng áp dụng. Dự báo ngoài giai đoạn dữ liệu lịch sử chưa được kiểm chứng bằng quan sát thực tế mới.
 
-Repo khởi tạo gồm thư mục, tài liệu và dependency khai báo. Audit, xử lý dữ liệu, pipeline ML, app và slide là phần triển khai của từng thành viên. Schema, đơn vị, giấy phép, thời gian quan sát và khả năng ghép tuyến của nguồn Kaggle còn **PROVISIONAL**. Time-series, rolling backtest và biến thời tiết/sự kiện thuộc giai đoạn tiếp theo. [Nguồn Kaggle ứng viên](https://www.kaggle.com/datasets/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam)
+Ứng dụng phục vụ minh họa lịch sử trên các vùng địa lý tại Porto. Mô hình không nhận dữ liệu giao thông hoặc thời tiết trực tiếp. MAE hồi cứu chỉ mô tả sai số trên dữ liệu lịch sử. Chênh lệch giữa các giờ khởi hành chỉ có giá trị mô tả. Hướng phát triển là đánh giá trên dữ liệu mới và kiểm chứng mô hình có thêm tín hiệu theo thời gian.
 
-Giữ dataset lớn và model artifact ngoài Git. Trước khi commit file bàn giao trong `reports/`, kiểm tra dung lượng và quyền chia sẻ vì Git ignore theo tên và đường dẫn.
+- [Hướng dẫn ứng dụng và kiến trúc](v2/app/README.md) · [Kịch bản demo](v2/app/DEMO_SCRIPT.md)
+- [Data pipeline và cách tái tạo](v2/README.md) · [Từ điển dữ liệu](v2/docs/DATA_DICTIONARY.md)
+- [Giới hạn và bàn giao ML](v2/docs/gate03/KHOA_ML_HANDOFF.md)
+- [Tài liệu V1 TP.HCM](docs/README_V1_HCMC.md)

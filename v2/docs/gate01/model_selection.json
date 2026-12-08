@@ -1,0 +1,20 @@
+{
+  "selected_by_validation": "HistoricalMedian",
+  "fit_trips": 9919,
+  "train_trips_excluded_label_availability": 0,
+  "earliest_validation_prediction_utc": "2014-03-16 23:42:55+00:00",
+  "latest_fit_label_available_utc": "2014-03-16 22:34:40+00:00",
+  "features": [
+    "od_pair_id",
+    "hour",
+    "weekday",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "test_evaluations_per_selected_family_configuration": 1,
+  "refit_on_validation": false,
+  "failures": []
+}

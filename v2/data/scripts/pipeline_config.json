@@ -1,0 +1,74 @@
+{
+  "dataset_version": "porto-od-v2.0.0",
+  "raw_csv": "SET_RAW_CSV",
+  "outer_zip": "SET_OUTER_ZIP",
+  "train_zip": "SET_TRAIN_ZIP",
+  "prototype_root": "SET_PROTOTYPE_ROOT",
+  "grid_multiplier": 200,
+  "grid_rounding": "binary64 multiply then nearest integer, ties to even (C# Math.Round equivalent)",
+  "od_pairs": {
+    "OD_MAIN": [
+      -1721,
+      8229,
+      -1734,
+      8247
+    ],
+    "OD_ALT1": [
+      -1717,
+      8230,
+      -1721,
+      8229
+    ],
+    "OD_ALT2": [
+      -1723,
+      8228,
+      -1721,
+      8229
+    ],
+    "OD_ALT3": [
+      -1723,
+      8228,
+      -1726,
+      8231
+    ]
+  },
+  "timezone": "Europe/Lisbon",
+  "cadence_seconds": 15,
+  "minimum_points": 5,
+  "bbox": [
+    -9.5,
+    40,
+    -7.5,
+    42.5
+  ],
+  "primary_speed_max_mps": 80,
+  "strict_speed_max_mps": 50,
+  "duration_warning_minutes": 120,
+  "detour_warning_ratio": 5,
+  "peak_proxy_hours": [
+    7,
+    8,
+    9,
+    16,
+    17,
+    18
+  ],
+  "split_boundaries_local": [
+    "2013-07-01T00:00:00+01:00",
+    "2014-03-17T00:00:00+00:00",
+    "2014-05-12T00:00:00+01:00",
+    "2014-07-07T00:00:00+01:00"
+  ],
+  "duplicate_policy": "reject all occurrences of duplicated raw TRIP_ID",
+  "primary_rules_order": [
+    "OD_MEMBERSHIP_MISMATCH",
+    "DUPLICATE_TRIP_ID",
+    "MISSING_DATA",
+    "INVALID_TIMESTAMP",
+    "INVALID_COORDINATES",
+    "GPS_LT5",
+    "INVALID_DURATION",
+    "ZERO_PATH_LENGTH",
+    "SEGMENT_SPEED_GT80MPS"
+  ]
+}
