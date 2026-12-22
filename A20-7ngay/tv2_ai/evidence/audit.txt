@@ -1,0 +1,31 @@
+Source ZIP A20-Bo-khoi-dong-DK7.2-3PHASE.zip
+SHA-256 0fb5de63c6766604abdb2f45dd2ae1430a8748cf354f71213b3eefe894d5f839
+Original files byte-identical: 29
+All additions in tv2_ai/ only
+Files from TV1 and TV3: ['tv1_data/__init__.py', 'tv3_web/quickstart.py', 'tv3_web/__init__.py']
+Fixture only. No final model, real routes or pilot in ZIP.
+Coverage of sample/edges.csv {'lanes': {'present': 22, 'total': 26}, 'maxspeed_kmh': {'present': 22, 'total': 26}, 'road_class': {'present': 26, 'total': 26}}
+split  first_dep_date  last_dep_date  days  runs  pairs  trips  rows
+train 2026-01-05 2026-01-18 14 14 336 672 5040
+val 2026-01-19 2026-01-21 3 3 72 144 1080
+cal 2026-01-22 2026-01-23 2 2 48 96 720
+test_time 2026-01-24 2026-01-25 2 2 48 96 720
+test_area 2026-01-26 2026-01-27 2 2 48 96 720
+stress 2026-01-28 2026-01-28 1 1 24 48 360
+Negative checks: in-memory mutations of fixture metadata only. No real routes.
+allowed_modes='not_motorcycle' -> build_request accepted mode motorcycle
+source_kind='probe' with empty source_name -> build_request returned ''
+raw.mode = motorcycle with override -> build_request returned passenger
+SHA-256 (files relevant to checks)
+63f6da4f8a1ad74e55d90599d8fcb8bed855c99bfc258ac6e85b63cb58be319a shared/contract.py
+fb48b8b0e3e9b7384f26b932f5bfba0e4033cf13fe6990621f509b307f44c8fd shared/route_adapter.py
+fc675d9f39af4eb3ad40d49335cc328231f174e38ef42cf4a9dbe0a21ab35654 verify.py
+0079ad179675d2c46c9f70dbec1981709e7184447ab1cc455c1c9169a0462a0e check_api.py
+345056ff984dcdeeb7282f1e4204bd1189dced807d1a879bf6408247c2c47345 check_train.py
+f77c4f4873a1471347c0f51eb7b867d3d50b10261c5d0e7199aae5011c05584a check_handoff.py
+3c586fb46ff269291feffa4a2a322604c26261843cca0f85df36bad4f8eba4c4 sample/traversals.csv
+1c8d48bdcabd20b31ae0a911e2ccecaf22969b3165af79b3d19f4e05bc942962 sample/edges.csv
+d6a642c8fbf8fecd986fb1e578627705439240a159409f43a38b568f836968dc sample/route_geometry_fixture.json
+d3a29c308a987d056f2f92cbbc12852ddd1ecdf836c823add967257ab86a9162 tv2_ai/phase01.py
+439dc7666674cf1d9ca5bc1f3e34e208477b566bdf4942fddaf9bad65fa8272c tv2_ai/check_phase01.py
+07801b076e161e594fc9d2ecfd840f4236437973e5a74d2ba077a96881f591de tv2_ai/test_phase01.py

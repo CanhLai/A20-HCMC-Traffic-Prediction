@@ -1,0 +1,245 @@
+
+$ python --version
+Python 3.12.14
+[exit 0]
+
+$ python -c import importlib.metadata as m; print({p:m.version(p) for p in ("scikit-learn","numpy","scipy","joblib","threadpoolctl")})
+{'scikit-learn': '1.8.0', 'numpy': '2.3.5', 'scipy': '1.17.0', 'joblib': '1.5.3', 'threadpoolctl': '3.6.0'}
+[exit 0]
+
+$ python verify.py
+OK sample fixture= True edges= 26 rows= 8640 pairs= 576
+{'train': 5040, 'val': 1080, 'cal': 720, 'test_time': 720, 'test_area': 720, 'stress': 360}
+[exit 0]
+
+$ python check_api.py
+OK mock 8 ca gồm đổi ngày, 2 phương tiện, 0–3 tuyến. Đây chỉ là kiểm tra giao tiếp.
+[exit 0]
+
+$ python check_train.py
+OK 5.040 dòng train fixture -> 6 kết quả. Chỉ test ghép, không báo cáo sai số thực tế.
+[exit 0]
+
+$ python check_handoff.py
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "mock",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:47:50.328259+07:00",
+    "length_m": 1039.932,
+    "travel_s": 170.328,
+    "heavy_s": 40.376,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python check_handoff.py --backend fixture_model
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "fixture_model",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:49:40.527358+07:00",
+    "length_m": 1039.932,
+    "travel_s": 280.527,
+    "heavy_s": 0.0,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python -m unittest discover -s tests -v
+test_core_works_when_all_optional_tags_absent (test_dk72.ContractTests.test_core_works_when_all_optional_tags_absent) ... ok
+test_empty_or_flat_geometry_rejected (test_dk72.ContractTests.test_empty_or_flat_geometry_rejected) ... ok
+test_geojson_lon_lat_swap_rejected (test_dk72.ContractTests.test_geojson_lon_lat_swap_rejected) ... ok
+test_geojson_to_response_for_two_modes (test_dk72.ContractTests.test_geojson_to_response_for_two_modes) ... ok
+test_mismatched_route_distance_rejected (test_dk72.ContractTests.test_mismatched_route_distance_rejected) ... ok
+test_next_segment_uses_predicted_clock (test_dk72.ContractTests.test_next_segment_uses_predicted_clock) ... ok
+test_optional_masking_does_not_change_core (test_dk72.ContractTests.test_optional_masking_does_not_change_core) ... ok
+test_profiles_not_allowed_to_silently_mismatch (test_dk72.ContractTests.test_profiles_not_allowed_to_silently_mismatch) ... ok
+test_time_offset_is_required (test_dk72.ContractTests.test_time_offset_is_required) ... ok
+test_verified_route_requires_evidence (test_dk72.ContractTests.test_verified_route_requires_evidence) ... ok
+test_version (test_dk72.ContractTests.test_version) ... ok
+test_wrong_vehicle_rejected (test_dk72.ContractTests.test_wrong_vehicle_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
+[exit 0]
+
+$ python check_handoff.py --mode passenger --backend fixture_model
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "fixture_model",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 0,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "passenger",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:49:40.527358+07:00",
+    "length_m": 1039.932,
+    "travel_s": 280.527,
+    "heavy_s": 0.0,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python -m unittest -v tv2_ai.test_phase01
+test_b0_weighting_vehicle_hour_and_unseen_hour (tv2_ai.test_phase01.Phase01Tests.test_b0_weighting_vehicle_hour_and_unseen_hour) ... ok
+test_bad_request_rejected (tv2_ai.test_phase01.Phase01Tests.test_bad_request_rejected) ... ok
+test_dates_runs_pairs_and_area_are_separate (tv2_ai.test_phase01.Phase01Tests.test_dates_runs_pairs_and_area_are_separate) ... ok
+test_fit_equals_rollout_on_same_first_edge (tv2_ai.test_phase01.Phase01Tests.test_fit_equals_rollout_on_same_first_edge) ... ok
+test_holdout_rows_and_bad_targets_refused (tv2_ai.test_phase01.Phase01Tests.test_holdout_rows_and_bad_targets_refused) ... ok
+test_ids_labels_future_and_optional_tags_cannot_change_x (tv2_ai.test_phase01.Phase01Tests.test_ids_labels_future_and_optional_tags_cannot_change_x) ... ok
+test_missing_tags_both_modes_both_models (tv2_ai.test_phase01.Phase01Tests.test_missing_tags_both_modes_both_models) ... ok
+test_new_pair_and_ids_without_tags (tv2_ai.test_phase01.Phase01Tests.test_new_pair_and_ids_without_tags) ... ok
+test_probe_preflight_rejects_fixture_and_inconsistent_metadata (tv2_ai.test_phase01.Phase01Tests.test_probe_preflight_rejects_fixture_and_inconsistent_metadata) ... ok
+test_rollout_predicted_clock_across_midnight (tv2_ai.test_phase01.Phase01Tests.test_rollout_predicted_clock_across_midnight) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.339s
+
+OK
+[exit 0]

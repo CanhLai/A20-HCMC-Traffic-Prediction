@@ -1,0 +1,210 @@
+{
+  "schema": "DK7.2",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "train_rows": 5040,
+  "fit_source": "fixture",
+  "train_length_range_m": [
+    526.0,
+    850.0
+  ],
+  "train_unchanged_without_tags": true,
+  "routing_legality_checked": false,
+  "status": "PASS_CONTRACT_ONLY",
+  "checks": {
+    "geojson_motorcycle": {
+      "mode": "motorcycle",
+      "routes": 2,
+      "edges": 6,
+      "length_range_m": [
+        274.843713,
+        490.243653
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 0,
+          "total": 6
+        },
+        "maxspeed_kmh": {
+          "present": 0,
+          "total": 6
+        },
+        "road_class": {
+          "present": 0,
+          "total": 6
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:47:45.214663+07:00",
+            "length_m": 1039.932,
+            "travel_s": 165.215,
+            "heavy_s": 1.848,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:48:10.257184+07:00",
+            "length_m": 1039.932,
+            "travel_s": 190.257,
+            "heavy_s": 5.634,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        }
+      }
+    },
+    "tagged_motorcycle": {
+      "mode": "motorcycle",
+      "routes": 2,
+      "edges": 13,
+      "length_range_m": [
+        526.0,
+        850.0
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 11,
+          "total": 13
+        },
+        "maxspeed_kmh": {
+          "present": 11,
+          "total": 13
+        },
+        "road_class": {
+          "present": 13,
+          "total": 13
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        }
+      }
+    },
+    "geojson_passenger": {
+      "mode": "passenger",
+      "routes": 2,
+      "edges": 6,
+      "length_range_m": [
+        274.843713,
+        490.243653
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 0,
+          "total": 6
+        },
+        "maxspeed_kmh": {
+          "present": 0,
+          "total": 6
+        },
+        "road_class": {
+          "present": 0,
+          "total": 6
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:47:33.288218+07:00",
+            "length_m": 1039.932,
+            "travel_s": 153.288,
+            "heavy_s": 2.687,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:48:10.257184+07:00",
+            "length_m": 1039.932,
+            "travel_s": 190.257,
+            "heavy_s": 5.634,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        }
+      }
+    },
+    "tagged_passenger": {
+      "mode": "passenger",
+      "routes": 2,
+      "edges": 13,
+      "length_range_m": [
+        526.0,
+        850.0
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 11,
+          "total": 13
+        },
+        "maxspeed_kmh": {
+          "present": 11,
+          "total": 13
+        },
+        "road_class": {
+          "present": 13,
+          "total": 13
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        }
+      }
+    }
+  },
+  "route_source": "fixture"
+}

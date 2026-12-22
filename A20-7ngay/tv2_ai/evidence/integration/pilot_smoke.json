@@ -1,0 +1,52 @@
+{
+  "status": "PASS_SYNTHETIC_PILOT_SMOKE",
+  "scope": "Phase 01, RAM only",
+  "network_version": "thinh-pilot-1",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "train_shape": [
+    336,
+    8
+  ],
+  "label_shape": [
+    336,
+    2
+  ],
+  "train_edges": 5,
+  "train_length_m": [
+    222.389853,
+    222.389853,
+    248.639415
+  ],
+  "development_counts": {
+    "train": 336,
+    "val": 168,
+    "cal": 168
+  },
+  "val_requests": {
+    "motorcycle": 12,
+    "passenger": 12
+  },
+  "models": {
+    "B0": {
+      "rows": 144,
+      "response_sha256": "cb2bb03322c8ca7967003625a34d075c18f6e43700c7457cfee6c42a7ca854c6"
+    },
+    "tree": {
+      "rows": 144,
+      "response_sha256": "a6f1efba42084a974b2e95cfc5c6437d38c99374cebb15a39d05ee190621b2ab"
+    }
+  },
+  "id_label_invariance": true,
+  "repeated_fit_without_tags_equal": true,
+  "test_labels_used": false,
+  "real_routes_checked": false
+}
