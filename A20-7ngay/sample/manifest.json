@@ -1,0 +1,9 @@
+{
+  "fixture": true,
+  "seed": 120,
+  "feature_profile": "geometry_core",
+  "network_version": "fixture-1",
+  "schema": "DK7.2",
+  "source": "synthetic",
+  "note": "Dữ liệu giả kiểm thử. Nhãn chậm đơn giản theo tốc độ đoạn, không dùng công bố."
+}

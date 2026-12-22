@@ -1,0 +1,29 @@
+{
+  "schema": "DK7.2",
+  "source_kind": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "network_version": "fixture-geometry-1",
+  "as_of": "2026-12-21T16:45:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "routes": [
+    {
+      "route_id": "R0",
+      "allowed_modes": ["motorcycle", "passenger"],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[106.6800, 10.8000], [106.6840, 10.8020], [106.6880, 10.8050]]
+      }
+    },
+    {
+      "route_id": "R1",
+      "allowed_modes": ["motorcycle", "passenger"],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[106.6800, 10.8000], [106.6810, 10.8040], [106.6850, 10.8060], [106.6880, 10.8050]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "generator_version": "thinh-pilot-1",
+  "start_date": "2026-01-05",
+  "departure_minutes": [390, 450, 720, 1020, 1080, 1380],
+  "pilot_days": {"train": 4, "val": 2, "cal": 2, "test_time": 2, "test_area": 2, "stress": 1},
+  "full_days": {"train": 28, "val": 7, "cal": 7, "test_time": 7, "test_area": 7, "stress": 2},
+  "state_bin_seconds": 300,
+  "heavy_threshold_kmh": 10.0,
+  "free_speed_kmh": {"motorcycle": 32.0, "passenger": 36.0},
+  "stress_load": 0.65
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "DK7.2",
+  "source": "mock",
+  "feature_profile": "geometry_core",
+  "status": "compare_only",
+  "advice": null,
+  "results": [
+    {
+      "route_id": "R0",
+      "lead_min": 0,
+      "depart_at": "2026-01-05T16:45:00+07:00",
+      "arrive_at": "2026-01-05T16:59:11.021556+07:00",
+      "length_m": 5184.0,
+      "travel_s": 851.022,
+      "heavy_s": 203.17,
+      "eta_low_s": null,
+      "eta_high_s": null
+    },
+    {
+      "route_id": "R1",
+      "lead_min": 0,
+      "depart_at": "2026-01-05T16:45:00+07:00",
+      "arrive_at": "2026-01-05T16:59:24.728720+07:00",
+      "length_m": 5267.0,
+      "travel_s": 864.729,
+      "heavy_s": 206.502,
+      "eta_low_s": null,
+      "eta_high_s": null
+    },
+    {
+      "route_id": "R0",
+      "lead_min": 15,
+      "depart_at": "2026-01-05T17:00:00+07:00",
+      "arrive_at": "2026-01-05T17:14:16.025217+07:00",
+      "length_m": 5184.0,
+      "travel_s": 856.025,
+      "heavy_s": 208.082,
+      "eta_low_s": null,
+      "eta_high_s": null
+    },
+    {
+      "route_id": "R1",
+      "lead_min": 15,
+      "depart_at": "2026-01-05T17:00:00+07:00",
+      "arrive_at": "2026-01-05T17:14:29.794871+07:00",
+      "length_m": 5267.0,
+      "travel_s": 869.795,
+      "heavy_s": 211.476,
+      "eta_low_s": null,
+      "eta_high_s": null
+    },
+    {
+      "route_id": "R0",
+      "lead_min": 30,
+      "depart_at": "2026-01-05T17:15:00+07:00",
+      "arrive_at": "2026-01-05T17:29:19.820872+07:00",
+      "length_m": 5184.0,
+      "travel_s": 859.821,
+      "heavy_s": 211.837,
+      "eta_low_s": null,
+      "eta_high_s": null
+    },
+    {
+      "route_id": "R1",
+      "lead_min": 30,
+      "depart_at": "2026-01-05T17:15:00+07:00",
+      "arrive_at": "2026-01-05T17:29:33.632643+07:00",
+      "length_m": 5267.0,
+      "travel_s": 873.633,
+      "heavy_s": 215.273,
+      "eta_low_s": null,
+      "eta_high_s": null
+    }
+  ]
+}

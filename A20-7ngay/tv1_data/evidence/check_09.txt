@@ -1,0 +1,53 @@
+$ python -m tv1_data.audit_probe --route sample/route_geometry_fixture.json --out tv1_data/evidence/fixture_optional_coverage.json
+exit_code=0
+
+{
+  "status": "PASS_CONTRACT_ONLY",
+  "input_filename": "route_geometry_fixture.json",
+  "input_sha256": "d6a642c8fbf8fecd986fb1e578627705439240a159409f43a38b568f836968dc",
+  "source_kind": "fixture",
+  "mode": "motorcycle",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "license_ref": null,
+  "evidence_ref": null,
+  "missing_provenance_fields": [
+    "license_ref",
+    "evidence_ref"
+  ],
+  "route_count": 2,
+  "edge_count": 6,
+  "measurement_scope": "Normalized inference segments; adapter discards optional provider tags",
+  "raw_provider_optional_coverage": "Not measurable: DK7.2 geometry payload has no per-edge tag table",
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6,
+      "missing": 6,
+      "missing_pct": 100.0
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6,
+      "missing": 6,
+      "missing_pct": 100.0
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6,
+      "missing": 6,
+      "missing_pct": 100.0
+    }
+  },
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "human_verification": "Pending independent review; this tool does not approve vehicle access or licensing",
+  "limitation": "Fixture is not a real probe. No raw geometry or API ETA copied to this report."
+}

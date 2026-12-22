@@ -1,0 +1,16 @@
+$ python -m unittest discover -s tv1_data/tests -v
+exit_code=0
+
+test_boundary_integration_and_heavy_seconds (test_data.DataTests.test_boundary_integration_and_heavy_seconds) ... ok
+test_constant_speed_has_hand_calculable_labels (test_data.DataTests.test_constant_speed_has_hand_calculable_labels) ... ok
+test_date_leakage_rejected (test_data.DataTests.test_date_leakage_rejected) ... ok
+test_hash_tampering_rejected (test_data.DataTests.test_hash_tampering_rejected) ... ok
+test_invalid_config_rejected (test_data.DataTests.test_invalid_config_rejected) ... ok
+test_pilot_schema_and_reproducibility (test_data.DataTests.test_pilot_schema_and_reproducibility) ... ok
+test_probe_fixture_is_not_verified_and_mode_cannot_be_relabelled (test_data.DataTests.test_probe_fixture_is_not_verified_and_mode_cannot_be_relabelled) ... ok
+test_shared_edge_state_is_independent_of_call_order (test_data.DataTests.test_shared_edge_state_is_independent_of_call_order) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.602s
+
+OK

@@ -1,0 +1,59 @@
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "mock",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:47:50.328259+07:00",
+    "length_m": 1039.932,
+    "travel_s": 170.328,
+    "heavy_s": 40.376,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "DK7.2",
+  "network_version": "fixture-1",
+  "as_of": "2026-01-05T16:45:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "edges": {
+    "As0": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "As0",
+      "length_m": 743,
+      "mid_lat": 10.8,
+      "mid_lon": 106.68,
+      "road_class": "tertiary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    },
+    "Aa0": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Aa0",
+      "length_m": 606,
+      "mid_lat": 10.8,
+      "mid_lon": 106.681,
+      "road_class": "primary",
+      "lanes": 3,
+      "maxspeed_kmh": 50
+    },
+    "Aa1": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Aa1",
+      "length_m": 576,
+      "mid_lat": 10.801,
+      "mid_lon": 106.683,
+      "road_class": "primary",
+      "lanes": null,
+      "maxspeed_kmh": 50
+    },
+    "Aa2": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Aa2",
+      "length_m": 805,
+      "mid_lat": 10.802,
+      "mid_lon": 106.685,
+      "road_class": "primary",
+      "lanes": 3,
+      "maxspeed_kmh": null
+    },
+    "Aa3": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Aa3",
+      "length_m": 781,
+      "mid_lat": 10.803,
+      "mid_lon": 106.687,
+      "road_class": "primary",
+      "lanes": 3,
+      "maxspeed_kmh": 50
+    },
+    "Aa4": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Aa4",
+      "length_m": 823,
+      "mid_lat": 10.804,
+      "mid_lon": 106.689,
+      "road_class": "primary",
+      "lanes": 3,
+      "maxspeed_kmh": 50
+    },
+    "Ab0": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab0",
+      "length_m": 716,
+      "mid_lat": 10.8,
+      "mid_lon": 106.682,
+      "road_class": "secondary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    },
+    "Ab1": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab1",
+      "length_m": 526,
+      "mid_lat": 10.801,
+      "mid_lon": 106.684,
+      "road_class": "secondary",
+      "lanes": null,
+      "maxspeed_kmh": 40
+    },
+    "Ab2": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab2",
+      "length_m": 641,
+      "mid_lat": 10.802,
+      "mid_lon": 106.686,
+      "road_class": "secondary",
+      "lanes": 2,
+      "maxspeed_kmh": null
+    },
+    "Ab3": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab3",
+      "length_m": 589,
+      "mid_lat": 10.803,
+      "mid_lon": 106.688,
+      "road_class": "secondary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    },
+    "Ab4": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab4",
+      "length_m": 594,
+      "mid_lat": 10.804,
+      "mid_lon": 106.69,
+      "road_class": "secondary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    },
+    "Ab5": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "Ab5",
+      "length_m": 608,
+      "mid_lat": 10.805,
+      "mid_lon": 106.692,
+      "road_class": "secondary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    },
+    "At0": {
+      "network_version": "fixture-1",
+      "area": "A",
+      "edge_id": "At0",
+      "length_m": 850,
+      "mid_lat": 10.8,
+      "mid_lon": 106.683,
+      "road_class": "tertiary",
+      "lanes": 2,
+      "maxspeed_kmh": 40
+    }
+  },
+  "routes": [
+    {
+      "route_id": "R0",
+      "edge_ids": [
+        "As0",
+        "Aa0",
+        "Aa1",
+        "Aa2",
+        "Aa3",
+        "Aa4",
+        "At0"
+      ]
+    },
+    {
+      "route_id": "R1",
+      "edge_ids": [
+        "As0",
+        "Ab0",
+        "Ab1",
+        "Ab2",
+        "Ab3",
+        "Ab4",
+        "Ab5",
+        "At0"
+      ]
+    }
+  ]
+}

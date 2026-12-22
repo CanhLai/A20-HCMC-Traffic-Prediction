@@ -1,0 +1,125 @@
+{
+  "schema": "DK7.2",
+  "source": "synthetic",
+  "fixture": false,
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "network_version": "thinh-pilot-1",
+  "seed": 120,
+  "size": "pilot",
+  "config": {
+    "generator_version": "thinh-pilot-1",
+    "start_date": "2026-01-05",
+    "departure_minutes": [
+      390,
+      450,
+      720,
+      1020,
+      1080,
+      1380
+    ],
+    "pilot_days": {
+      "train": 4,
+      "val": 2,
+      "cal": 2,
+      "test_time": 2,
+      "test_area": 2,
+      "stress": 1
+    },
+    "full_days": {
+      "train": 28,
+      "val": 7,
+      "cal": 7,
+      "test_time": 7,
+      "test_area": 7,
+      "stress": 2
+    },
+    "state_bin_seconds": 300,
+    "heavy_threshold_kmh": 10.0,
+    "free_speed_kmh": {
+      "motorcycle": 32.0,
+      "passenger": 36.0
+    },
+    "stress_load": 0.65
+  },
+  "geometry_source": "Authored abstract directed network A/B; no real streets or routing provider",
+  "geometry_rights": "Generated locally by this code; no third-party map/API extract",
+  "coordinates_note": "WGS84-shaped abstract coordinates near (0,0) and (1,1); not HCMC coverage",
+  "labels": {
+    "travel_s": "Integral of distance/speed across state bins, seconds",
+    "heavy_s": "Seconds within traversal with simulated speed <= heavy_threshold_kmh",
+    "api_eta_used": false
+  },
+  "state_model": "Area/day/time common load plus small edge noise; no route ID in state or labels",
+  "time_windows": {
+    "train": [
+      "2026-01-05",
+      "2026-01-06",
+      "2026-01-07",
+      "2026-01-08"
+    ],
+    "val": [
+      "2026-01-09",
+      "2026-01-10"
+    ],
+    "cal": [
+      "2026-01-11",
+      "2026-01-12"
+    ],
+    "test_time": [
+      "2026-01-13",
+      "2026-01-14"
+    ],
+    "test_area": [
+      "2026-01-15",
+      "2026-01-16"
+    ],
+    "stress": [
+      "2026-01-17"
+    ]
+  },
+  "counts": {
+    "edges": 20,
+    "traversals": 1092,
+    "pairs": 156,
+    "by_split": {
+      "train": 336,
+      "val": 168,
+      "cal": 168,
+      "test_time": 168,
+      "test_area": 168,
+      "stress": 84
+    },
+    "by_mode": {
+      "motorcycle": 546,
+      "passenger": 546
+    }
+  },
+  "holdouts": "traversals.csv is local Data-owner only; hand development.csv to AI before model lock",
+  "limitations": [
+    "Synthetic pilot only; no measured traffic or verified vehicle access",
+    "Small artificial topology; no claim of real-world predictive accuracy"
+  ],
+  "sha256": {
+    "edges.csv": "0be76d07a4a2457fa1055d91490545ca511e1bcc40cadd54e703e90ca17a3629",
+    "traversals.csv": "3a2640f4463543aef6b56f6286ed811f273936c7a3918a4df1baa849b0f1ed1b",
+    "development.csv": "d71c702851c9465ffa5d4ee2101b01ba34d07731bc29b2d9b5278f3642b9850b",
+    "examples.csv": "a7ac3e35adadd9d7bfddcead28fa7895a85fe23375a3a7189918ca57dc5625f3",
+    "topology.json": "458b3b86f355dd95c0784a1bb12a8dabd1a9adc68859358eb76ae160268dfb81"
+  },
+  "implementation_sha256": {
+    "generate.py": "397faccf434abb98a29cc497753dca5d551b7ee2a53ebd063d4b06d4e04d4160",
+    "config.json": "ef187c28a3470ae229be18b838c17229b394644126fc68c2b40c57087d17097e",
+    "shared/contract.py": "63f6da4f8a1ad74e55d90599d8fcb8bed855c99bfc258ac6e85b63cb58be319a",
+    "shared/route_adapter.py": "fb48b8b0e3e9b7384f26b932f5bfba0e4033cf13fe6990621f509b307f44c8fd"
+  }
+}
