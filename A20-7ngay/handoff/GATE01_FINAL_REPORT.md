@@ -177,3 +177,87 @@ Môi trường kiểm thử: Windows 11, Python `3.13.12` (`requests 2.34.2`, `s
 | `GATE01-B3` | Báo cáo độ phủ optional tags & so sánh phân phối trên đúng 2 probe thật | Thịnh | `python -m tv1_data.audit_probe --route ... --mode ...` |
 | `GATE01-B4` | Bằng chứng ảnh/video UI M1.1.1 chạy `LIVE_ROUTE_PROBE` thật + chạy lại `tv2_ai.gate01` | Khoa & Lai | Chạy server có key local, chụp ảnh/video thật, chạy `python -m tv2_ai.gate01` |
 | `GATE01-B5` | Chốt dataset `release` có vùng TP.HCM hoặc phạm vi mô phỏng thống nhất + giấy phép/quyền tuyến + xác nhận ký Gate 01 của cả 3 thành viên | Thịnh, Khoa, Lai | Cập nhật `GATE01_STATUS.md` → `GROUP_GATE01_PASS` trước khi mở Phase 02 |
+
+---
+
+## Phụ lục — Phương án 10 tuyến hình học mô phỏng, không dùng VIETMAP (đề xuất điều chỉnh phạm vi)
+
+**Quyết định sản phẩm do trưởng nhóm đề xuất:** chuyển phần *demo offline* sang **10 tuyến hình học do công cụ tự sinh** thay vì bắt buộc gọi VIETMAP có API key. Đây là thay đổi phạm vi cần được nhóm ghi nhận; **không đồng nghĩa hoàn thành Gate 01 theo tiêu chí gốc**.
+
+### Dữ liệu được tạo
+
+- 10 tình huống A→B tham chiếu tên các địa điểm công cộng TP.HCM; mỗi tình huống có một GeoJSON `LineString`, tọa độ WGS84 `[longitude, latitude]` và một route `R0`.
+- Tệp nằm trong `sample/generated_10/S01.json` ... `S10.json`, danh mục `catalog.json`; toàn bộ dùng `schema=DK7.2`, `source_kind=fixture`, `access_verified=false`, `allowed_modes=[motorcycle,passenger]` **chỉ nhằm kiểm hợp đồng cho cả hai chế độ**.
+- Hình học được sinh tái lập bằng thuật toán nội suy và nhiễu cong (`generate_routes.py`, mã phiên bản `a20-synthetic-10-v1`, seed định danh `120`). AI hỗ trợ xây dựng bộ ví dụ và thuật toán, **không phải mô hình AI đã học mạng đường**, cũng không phải dữ liệu quan sát từ nhà cung cấp.
+- `shared.route_adapter.build_request()` chia đường thành các cạnh ≤500m phục vụ kiểm thử. Nếu dùng `mock_predict()`, ETA và `heavy_s` đều là giá trị **minh họa**, không dự báo giao thông thực tế.
+
+### Hạn chế và tuyên bố bắt buộc
+
+1. **Không phải tuyến đường thật**: các điểm trung gian là tọa độ tưởng tượng, có thể cắt qua tòa nhà, khu đất không có đường, sông hoặc đường cấm. Chấm đúng định dạng GeoJSON **không** chứng minh mạng đường có thật hay có thể di chuyển.
+2. **Không xác minh quyền đi** cho xe máy/ô tô. `allowed_modes` trong fixture chỉ là lựa chọn kiểm thử, **không** có ý nghĩa cho phép điều hướng; phải giữ `access_verified=false`.
+3. **Không tìm đường A/B tùy ý** và không thay thế định tuyến VIETMAP/OSM; chỉ hỗ trợ đúng 10 tình huống cố định, nếu được tích hợp vào UI.
+4. **Không có tốc độ hay tình trạng kẹt xe thực tế**, không có thông tin realtime, không có ETA thật. Không được ghi “dự báo chính xác giao thông TP.HCM” hay “AI sinh dữ liệu đường phố thật”.
+5. **Không thay thế dataset huấn luyện**: đây là bộ ví dụ hình học để kiểm luồng giao diện/contract. Bộ sinh lưu lượng, nhãn `travel_s` và `heavy_s`, phân chia dữ liệu và đánh giá model vẫn do TV1/TV2 quản lý; chất lượng trên bộ mô phỏng không chứng minh hiệu năng ngoài đời.
+6. **Không dùng cho dẫn đường thực tế**, tránh hiển thị mũi tên chỉ đường hoặc đề xuất tuyến “tốt nhất” mang tính khuyến nghị giao thông thực.
+
+### Tình trạng nghiệm thu
+
+- Có thể nghiệm thu **bộ ví dụ 10 tuyến mô phỏng và luồng kiểm thử offline** nếu `python sample/generated_10/verify_catalog.py` và các test chung đều PASS trên nhánh tích hợp.
+- **Gate 01 gốc** trong `A20-Phan-cong-7-ngay.md` vẫn yêu cầu tuyến từ nguồn thật; vì vậy hai kiểm tra probe VIETMAP thật và xác minh điều khoản **vẫn là `CHƯA/CHẶN` nếu áp tiêu chí gốc**.
+- Nhóm có thể lập quyết định riêng: **`PHASE01_SIMULATION_SCOPE_ACCEPTED`** (chấp nhận giảm phạm vi) và **`PHASE02_GO_CONDITIONAL`** sau khi trưởng nhóm chấp thuận; **không đổi thành `GROUP_GATE01_PASS` theo bản gốc**.
+- Việc đưa 10 tình huống vào giao diện M1.1.1 cần một thay đổi chọn scenario phía server/frontend; chỉ thêm các tệp JSON chưa có nghĩa UI đã dùng được cả 10.
+
+**Dòng công bố trên UI/báo cáo:** “*10 tuyến mô phỏng do công cụ tạo để minh họa. Hình học không phản ánh đường đi thật; ETA và ùn tắc là kết quả thử trên dữ liệu mô phỏng. Không dùng cho chỉ đường.*”
+
+### Kết quả tích hợp 10 tuyến vào M1.1.1 & kiểm thử thật (`9d99ab9caf3ba34e680d44879615710f947a55e3`)
+
+- **Phương pháp sinh:** `generate_routes.py`, mã phiên bản `a20-synthetic-10-v1`, seed định danh `120` — thuật toán nội suy đường cong hình sin giữa 8 tọa độ điểm mốc TP.HCM (`source_kind="fixture"`, `access_verified=false`). **Không phải AI sinh ra đường phố thật**, **không phải model đã huấn luyện dự báo TP.HCM**.
+- **Tích hợp API/UI:**
+  - `GET /api/demo-routes`: chỉ đọc `sample/generated_10/catalog.json`, trả metadata công khai (`id`, `label`, `origin`, `destination`, `synthetic_polyline_length_m`, `not_actual_road`), không lộ đường dẫn OS, không trả raw GeoJSON.
+  - `POST /api/compare`: khi `input_type="sample"` hỗ trợ allowlist nghiêm ngặt `scenario_id` ∈ `S01..S10`; không có `scenario_id` vẫn phục vụ `sample/route_geometry_fixture.json` cũ; cấm truyền `scenario_id` trong chế độ `custom`, cấm trường `path`/`file`/`url`/`geometry`/`geojson`/`apikey`.
+  - M1.1.1 UI: thêm dropdown gọn **“10 tuyến mô phỏng”** ở màn hình mở đầu, dropdown đổi kịch bản ngay trong màn kết quả, hiển thị **liên tục** dòng cảnh báo: *“Đây là tuyến hình học giả định, không phải đường thật. ETA/ùn tắc chỉ minh họa, không dùng dẫn đường.”*
+
+#### Toàn bộ 10 kịch bản (`S01..S10`) đã tích hợp
+
+| Mã | Tuyến tham chiếu (giả định) | Polyline mô phỏng (m) | Số đoạn DK7.2 | Đoạn dài nhất (m) |
+|---|---|---:|---:|---:|
+| `S01` | Chợ Bến Thành → Dinh Độc Lập | 600,6 | 8 | 80,111 |
+| `S02` | Chợ Bến Thành → Nhà thờ Đức Bà | 858,7 | 8 | 114,482 |
+| `S03` | Chợ Bến Thành → ĐH Bách Khoa TP.HCM | 4.767,2 | 16 | 322,913 |
+| `S04` | Dinh Độc Lập → Ngã tư Hàng Xanh | 3.321,3 | 8 | 433,744 |
+| `S05` | Nhà thờ Đức Bà → Cầu Sài Gòn | 3.898,6 | 11 | 488,420 |
+| `S06` | ĐH Bách Khoa TP.HCM → Sân bay Tân Sơn Nhất | 5.573,3 | 16 | 380,330 |
+| `S07` | Ngã tư Hàng Xanh → Bến xe Miền Đông cũ | 1.617,3 | 8 | 224,086 |
+| `S08` | Bến xe Miền Đông cũ → Cầu Sài Gòn | 2.568,9 | 8 | 338,080 |
+| `S09` | ĐH Bách Khoa TP.HCM → Ngã tư Hàng Xanh | 6.995,9 | 16 | 466,506 |
+| `S10` | Sân bay Tân Sơn Nhất → Bến xe Miền Đông cũ | 6.950,1 | 16 | 467,709 |
+
+#### Kết quả kiểm thử thật trên bản tích hợp 10 tuyến
+
+| Lệnh kiểm thử | Mã thoát | Kết quả |
+|---|---:|---|
+| `python sample/generated_10/verify_catalog.py` | `0` | `PASS: 10 invented scenarios × 2 vehicle modes = 20 fixtures checked.` |
+| `python verify.py` / `check_api.py` / `check_train.py` / `check_handoff.py` | `0` | PASS toàn bộ fixture & mock |
+| `python -m unittest discover -s tests -v` | `0` | **12/12 PASS** |
+| `python verify.py tv1_data/pilot` & `python -m tv1_data.qa tv1_data/pilot` & `tv1_data/tests` | `0` | **8/8 PASS** (pilot synthetic không đổi) |
+| `python -m tv2_ai.check_phase01` & `smoke_pilot` & TV2 unit tests | `0` | **26/26 PASS** (8 đặc trưng `geometry_core`) |
+| `python -m tv2_ai.gate01` | `1` | `pilot: PASS`, thiếu 2 probe VIETMAP thật → **`GATE01_BLOCKED`** |
+| `python -m unittest discover -s tv3_web/tests -v` | `0` | **6/6 PASS** |
+| `python -m unittest discover -s mobile_demo/tests -v` | `0` | **16/16 PASS** (gồm `test_demo_routes_10.py`: **10×2×3 = 60 dòng** parity, invalid `scenario_id`, cấm field lạ, không trộn mode, không rò secret) |
+| `npm.cmd test -- --run` (trong `mobile_demo/web`) | `0` | **6/6 suite, 30/30 tests PASS** |
+| `npm.cmd run build` (`tsc --noEmit && vite build`) | `0` | PASS (`index-BddMwKu1.js` 373.59 kB, `index-raPMqURt.css` 42.50 kB) |
+| `python mobile_demo/tests/e2e_synthetic_10_verify.py` | `0` | **PASS** (10/10 kịch bản, 12 request chỉ gửi `scenario_id`, warning hiển thị liên tục trên màn hình, 4 ảnh minh chứng tại `mobile_demo/docs/evidence/demo_10/`) |
+| `python mobile_demo/tests/e2e_gate01_proxy_verify.py` | `0` | **PASS** (offline mocked proxy, lỗi HTTP không fallback sang sample) |
+| `python mobile_demo/tests/e2e_m1_1_verify.py` | `0` | **PASS** (chạy lại lần cuối sau chỉnh CSS `<= 375px`: `P0.1`, `P0.2`, `Vòng 2 gapRatio=0.339 allRowsVisible=True`, `Vòng 3`, `Vòng 3 M1.1.1`, `TileFallback`) |
+
+#### Ảnh minh chứng demo 10 tuyến giả định (offline fixture)
+
+- `mobile_demo/docs/evidence/demo_10/s00_idle_dropdown_390x844.png`
+- `mobile_demo/docs/evidence/demo_10/s01_benthanh_dinhdoclap_390x844.png`
+- `mobile_demo/docs/evidence/demo_10/s06_bachkhoa_tansonnhat_car_390x844.png`
+- `mobile_demo/docs/evidence/demo_10/s10_tansonnhat_miendong_360x800.png`
+
+#### Trạng thái hai tầng Gate
+
+- **Gate 01 gốc (tiêu chí tuyến thật VIETMAP):** giữ nguyên **`GROUP_GATE01_BLOCKED` (`NO GO`)** — chưa có `VIETMAP_API_KEY`, chưa có `route_probe_motorcycle.json`/`route_probe_passenger.json` thật, chưa xác minh giấy phép lưu trữ & quyền đi thực tế.
+- **Gate 01 giảm phạm vi (demo mô phỏng 10 tuyến offline):** **ĐÃ XÁC MINH KỸ THUẬT** trên `9d99ab9` — sẵn sàng trình Leader duyệt **`PHASE01_SIMULATION_SCOPE_ACCEPTED`** và **`PHASE02_GO_CONDITIONAL`** (chỉ trong phạm vi dữ liệu mô phỏng, **không** đổi thành `GROUP_GATE01_PASS`).
