@@ -1,0 +1,89 @@
+{
+  "base_url": "http://127.0.0.1:55668",
+  "checks": {
+    "U01": {
+      "status": "PASS",
+      "metrics": {
+        "360x800": {
+          "innerWidth": 360,
+          "innerHeight": 800,
+          "scrollWidth": 360,
+          "mapHeight": 800,
+          "topBottom": 166,
+          "sheetTop": 484,
+          "attrVisible": true,
+          "attrObscuredBySheet": false,
+          "usableMapGapPx": 318
+        },
+        "390x844": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "scrollWidth": 390,
+          "mapHeight": 844,
+          "topBottom": 166.84375,
+          "sheetTop": 528,
+          "attrVisible": true,
+          "attrObscuredBySheet": false,
+          "usableMapGapPx": 361.15625
+        },
+        "430x932": {
+          "innerWidth": 430,
+          "innerHeight": 932,
+          "scrollWidth": 430,
+          "mapHeight": 932,
+          "topBottom": 166.84375,
+          "sheetTop": 616,
+          "attrVisible": true,
+          "attrObscuredBySheet": false,
+          "usableMapGapPx": 449.15625
+        },
+        "1366x768": {
+          "innerWidth": 1366,
+          "innerHeight": 768,
+          "scrollWidth": 1366,
+          "mapHeight": 768,
+          "topBottom": 171.84375,
+          "sheetTop": 170,
+          "attrVisible": true,
+          "attrObscuredBySheet": false
+        }
+      }
+    },
+    "U02": {
+      "status": "PASS"
+    },
+    "U03": {
+      "status": "PASS"
+    },
+    "U05": {
+      "status": "PASS"
+    },
+    "U04": {
+      "status": "PASS",
+      "vietmap_requests": 0
+    },
+    "U07": {
+      "status": "PASS"
+    },
+    "U08": {
+      "status": "PASS"
+    }
+  },
+  "screenshots": [
+    "m1_01_open_360x800.png",
+    "m1_01_open_390x844.png",
+    "m1_01_open_1366x768.png",
+    "m1_02_search_benthanh_390x844.png",
+    "m1_03_custom_ab_390x844.png",
+    "m1_11_error_no_key_390x844.png",
+    "m1_05_results_r0_half_390x844.png",
+    "m1_08_results_r1_plus15_390x844.png",
+    "m1_07_results_expanded_390x844.png",
+    "m1_06_results_collapsed_390x844.png",
+    "m1_09_overnight_2350_390x844.png",
+    "m1_10_results_desktop_1366x768.png",
+    "m1_04_loading_390x844.png",
+    "m1_12_error_network_390x844.png"
+  ],
+  "video": "UNAVAILABLE (Error: ffmpeg chưa được cài cho Playwright)"
+}
