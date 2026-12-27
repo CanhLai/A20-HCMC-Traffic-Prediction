@@ -1,0 +1,357 @@
+import { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { LocateFixed, RefreshCw, WifiOff } from 'lucide-react';
+import { geoJsonLineToLatLngs } from '../domain/geo';
+import type { DisplayRoute, LatLon, PointTarget, SelectedPlace, SheetSnap } from '../domain/types';
+
+const HCMC_CENTER: [number, number] = [10.7769, 106.7009];
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+
+interface MapCanvasProps {
+  origin: SelectedPlace | null;
+  destination: SelectedPlace | null;
+  routes: DisplayRoute[];
+  activeRouteId: string | null;
+  pickingTarget: PointTarget | null;
+  sheetSnap: SheetSnap;
+  fitSignal: number;
+  onMapPick: (coords: LatLon) => void;
+  onPinDrag: (target: PointTarget, coords: LatLon) => void;
+  onSelectRoute: (routeId: string) => void;
+  onFitRoute: () => void;
+}
+
+function createPinIcon(label: PointTarget): L.DivIcon {
+  return L.divIcon({
+    className: 'dk-pin-icon',
+    html: `<div class="dk-pin dk-pin--${label.toLowerCase()}" aria-hidden="true">${label}</div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+  });
+}
+
+export function MapCanvas({
+  origin,
+  destination,
+  routes,
+  activeRouteId,
+  pickingTarget,
+  sheetSnap,
+  fitSignal,
+  onMapPick,
+  onPinDrag,
+  onSelectRoute,
+  onFitRoute,
+}: MapCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markerARef = useRef<L.Marker | null>(null);
+  const markerBRef = useRef<L.Marker | null>(null);
+  const routeLayerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  const gestureActiveRef = useRef(false);
+  const gestureCooldownRef = useRef<number | null>(null);
+  const tileErrorsRef = useRef(0);
+  const [tilesFailed, setTilesFailed] = useState(false);
+
+  const pickingRef = useRef(pickingTarget);
+  pickingRef.current = pickingTarget;
+
+  const onMapPickRef = useRef(onMapPick);
+  onMapPickRef.current = onMapPick;
+
+  const onPinDragRef = useRef(onPinDrag);
+  onPinDragRef.current = onPinDrag;
+
+  const onSelectRouteRef = useRef(onSelectRoute);
+  onSelectRouteRef.current = onSelectRoute;
+
+  const mountTileLayer = (map: L.Map) => {
+    if (tileLayerRef.current) {
+      tileLayerRef.current.remove();
+    }
+    tileErrorsRef.current = 0;
+    setTilesFailed(false);
+    const layer = L.tileLayer(TILE_URL, {
+      attribution: TILE_ATTRIBUTION,
+      maxZoom: 19,
+    });
+    layer.on('tileload', () => {
+      if (tileErrorsRef.current > 0) {
+        tileErrorsRef.current = 0;
+        setTilesFailed(false);
+      }
+    });
+    layer.on('tileerror', () => {
+      tileErrorsRef.current += 1;
+      if (tileErrorsRef.current >= 3) {
+        setTilesFailed(true);
+      }
+    });
+    layer.addTo(map);
+    tileLayerRef.current = layer;
+  };
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: HCMC_CENTER,
+      zoom: 13,
+      zoomControl: true,
+      attributionControl: true,
+      tapTolerance: 15,
+    });
+    map.zoomControl.setPosition('topright');
+
+    mountTileLayer(map);
+    routeLayerGroupRef.current = L.layerGroup().addTo(map);
+
+    const markGestureStart = () => {
+      gestureActiveRef.current = true;
+      if (gestureCooldownRef.current !== null) {
+        window.clearTimeout(gestureCooldownRef.current);
+      }
+    };
+    const markGestureEnd = () => {
+      if (gestureCooldownRef.current !== null) {
+        window.clearTimeout(gestureCooldownRef.current);
+      }
+      gestureCooldownRef.current = window.setTimeout(() => {
+        gestureActiveRef.current = false;
+      }, 150);
+    };
+
+    map.on('dragstart zoomstart', markGestureStart);
+    map.on('dragend zoomend', markGestureEnd);
+
+    // Only place a pin when explicitly in picking mode and NOT panning/zooming.
+    map.on('click', (ev: L.LeafletMouseEvent) => {
+      if (!pickingRef.current || gestureActiveRef.current) return;
+      onMapPickRef.current({ lat: ev.latlng.lat, lon: ev.latlng.lng });
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      if (gestureCooldownRef.current !== null) {
+        window.clearTimeout(gestureCooldownRef.current);
+      }
+      map.remove();
+      mapRef.current = null;
+      markerARef.current = null;
+      markerBRef.current = null;
+      routeLayerGroupRef.current = null;
+      tileLayerRef.current = null;
+    };
+  }, []);
+
+  // Update cursor cue when picking on map
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    el.style.cursor = pickingTarget ? 'crosshair' : '';
+  }, [pickingTarget]);
+
+  // Sync Marker A
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!origin) {
+      if (markerARef.current) {
+        markerARef.current.remove();
+        markerARef.current = null;
+      }
+      return;
+    }
+
+    const pos: L.LatLngExpression = [origin.coords.lat, origin.coords.lon];
+    if (!markerARef.current) {
+      const m = L.marker(pos, {
+        draggable: true,
+        icon: createPinIcon('A'),
+        title: `Điểm đi A: ${origin.label}`,
+        zIndexOffset: 500,
+      }).addTo(map);
+      m.on('dragend', () => {
+        const ll = m.getLatLng();
+        onPinDragRef.current('A', { lat: ll.lat, lon: ll.lng });
+      });
+      markerARef.current = m;
+    } else {
+      markerARef.current.setLatLng(pos);
+      markerARef.current.options.title = `Điểm đi A: ${origin.label}`;
+    }
+  }, [origin]);
+
+  // Sync Marker B
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!destination) {
+      if (markerBRef.current) {
+        markerBRef.current.remove();
+        markerBRef.current = null;
+      }
+      return;
+    }
+
+    const pos: L.LatLngExpression = [destination.coords.lat, destination.coords.lon];
+    if (!markerBRef.current) {
+      const m = L.marker(pos, {
+        draggable: true,
+        icon: createPinIcon('B'),
+        title: `Điểm đến B: ${destination.label}`,
+        zIndexOffset: 490,
+      }).addTo(map);
+      m.on('dragend', () => {
+        const ll = m.getLatLng();
+        onPinDragRef.current('B', { lat: ll.lat, lon: ll.lng });
+      });
+      markerBRef.current = m;
+    } else {
+      markerBRef.current.setLatLng(pos);
+      markerBRef.current.options.title = `Điểm đến B: ${destination.label}`;
+    }
+  }, [destination]);
+
+  // Sync route polylines (single solid brand color for active, muted dashed for alt - never fake red/green segments)
+  useEffect(() => {
+    const group = routeLayerGroupRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    if (routes.length === 0) return;
+
+    // Draw inactive routes first so active sits clearly on top
+    const ordered = [...routes].sort((a, b) =>
+      a.route_id === activeRouteId ? 1 : b.route_id === activeRouteId ? -1 : 0,
+    );
+
+    for (const route of ordered) {
+      let latLngs: [number, number][];
+      try {
+        latLngs = geoJsonLineToLatLngs(route.coordinates);
+      } catch {
+        continue;
+      }
+      const isActive = route.route_id === activeRouteId;
+      if (isActive) {
+        L.polyline(latLngs, {
+          color: '#FFFFFF',
+          weight: 10,
+          opacity: 0.95,
+          lineJoin: 'round',
+          lineCap: 'round',
+          interactive: false,
+        }).addTo(group);
+        L.polyline(latLngs, {
+          color: '#1565D8',
+          weight: 6,
+          opacity: 0.96,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(group);
+      } else {
+        const altLine = L.polyline(latLngs, {
+          color: '#6E88A6',
+          weight: 5,
+          opacity: 0.78,
+          dashArray: '8 8',
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(group);
+        altLine.on('click', () => {
+          onSelectRouteRef.current(route.route_id);
+        });
+      }
+    }
+  }, [routes, activeRouteId]);
+
+  // Fit bounds when explicitly requested or when routes load
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const points: [number, number][] = [];
+    for (const route of routes) {
+      try {
+        points.push(...geoJsonLineToLatLngs(route.coordinates));
+      } catch {
+        // Ignore invalid geometry
+      }
+    }
+    if (points.length === 0) {
+      if (origin) points.push([origin.coords.lat, origin.coords.lon]);
+      if (destination) points.push([destination.coords.lat, destination.coords.lon]);
+    }
+    if (points.length === 0) return;
+
+    const bounds = L.latLngBounds(points);
+    const isDesktop = window.matchMedia('(min-width: 960px)').matches;
+    const sheetPx =
+      !isDesktop && sheetSnap === 'expanded'
+        ? Math.round(window.innerHeight * 0.5)
+        : !isDesktop && sheetSnap === 'half'
+          ? Math.round(window.innerHeight * 0.48)
+          : !isDesktop
+            ? 200
+            : 48;
+
+    if (points.length === 1) {
+      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: true });
+      return;
+    }
+
+    map.fitBounds(bounds, {
+      paddingTopLeft: isDesktop ? [420, 64] : [48, 168],
+      paddingBottomRight: isDesktop ? [64, 64] : [48, sheetPx + 42],
+      maxZoom: 16,
+      animate: true,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitSignal]);
+
+  const handleReloadTiles = () => {
+    if (mapRef.current) {
+      mountTileLayer(mapRef.current);
+    }
+  };
+
+  const canFit = Boolean(origin || destination || routes.length > 0);
+
+  return (
+    <div className="map-layer" aria-label="Bản đồ khu vực TP.HCM">
+      <div ref={containerRef} className="leaflet-map-host" />
+
+      {tilesFailed && (
+        <div className="map-tile-notice" role="alert">
+          <WifiOff size={16} aria-hidden="true" />
+          <span>Nền bản đồ chưa tải được</span>
+          <button type="button" className="map-tile-reload" onClick={handleReloadTiles}>
+            <RefreshCw size={13} aria-hidden="true" style={{ marginRight: 4, verticalAlign: 'middle' }} />
+            Tải lại bản đồ
+          </button>
+        </div>
+      )}
+
+      {canFit && (
+        <button
+          type="button"
+          className="map-fab-fit"
+          onClick={onFitRoute}
+          aria-label="Thu trọn tuyến trên bản đồ"
+          title="Thu trọn tuyến"
+        >
+          <LocateFixed size={20} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}

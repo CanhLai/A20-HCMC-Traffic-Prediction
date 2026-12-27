@@ -1,0 +1,920 @@
+{
+  "motorcycle|2026-12-21T16:45:00+07:00": {
+    "request_id": "snapshot-motorcycle-2026-12-21T16:45:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T16:45:00+07:00",
+          "arrive_at": "2026-12-21T16:47:50.328259+07:00",
+          "length_m": 1039.932,
+          "travel_s": 170.328,
+          "heavy_s": 40.376,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T16:45:00+07:00",
+          "arrive_at": "2026-12-21T16:48:32.008697+07:00",
+          "length_m": 1294.256,
+          "travel_s": 212.009,
+          "heavy_s": 50.274,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:02:51.411724+07:00",
+          "length_m": 1039.932,
+          "travel_s": 171.412,
+          "heavy_s": 41.436,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:03:33.352618+07:00",
+          "length_m": 1294.256,
+          "travel_s": 213.353,
+          "heavy_s": 51.59,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:17:52.255833+07:00",
+          "length_m": 1039.932,
+          "travel_s": 172.256,
+          "heavy_s": 42.269,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:18:34.397927+07:00",
+          "length_m": 1294.256,
+          "travel_s": 214.398,
+          "heavy_s": 52.622,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  },
+  "motorcycle|2026-12-21T17:00:00+07:00": {
+    "request_id": "snapshot-motorcycle-2026-12-21T17:00:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:02:51.411724+07:00",
+          "length_m": 1039.932,
+          "travel_s": 171.412,
+          "heavy_s": 41.436,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:03:33.352618+07:00",
+          "length_m": 1294.256,
+          "travel_s": 213.353,
+          "heavy_s": 51.59,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:17:52.255833+07:00",
+          "length_m": 1039.932,
+          "travel_s": 172.256,
+          "heavy_s": 42.269,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:18:34.397927+07:00",
+          "length_m": 1294.256,
+          "travel_s": 214.398,
+          "heavy_s": 52.622,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:30:00+07:00",
+          "arrive_at": "2026-12-21T17:32:52.856965+07:00",
+          "length_m": 1039.932,
+          "travel_s": 172.857,
+          "heavy_s": 42.866,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:30:00+07:00",
+          "arrive_at": "2026-12-21T17:33:35.140853+07:00",
+          "length_m": 1294.256,
+          "travel_s": 215.141,
+          "heavy_s": 53.36,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  },
+  "motorcycle|2026-12-21T23:50:00+07:00": {
+    "request_id": "snapshot-motorcycle-2026-12-21T23:50:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T23:50:00+07:00",
+          "arrive_at": "2026-12-21T23:51:57.911625+07:00",
+          "length_m": 1039.932,
+          "travel_s": 117.912,
+          "heavy_s": 1.206,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T23:50:00+07:00",
+          "arrive_at": "2026-12-21T23:52:26.692218+07:00",
+          "length_m": 1294.256,
+          "travel_s": 146.692,
+          "heavy_s": 1.472,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-22T00:05:00+07:00",
+          "arrive_at": "2026-12-22T00:06:55.547994+07:00",
+          "length_m": 1039.932,
+          "travel_s": 115.548,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-22T00:05:00+07:00",
+          "arrive_at": "2026-12-22T00:07:23.806236+07:00",
+          "length_m": 1294.256,
+          "travel_s": 143.806,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-22T00:20:00+07:00",
+          "arrive_at": "2026-12-22T00:21:55.547994+07:00",
+          "length_m": 1039.932,
+          "travel_s": 115.548,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-22T00:20:00+07:00",
+          "arrive_at": "2026-12-22T00:22:23.806236+07:00",
+          "length_m": 1294.256,
+          "travel_s": 143.806,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  },
+  "passenger|2026-12-21T16:45:00+07:00": {
+    "request_id": "snapshot-passenger-2026-12-21T16:45:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T16:45:00+07:00",
+          "arrive_at": "2026-12-21T16:48:11.629086+07:00",
+          "length_m": 1039.932,
+          "travel_s": 191.629,
+          "heavy_s": 45.432,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T16:45:00+07:00",
+          "arrive_at": "2026-12-21T16:48:58.526090+07:00",
+          "length_m": 1294.256,
+          "travel_s": 238.526,
+          "heavy_s": 56.575,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:03:12.846021+07:00",
+          "length_m": 1039.932,
+          "travel_s": 192.846,
+          "heavy_s": 46.623,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:04:00.034159+07:00",
+          "length_m": 1294.256,
+          "travel_s": 240.034,
+          "heavy_s": 58.051,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:18:13.793881+07:00",
+          "length_m": 1039.932,
+          "travel_s": 193.794,
+          "heavy_s": 47.559,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:19:01.207362+07:00",
+          "length_m": 1294.256,
+          "travel_s": 241.207,
+          "heavy_s": 59.209,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  },
+  "passenger|2026-12-21T17:00:00+07:00": {
+    "request_id": "snapshot-passenger-2026-12-21T17:00:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:03:12.846021+07:00",
+          "length_m": 1039.932,
+          "travel_s": 192.846,
+          "heavy_s": 46.623,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T17:00:00+07:00",
+          "arrive_at": "2026-12-21T17:04:00.034159+07:00",
+          "length_m": 1294.256,
+          "travel_s": 240.034,
+          "heavy_s": 58.051,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:18:13.793881+07:00",
+          "length_m": 1039.932,
+          "travel_s": 193.794,
+          "heavy_s": 47.559,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-21T17:15:00+07:00",
+          "arrive_at": "2026-12-21T17:19:01.207362+07:00",
+          "length_m": 1294.256,
+          "travel_s": 241.207,
+          "heavy_s": 59.209,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:30:00+07:00",
+          "arrive_at": "2026-12-21T17:33:14.468053+07:00",
+          "length_m": 1039.932,
+          "travel_s": 194.468,
+          "heavy_s": 48.229,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-21T17:30:00+07:00",
+          "arrive_at": "2026-12-21T17:34:02.039687+07:00",
+          "length_m": 1294.256,
+          "travel_s": 242.04,
+          "heavy_s": 60.036,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  },
+  "passenger|2026-12-21T23:50:00+07:00": {
+    "request_id": "snapshot-passenger-2026-12-21T23:50:00+07:00",
+    "input_type": "sample",
+    "ui_source": {
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến mẫu",
+      "prediction_source_label": "Thời gian minh họa",
+      "badge_text": "Tuyến mẫu · Thời gian minh họa",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.684,
+            10.802
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      },
+      {
+        "route_id": "R1",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.68,
+            10.8
+          ],
+          [
+            106.681,
+            10.804
+          ],
+          [
+            106.685,
+            10.806
+          ],
+          [
+            106.688,
+            10.805
+          ]
+        ],
+        "origin": {
+          "lat": 10.8,
+          "lon": 106.68
+        },
+        "destination": {
+          "lat": 10.805,
+          "lon": 106.688
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "mock",
+      "feature_profile": "geometry_core",
+      "status": "compare_only",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T23:50:00+07:00",
+          "arrive_at": "2026-12-21T23:52:12.628110+07:00",
+          "length_m": 1039.932,
+          "travel_s": 132.628,
+          "heavy_s": 1.345,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 0,
+          "depart_at": "2026-12-21T23:50:00+07:00",
+          "arrive_at": "2026-12-21T23:52:44.992727+07:00",
+          "length_m": 1294.256,
+          "travel_s": 164.993,
+          "heavy_s": 1.637,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-22T00:05:00+07:00",
+          "arrive_at": "2026-12-22T00:07:09.991494+07:00",
+          "length_m": 1039.932,
+          "travel_s": 129.991,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 15,
+          "depart_at": "2026-12-22T00:05:00+07:00",
+          "arrive_at": "2026-12-22T00:07:41.782015+07:00",
+          "length_m": 1294.256,
+          "travel_s": 161.782,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-22T00:20:00+07:00",
+          "arrive_at": "2026-12-22T00:22:09.991494+07:00",
+          "length_m": 1039.932,
+          "travel_s": 129.991,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R1",
+          "lead_min": 30,
+          "depart_at": "2026-12-22T00:20:00+07:00",
+          "arrive_at": "2026-12-22T00:22:41.782015+07:00",
+          "length_m": 1294.256,
+          "travel_s": 161.782,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  }
+}
