@@ -11,7 +11,10 @@ export interface DeadlineEvaluation {
   status: DeadlineStatus;
   diffSeconds: number;
   deadlineClock: string;
+  deadlineDateIso: string;
+  deadlineDateLabel: string | null;
   deadlineDayDelta: number;
+  isPastDeparture: boolean;
   rowLabel: string;
   heroSentence: string;
 }
@@ -37,7 +40,7 @@ export function computeDefaultDeadlineDate(baseAsOfIso: string, deadlineHhmm: st
   if (targetMin >= baseMin) {
     return base.isoDate;
   }
-  // Roll to next HCMC calendar day when deadline clock is earlier than base departure clock.
+  // Roll to next HCMC calendar day (handles month-end & year-end via UTC date arithmetic).
   const [y, m, d] = base.isoDate.split('-').map(Number);
   const next = new Date(Date.UTC(y, m - 1, d + 1));
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -48,6 +51,48 @@ export function addMinutesToDeadline(baseAsOfIso: string, minutes: number): { da
   const shifted = addMinutesToHcmcIso(baseAsOfIso, minutes);
   const parsed = parseIsoInHcmc(shifted);
   return { dateIso: parsed.isoDate, hhmm: parsed.hhmm };
+}
+
+/** Formats YYYY-MM-DD as DD/MM (or DD/MM/YYYY when the calendar year differs from baseDateIso). */
+export function formatShortDateVi(targetDateIso: string, baseDateIso: string): string {
+  const [ty, tm, td] = targetDateIso.split('-');
+  const [by] = baseDateIso.split('-');
+  if (ty && by && ty !== by) {
+    return `${td}/${tm}/${ty}`;
+  }
+  return `${td}/${tm}`;
+}
+
+/** Formats large gaps into human-readable Vietnamese (avoids raw "417 phút" / "2905 phút"). */
+export function formatHumanGapVi(absSeconds: number): string {
+  if (absSeconds < 60) {
+    return 'dưới 1 phút';
+  }
+  const totalMin = Math.round(absSeconds / 60);
+  if (totalMin < 60) {
+    return `${totalMin} phút`;
+  }
+  if (totalMin < 24 * 60) {
+    const hours = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    return mins === 0 ? `${hours} giờ` : `${hours} giờ ${mins} phút`;
+  }
+  const days = Math.floor(totalMin / (24 * 60));
+  const remHours = Math.round((totalMin % (24 * 60)) / 60);
+  if (remHours >= 24) {
+    return `${days + 1} ngày`;
+  }
+  return remHours === 0 ? `${days} ngày` : `${days} ngày ${remHours} giờ`;
+}
+
+function formatCompactGapVi(absSeconds: number): string {
+  const totalMin = Math.round(absSeconds / 60);
+  if (totalMin < 60) {
+    return `${totalMin} phút`;
+  }
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  return mins === 0 ? `${hours}g` : `${hours}g ${mins}p`;
 }
 
 /**
@@ -62,29 +107,63 @@ export function evaluateDeadline(
   if (!STRICT_HCMC_ISO_RE.test(deadlineIso)) {
     throw new Error('Giờ hẹn cần có múi giờ +07:00 hợp lệ.');
   }
+  const depEpoch = Date.parse(row.depart_at);
   const arrEpoch = Date.parse(row.arrive_at);
   const deadlineEpoch = Date.parse(deadlineIso);
-  if (!Number.isFinite(arrEpoch) || !Number.isFinite(deadlineEpoch)) {
+  if (!Number.isFinite(depEpoch) || !Number.isFinite(arrEpoch) || !Number.isFinite(deadlineEpoch)) {
     throw new Error('Không thể đối chiếu giờ hẹn không hợp lệ.');
   }
+
   const deadlineParts = parseIsoInHcmc(deadlineIso);
   const baseDate = baseAsOfIso ? parseIsoInHcmc(baseAsOfIso).isoDate : deadlineParts.isoDate;
+  const baseEpoch = baseAsOfIso ? Date.parse(baseAsOfIso) : depEpoch;
   const deadlineDayDelta = dayDeltaBetweenIsoDates(baseDate, deadlineParts.isoDate);
-  const clockWithDay =
-    deadlineDayDelta > 0
-      ? `${deadlineParts.hhmm} (+${deadlineDayDelta} ngày)`
+  const shortDate = formatShortDateVi(deadlineParts.isoDate, baseDate);
+  const deadlineDateLabel = deadlineDayDelta !== 0 ? shortDate : null;
+  // A deadline is "already past" only when it falls before the trip's base departure time (not merely before a +15/+30 wait option!).
+  const isPastDeparture = Number.isFinite(baseEpoch)
+    ? deadlineEpoch < baseEpoch
+    : deadlineEpoch < depEpoch;
+
+  let clockWithDate: string;
+  if (deadlineDayDelta === 0) {
+    clockWithDate = isPastDeparture
+      ? `${deadlineParts.hhmm} ngày ${shortDate}`
       : deadlineParts.hhmm;
+  } else if (deadlineDayDelta === 1) {
+    clockWithDate = `${deadlineParts.hhmm} ngày ${shortDate} (+1 ngày)`;
+  } else {
+    clockWithDate = `${deadlineParts.hhmm} ngày ${shortDate}`;
+  }
 
   const diffSeconds = (arrEpoch - deadlineEpoch) / 1000;
+
+  if (isPastDeparture) {
+    const lateS = diffSeconds;
+    return {
+      status: 'late',
+      diffSeconds,
+      deadlineClock: deadlineParts.hhmm,
+      deadlineDateIso: deadlineParts.isoDate,
+      deadlineDateLabel,
+      deadlineDayDelta,
+      isPastDeparture: true,
+      rowLabel: deadlineDateLabel ? `Đã qua (${deadlineDateLabel})` : 'Đã qua',
+      heroSentence: `Giờ hẹn ${deadlineParts.hhmm} ngày ${shortDate} đã qua trước giờ xuất phát (trễ khoảng ${formatHumanGapVi(lateS)}).`,
+    };
+  }
 
   if (Math.abs(diffSeconds) < EPS_S) {
     return {
       status: 'on_time',
       diffSeconds: 0,
       deadlineClock: deadlineParts.hhmm,
+      deadlineDateIso: deadlineParts.isoDate,
+      deadlineDateLabel,
       deadlineDayDelta,
+      isPastDeparture: false,
       rowLabel: 'Đúng giờ',
-      heroSentence: `Đến đúng giờ hẹn ${clockWithDay}.`,
+      heroSentence: `Đến đúng giờ hẹn ${clockWithDate}.`,
     };
   }
 
@@ -95,19 +174,30 @@ export function evaluateDeadline(
         status: 'early',
         diffSeconds,
         deadlineClock: deadlineParts.hhmm,
+        deadlineDateIso: deadlineParts.isoDate,
+        deadlineDateLabel,
         deadlineDayDelta,
+        isPastDeparture: false,
         rowLabel: 'Kịp · <1 phút',
-        heroSentence: `Kịp giờ hẹn ${clockWithDay}, sớm dưới 1 phút.`,
+        heroSentence: `Kịp giờ hẹn ${clockWithDate}, sớm dưới 1 phút.`,
       };
     }
-    const mins = Math.round(marginS / 60);
+    const rowLabel =
+      marginS < 3600
+        ? `Kịp · dư ${Math.round(marginS / 60)} phút`
+        : deadlineDateLabel
+          ? `Kịp (${deadlineDateLabel})`
+          : `Kịp · dư ${formatCompactGapVi(marginS)}`;
     return {
       status: 'early',
       diffSeconds,
       deadlineClock: deadlineParts.hhmm,
+      deadlineDateIso: deadlineParts.isoDate,
+      deadlineDateLabel,
       deadlineDayDelta,
-      rowLabel: `Kịp · dư ${mins} phút`,
-      heroSentence: `Kịp giờ hẹn ${clockWithDay}, còn khoảng ${mins} phút.`,
+      isPastDeparture: false,
+      rowLabel,
+      heroSentence: `Kịp giờ hẹn ${clockWithDate}, còn khoảng ${formatHumanGapVi(marginS)}.`,
     };
   }
 
@@ -117,18 +207,23 @@ export function evaluateDeadline(
       status: 'late',
       diffSeconds,
       deadlineClock: deadlineParts.hhmm,
+      deadlineDateIso: deadlineParts.isoDate,
+      deadlineDateLabel,
       deadlineDayDelta,
+      isPastDeparture: false,
       rowLabel: 'Trễ <1 phút',
-      heroSentence: `Trễ dưới 1 phút so với hẹn ${clockWithDay}.`,
+      heroSentence: `Trễ dưới 1 phút so với hẹn ${clockWithDate}.`,
     };
   }
-  const mins = Math.round(lateS / 60);
   return {
     status: 'late',
     diffSeconds,
     deadlineClock: deadlineParts.hhmm,
+    deadlineDateIso: deadlineParts.isoDate,
+    deadlineDateLabel,
     deadlineDayDelta,
-    rowLabel: `Trễ ${mins} phút`,
-    heroSentence: `Trễ khoảng ${mins} phút so với hẹn ${clockWithDay}.`,
+    isPastDeparture: false,
+    rowLabel: `Trễ ${formatCompactGapVi(lateS)}`,
+    heroSentence: `Trễ khoảng ${formatHumanGapVi(lateS)} so với hẹn ${clockWithDate}.`,
   };
 }

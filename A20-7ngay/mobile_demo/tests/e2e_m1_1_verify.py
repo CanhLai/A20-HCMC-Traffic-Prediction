@@ -501,6 +501,123 @@ async def run() -> None:
             log(f"Vòng 3 PASS | +15='{hero15}' | +30='{hero30}' | extra_api=0")
 
             # -------------------------------------------------
+            # 4b. M1.1.1 Deadline date regressions (manual date preserved, deduplicated preset, clean copy, past deadline, 360px overflow)
+            # -------------------------------------------------
+            from datetime import date as _dt_date, timedelta as _dt_td
+
+            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, timezone_id="Asia/Ho_Chi_Minh")
+            page = await ctx.new_page()
+            reg_api_hits = {"n": 0}
+
+            async def route_reg(route: Any) -> None:
+                reg_api_hits["n"] += 1
+                body = json.loads(route.request.post_data or "{}")
+                payload = compare_fixture(body.get("mode", "motorcycle"), body.get("as_of", "2026-12-27T17:00:00+07:00"))
+                await route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+
+            await page.route("**/api/compare", route_reg)
+            await page.goto(base_url, wait_until="networkidle", timeout=30000)
+            await page.get_by_role("button", name="Thử tuyến mẫu").click()
+            await page.locator(".compare-row-v2").first.wait_for(state="visible", timeout=10000)
+            await _set_custom_time_via_dialog(page, "17:00")
+            await page.wait_for_function("() => document.querySelector('.toolbar-chip')?.innerText.includes('17:00')", timeout=5000)
+            await _wait_for_tiles_or_timeout(page)
+            hits_before_reg = reg_api_hits["n"]
+
+            # 1) Open fresh dialog -> assert NO "Không gọi lại API", exactly ONE "17:25" preset
+            await page.get_by_role("button", name="Đặt giờ hẹn đến nơi").click()
+            await page.locator("#deadline-date-input").wait_for(state="visible", timeout=5000)
+            dialog_text = await page.locator("dialog.dk-dialog[open]").inner_text()
+            _assert("Không gọi lại API" not in dialog_text, "M1.1.1: dialog still contains 'Không gọi lại API'")
+            count_1725 = await page.locator("dialog.dk-dialog[open] .quick-time-btn", has_text="17:25").count()
+            _assert(count_1725 == 1, f"M1.1.1: expected 1 preset for 17:25, got {count_1725}")
+            await page.screenshot(path=str(EV_DIR / "m1_1_1_deadline_dialog_clean_390x844.png"))
+            report["screenshots"].append("m1_1_1_deadline_dialog_clean_390x844.png")
+
+            # 2) Pick baseDate + 2 days FIRST, then change time to 17:28 -> date MUST NOT reset!
+            base_date_str = await page.locator("#deadline-date-input").input_value()
+            target_date = _dt_date.fromisoformat(base_date_str) + _dt_td(days=2)
+            target_date_str = target_date.isoformat()
+            target_ddmm = f"{target_date.day:02d}/{target_date.month:02d}"
+
+            await page.locator("#deadline-date-input").fill(target_date_str)
+            await page.locator("#deadline-time-input").fill("17:28")
+            date_after_time = await page.locator("#deadline-date-input").input_value()
+            _assert(date_after_time == target_date_str, f"M1.1.1 BUG: date reset from {target_date_str} to {date_after_time}!")
+            await page.get_by_role("button", name="Áp dụng giờ hẹn").click()
+
+            deadline_iso_attr = await page.locator(".toolbar-deadline-group").get_attribute("data-deadline-iso")
+            _assert(deadline_iso_attr == f"{target_date_str}T17:28:00+07:00", f"M1.1.1 wrong applied ISO: {deadline_iso_attr}")
+            chip_txt = await page.locator(".toolbar-deadline-group .toolbar-chip").inner_text()
+            _assert(target_ddmm in chip_txt and "17:28" in chip_txt, f"M1.1.1 toolbar missing date: {chip_txt}")
+            hero_txt = await page.locator(".hero-answer").inner_text()
+            _assert(target_ddmm in hero_txt, f"M1.1.1 hero missing date: {hero_txt}")
+            _assert(reg_api_hits["n"] == hits_before_reg, "M1.1.1 deadline triggered extra API call!")
+            await page.screenshot(path=str(EV_DIR / "m1_1_1_deadline_custom_date_preserved_390x844.png"))
+            report["screenshots"].append("m1_1_1_deadline_custom_date_preserved_390x844.png")
+
+            # 3) Re-open saved deadline -> edit ONLY time to 18:05 -> date MUST stay target_date_str
+            await page.locator(".toolbar-deadline-group .toolbar-chip").click()
+            await page.locator("#deadline-time-input").wait_for(state="visible", timeout=5000)
+            await page.locator("#deadline-time-input").fill("18:05")
+            _assert(await page.locator("#deadline-date-input").input_value() == target_date_str, "M1.1.1 re-open edit reset date!")
+            await page.get_by_role("button", name="Áp dụng giờ hẹn").click()
+            _assert(await page.locator(".toolbar-deadline-group").get_attribute("data-deadline-iso") == f"{target_date_str}T18:05:00+07:00", "M1.1.1 re-open ISO mismatch!")
+
+            # 4) Past deadline same day (10:03 vs 17:00 departure) -> clear date + readable hours (not raw 417 phut)
+            await page.locator(".toolbar-deadline-group .toolbar-chip").click()
+            await page.locator("#deadline-date-input").fill(base_date_str)
+            await page.locator("#deadline-time-input").fill("10:03")
+            await page.get_by_role("button", name="Áp dụng giờ hẹn").click()
+            past_hero = await page.locator(".hero-answer").inner_text()
+            _assert("đã qua trước giờ xuất phát" in past_hero and "417 phút" not in past_hero, f"M1.1.1 past hero unclear: {past_hero}")
+            await page.screenshot(path=str(EV_DIR / "m1_1_1_deadline_past_clear_390x844.png"))
+            report["screenshots"].append("m1_1_1_deadline_past_clear_390x844.png")
+
+            # 5) Clear deadline -> switch to 23:50 -> open fresh deadline -> type 23:55 then 00:15 -> verify live auto-roll to next day
+            await page.get_by_role("button", name="Xóa giờ hẹn").click()
+            await _set_custom_time_via_dialog(page, "23:50")
+            await page.wait_for_function("() => document.querySelector('.toolbar-chip')?.innerText.includes('23:50')", timeout=5000)
+            await page.get_by_role("button", name="Đặt giờ hẹn đến nơi").click()
+            await page.locator("#deadline-time-input").fill("23:55")
+            date_2355 = await page.locator("#deadline-date-input").input_value()
+            await page.locator("#deadline-time-input").fill("00:15")
+            date_0015 = await page.locator("#deadline-date-input").input_value()
+            expected_next = (_dt_date.fromisoformat(date_2355) + _dt_td(days=1)).isoformat()
+            _assert(date_0015 == expected_next, f"M1.1.1 live overnight auto-roll failed: {date_2355} -> {date_0015}, expected {expected_next}")
+            await page.get_by_role("button", name="Áp dụng giờ hẹn").click()
+            await ctx.close()
+
+            # 6) 360x800 narrow phone overflow check with custom date suffix (17:28 · DD/MM)
+            ctx = await browser.new_context(viewport={"width": 360, "height": 800}, device_scale_factor=2, has_touch=True, timezone_id="Asia/Ho_Chi_Minh")
+            page = await ctx.new_page()
+            await page.route("**/api/compare", fulfill_exact)
+            await page.goto(base_url, wait_until="networkidle", timeout=30000)
+            await page.get_by_role("button", name="Thử tuyến mẫu").click()
+            await page.locator(".compare-row-v2").first.wait_for(state="visible", timeout=10000)
+            await _set_custom_time_via_dialog(page, "17:00")
+            await page.wait_for_function("() => document.querySelector('.toolbar-chip')?.innerText.includes('17:00')", timeout=5000)
+            await _wait_for_tiles_or_timeout(page)
+            await page.get_by_role("button", name="Đặt giờ hẹn đến nơi").click()
+            await page.locator("#deadline-date-input").fill(target_date_str)
+            await page.locator("#deadline-time-input").fill("17:28")
+            await page.get_by_role("button", name="Áp dụng giờ hẹn").click()
+            m360 = await _measure_half_geometry(page)
+            _assert(m360["scrollWidth"] <= m360["innerWidth"] + 1, f"M1.1.1 360x800 overflow with date suffix: {m360['scrollWidth']}")
+            _assert(all(r["inViewport"] and r["inScroll"] for r in m360["rowMetrics"]), "M1.1.1 360x800 not all 3 rows visible with date suffix")
+            await page.screenshot(path=str(EV_DIR / "m1_1_1_deadline_custom_date_360x800.png"))
+            report["screenshots"].append("m1_1_1_deadline_custom_date_360x800.png")
+            await ctx.close()
+
+            report["checks"]["Vòng3_M1_1_1"] = {
+                "status": "PASS",
+                "applied_iso": f"{target_date_str}T17:28:00+07:00",
+                "past_hero": past_hero,
+                "extra_api_calls": 0,
+            }
+            log(f"Vòng 3 M1.1.1 PASS | preserved={target_date_str}T17:28:00+07:00 | past_hero='{past_hero}' | extra_api=0")
+
+            # -------------------------------------------------
             # 5. Tile-error fallback (OSM blocked)
             # -------------------------------------------------
             ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Asia/Ho_Chi_Minh")

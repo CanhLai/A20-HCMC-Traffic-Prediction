@@ -27,6 +27,9 @@ export function DeadlineDialog({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [dateIso, setDateIso] = useState<string>('');
   const [hhmm, setHhmm] = useState<string>('');
+  // Tracks whether the user explicitly picked a date (or opened an existing saved deadline).
+  // When true, editing the time input MUST preserve dateIso instead of resetting it to baseAsOfIso's date.
+  const [hasCustomDate, setHasCustomDate] = useState(false);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,10 +42,12 @@ export function DeadlineDialog({
         const parts = parseIsoInHcmc(currentDeadlineIso);
         setDateIso(parts.isoDate);
         setHhmm(parts.hhmm);
+        setHasCustomDate(true);
       } else {
         const preset = addMinutesToDeadline(baseAsOfIso, 25);
         setDateIso(preset.dateIso);
         setHhmm(preset.hhmm);
+        setHasCustomDate(false);
       }
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
@@ -54,23 +59,33 @@ export function DeadlineDialog({
   const plus25 = addMinutesToDeadline(baseAsOfIso, 25);
   const plus45 = addMinutesToDeadline(baseAsOfIso, 45);
 
-  const presets: { label: string; dateIso: string; hhmm: string }[] = [
-    { label: `${plus25.hhmm} (+25p)`, dateIso: plus25.dateIso, hhmm: plus25.hhmm },
-    { label: `${plus45.hhmm} (+45p)`, dateIso: plus45.dateIso, hhmm: plus45.hhmm },
-  ];
+  const rawPresets: { label: string; dateIso: string; hhmm: string }[] = [];
   if (baseParts.hhmm === '17:00') {
-    presets.unshift({
+    rawPresets.push({
       label: '17:25 (mốc mẫu)',
       dateIso: baseParts.isoDate,
       hhmm: '17:25',
     });
   } else if (baseParts.hhmm === '23:50') {
-    presets.unshift({
+    rawPresets.push({
       label: '00:15 (+1 ngày)',
       dateIso: computeDefaultDeadlineDate(baseAsOfIso, '00:15'),
       hhmm: '00:15',
     });
   }
+  rawPresets.push(
+    { label: `${plus25.hhmm} (+25p)`, dateIso: plus25.dateIso, hhmm: plus25.hhmm },
+    { label: `${plus45.hhmm} (+45p)`, dateIso: plus45.dateIso, hhmm: plus45.hhmm },
+  );
+
+  // Deduplicate presets by exact timestamp so e.g. 17:25 or 00:15 never appears twice.
+  const seenPresetKeys = new Set<string>();
+  const presets = rawPresets.filter((p) => {
+    const key = `${p.dateIso}T${p.hhmm}`;
+    if (seenPresetKeys.has(key)) return false;
+    seenPresetKeys.add(key);
+    return true;
+  });
 
   const handleApply = () => {
     try {
@@ -115,7 +130,7 @@ export function DeadlineDialog({
 
         <div className="dialog-body">
           <p className="entry-desc">
-            Xem ngay mỗi mốc xuất phát kịp hay trễ bao nhiêu phút theo giờ TP.HCM (+07:00). Không gọi lại API.
+            Xem ngay mỗi mốc xuất phát kịp hay trễ theo giờ TP.HCM (+07:00).
           </p>
 
           <div className="deadline-fields">
@@ -130,6 +145,7 @@ export function DeadlineDialog({
                 value={dateIso}
                 onChange={(e) => {
                   setDateIso(e.target.value);
+                  setHasCustomDate(true);
                   setValidationMsg(null);
                 }}
               />
@@ -147,7 +163,8 @@ export function DeadlineDialog({
                 onChange={(e) => {
                   const next = e.target.value;
                   setHhmm(next);
-                  if (next) {
+                  // Only auto-suggest the date when the user has not chosen/saved one explicitly.
+                  if (!hasCustomDate && next) {
                     setDateIso(computeDefaultDeadlineDate(baseAsOfIso, next));
                   }
                   setValidationMsg(null);
@@ -159,7 +176,7 @@ export function DeadlineDialog({
           <div className="quick-times" aria-label="Chọn nhanh giờ hẹn">
             {presets.map((p) => (
               <button
-                key={p.label}
+                key={`${p.dateIso}T${p.hhmm}`}
                 type="button"
                 className={`quick-time-btn ${
                   dateIso === p.dateIso && hhmm === p.hhmm ? 'quick-time-btn--active' : ''
@@ -167,6 +184,7 @@ export function DeadlineDialog({
                 onClick={() => {
                   setDateIso(p.dateIso);
                   setHhmm(p.hhmm);
+                  setHasCustomDate(false);
                   setValidationMsg(null);
                 }}
               >

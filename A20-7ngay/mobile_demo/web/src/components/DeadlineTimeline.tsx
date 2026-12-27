@@ -1,4 +1,4 @@
-import { evaluateDeadline } from '../domain/deadline';
+import { evaluateDeadline, formatShortDateVi } from '../domain/deadline';
 import { parseIsoInHcmc } from '../domain/hcmcTime';
 import type { AnalyzedRow } from '../domain/types';
 
@@ -26,12 +26,18 @@ export function DeadlineTimeline({
 
   const pct = (epoch: number) => Math.max(0, Math.min(100, ((epoch - minEpoch) / span) * 100));
   const deadlinePct = pct(deadlineEpoch);
-  const deadlineClock = parseIsoInHcmc(deadlineIso).hhmm;
+  const deadlineParts = parseIsoInHcmc(deadlineIso);
+  const baseDateIso = parseIsoInHcmc(baseAsOfIso).isoDate;
+  const deadlineClock = deadlineParts.hhmm;
+  const deadlineHeaderLabel =
+    deadlineParts.isoDate !== baseDateIso
+      ? `${deadlineClock} ngày ${formatShortDateVi(deadlineParts.isoDate, baseDateIso)}`
+      : deadlineClock;
 
   return (
-    <div className="timeline-card" aria-label={`Dòng thời gian so với giờ hẹn ${deadlineClock}`}>
+    <div className="timeline-card" aria-label={`Dòng thời gian so với giờ hẹn ${deadlineHeaderLabel}`}>
       <div className="timeline-head">
-        <span>So với giờ hẹn {deadlineClock}</span>
+        <span>So với giờ hẹn {deadlineHeaderLabel}</span>
         <span className="timeline-legend tabular">
           <span className="timeline-dot timeline-dot--early" aria-hidden="true" /> Kịp
           <span className="timeline-dot timeline-dot--late" aria-hidden="true" /> Trễ

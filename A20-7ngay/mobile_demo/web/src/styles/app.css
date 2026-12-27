@@ -655,8 +655,9 @@ input:focus-visible,
 
 .segmented-option--compact {
   min-block-size: 38px;
-  font-size: 0.8125rem;
-  padding: 4px 6px;
+  font-size: 0.78rem;
+  padding: 4px 5px;
+  gap: 3px;
 }
 
 .segmented-option[aria-checked='true'] {
@@ -868,18 +869,18 @@ input:focus-visible,
 .quick-toolbar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: nowrap;
 }
 
 .toolbar-chip {
   min-block-size: 42px;
-  padding: 4px 9px;
+  padding: 4px 7px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -907,8 +908,8 @@ input:focus-visible,
 
 .toolbar-chip-clear {
   min-block-size: 42px;
-  min-inline-size: 28px;
-  padding: 0 6px;
+  min-inline-size: 24px;
+  padding: 0 4px;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   border: 1px solid var(--brand);
   background: var(--brand-soft);
@@ -1610,7 +1611,7 @@ dialog.dk-dialog::backdrop {
   }
 }
 
-/* Very small phones (360px): keep toolbar crisp without clipping */
+/* Very small phones (360px): keep toolbar crisp without clipping even when deadline includes DD/MM */
 @media (max-width: 375px) {
   .compare-header-v2,
   .compare-row-v2 {
@@ -1619,15 +1620,21 @@ dialog.dk-dialog::backdrop {
     padding-inline: 7px;
   }
   .toolbar-chip {
-    font-size: 0.76rem;
-    padding: 4px 6px;
+    font-size: 0.72rem;
+    padding: 4px 5px;
+    gap: 3px;
+  }
+  .toolbar-chip-clear {
+    min-inline-size: 24px;
+    padding: 0 4px;
   }
   .segmented-option--compact {
-    font-size: 0.76rem;
-    padding: 4px 4px;
+    font-size: 0.72rem;
+    padding: 4px 3px;
+    gap: 3px;
   }
   .quick-toolbar {
-    gap: 4px;
+    gap: 3px;
   }
   .source-pill--compact {
     font-size: 0.68rem;

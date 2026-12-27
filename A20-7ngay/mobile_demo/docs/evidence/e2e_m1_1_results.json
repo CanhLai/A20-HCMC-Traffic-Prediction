@@ -1,5 +1,5 @@
 {
-  "base_url": "http://127.0.0.1:54090",
+  "base_url": "http://127.0.0.1:60768",
   "checks": {
     "P0.1": {
       "status": "PASS",
@@ -46,6 +46,12 @@
       "hero30": "Trễ khoảng 8 phút so với hẹn 17:25.",
       "extra_api_calls": 0
     },
+    "Vòng3_M1_1_1": {
+      "status": "PASS",
+      "applied_iso": "2026-12-30T17:28:00+07:00",
+      "past_hero": "Giờ hẹn 10:03 ngày 28/12 đã qua trước giờ xuất phát (trễ khoảng 7 giờ).",
+      "extra_api_calls": 0
+    },
     "TileFallback": {
       "status": "PASS"
     }
@@ -66,6 +72,10 @@
     "m1_1_deadline_1725_plus15_390x844.png",
     "m1_1_deadline_expanded_timeline_390x844.png",
     "m1_1_deadline_desktop_1366x768.png",
+    "m1_1_1_deadline_dialog_clean_390x844.png",
+    "m1_1_1_deadline_custom_date_preserved_390x844.png",
+    "m1_1_1_deadline_past_clear_390x844.png",
+    "m1_1_1_deadline_custom_date_360x800.png",
     "m1_1_tile_error_fallback_390x844.png"
   ],
   "video": "m1_1_walkthrough_390x844.mp4"

@@ -5,7 +5,7 @@ import {
   formatSignedSecondsVi,
   getRouteDisplayName,
 } from '../domain/comparison';
-import { evaluateDeadline } from '../domain/deadline';
+import { evaluateDeadline, formatShortDateVi } from '../domain/deadline';
 import { parseIsoInHcmc } from '../domain/hcmcTime';
 import type {
   DK72Response,
@@ -85,7 +85,18 @@ export function ComparisonResultPanel({
   }, [analysis.rows, deadlineIso, committedAsOfIso]);
 
   const selectedDeadline = deadlineByLead.get(selectedRow.leadMin) ?? null;
-  const deadlineClock = deadlineIso ? parseIsoInHcmc(deadlineIso).hhmm : null;
+  const baseDateIso = parseIsoInHcmc(committedAsOfIso).isoDate;
+  const deadlineParts = deadlineIso ? parseIsoInHcmc(deadlineIso) : null;
+  const deadlineClock = deadlineParts?.hhmm ?? null;
+  const deadlineDateSuffix =
+    deadlineParts && deadlineParts.isoDate !== baseDateIso
+      ? formatShortDateVi(deadlineParts.isoDate, baseDateIso)
+      : null;
+  const deadlineButtonText = deadlineClock
+    ? deadlineDateSuffix
+      ? `${deadlineClock} · ${deadlineDateSuffix}`
+      : deadlineClock
+    : null;
 
   const heroAnswerText = selectedDeadline
     ? selectedDeadline.heroSentence
@@ -174,15 +185,15 @@ export function ComparisonResultPanel({
         </button>
 
         {deadlineClock ? (
-          <div className="toolbar-deadline-group">
+          <div className="toolbar-deadline-group" data-deadline-iso={deadlineIso ?? ''}>
             <button
               type="button"
               className="toolbar-chip toolbar-chip--active tabular"
               onClick={onOpenDeadline}
-              aria-label={`Đổi giờ hẹn (hiện tại ${deadlineClock})`}
+              aria-label={`Đổi giờ hẹn (hiện tại ${deadlineButtonText})`}
             >
               <CalendarClock size={14} aria-hidden="true" />
-              <span>{deadlineClock}</span>
+              <span>{deadlineButtonText}</span>
             </button>
             <button
               type="button"
