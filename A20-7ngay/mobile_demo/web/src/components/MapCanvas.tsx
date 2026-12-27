@@ -18,19 +18,28 @@ interface MapCanvasProps {
   pickingTarget: PointTarget | null;
   sheetSnap: SheetSnap;
   fitSignal: number;
+  markerSyncVersion: number;
   onMapPick: (coords: LatLon) => void;
   onPinDrag: (target: PointTarget, coords: LatLon) => void;
   onSelectRoute: (routeId: string) => void;
   onFitRoute: () => void;
 }
 
-function createPinIcon(label: PointTarget): L.DivIcon {
+function createPinIcon(label: PointTarget, coords: LatLon): L.DivIcon {
   return L.divIcon({
     className: 'dk-pin-icon',
-    html: `<div class="dk-pin dk-pin--${label.toLowerCase()}" aria-hidden="true">${label}</div>`,
+    html: `<div class="dk-pin dk-pin--${label.toLowerCase()}" data-lat="${coords.lat.toFixed(6)}" data-lon="${coords.lon.toFixed(6)}" aria-hidden="true">${label}</div>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
+}
+
+function syncPinDataset(marker: L.Marker, coords: LatLon) {
+  const el = marker.getElement()?.querySelector('.dk-pin');
+  if (el) {
+    el.setAttribute('data-lat', coords.lat.toFixed(6));
+    el.setAttribute('data-lon', coords.lon.toFixed(6));
+  }
 }
 
 export function MapCanvas({
@@ -41,6 +50,7 @@ export function MapCanvas({
   pickingTarget,
   sheetSnap,
   fitSignal,
+  markerSyncVersion,
   onMapPick,
   onPinDrag,
   onSelectRoute,
@@ -150,14 +160,13 @@ export function MapCanvas({
     };
   }, []);
 
-  // Update cursor cue when picking on map
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     el.style.cursor = pickingTarget ? 'crosshair' : '';
   }, [pickingTarget]);
 
-  // Sync Marker A
+  // Sync Marker A (markerSyncVersion snaps rejected drag straight back to confirmed coords)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -174,7 +183,7 @@ export function MapCanvas({
     if (!markerARef.current) {
       const m = L.marker(pos, {
         draggable: true,
-        icon: createPinIcon('A'),
+        icon: createPinIcon('A', origin.coords),
         title: `Điểm đi A: ${origin.label}`,
         zIndexOffset: 500,
       }).addTo(map);
@@ -186,10 +195,11 @@ export function MapCanvas({
     } else {
       markerARef.current.setLatLng(pos);
       markerARef.current.options.title = `Điểm đi A: ${origin.label}`;
+      syncPinDataset(markerARef.current, origin.coords);
     }
-  }, [origin]);
+  }, [origin, markerSyncVersion]);
 
-  // Sync Marker B
+  // Sync Marker B (markerSyncVersion snaps rejected drag straight back to confirmed coords)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -206,7 +216,7 @@ export function MapCanvas({
     if (!markerBRef.current) {
       const m = L.marker(pos, {
         draggable: true,
-        icon: createPinIcon('B'),
+        icon: createPinIcon('B', destination.coords),
         title: `Điểm đến B: ${destination.label}`,
         zIndexOffset: 490,
       }).addTo(map);
@@ -218,10 +228,11 @@ export function MapCanvas({
     } else {
       markerBRef.current.setLatLng(pos);
       markerBRef.current.options.title = `Điểm đến B: ${destination.label}`;
+      syncPinDataset(markerBRef.current, destination.coords);
     }
-  }, [destination]);
+  }, [destination, markerSyncVersion]);
 
-  // Sync route polylines (single solid brand color for active, muted dashed for alt - never fake red/green segments)
+  // Sync route polylines (active royal blue casing, inactive muted dashed - no fake red/green traffic)
   useEffect(() => {
     const group = routeLayerGroupRef.current;
     if (!group) return;
@@ -229,7 +240,6 @@ export function MapCanvas({
 
     if (routes.length === 0) return;
 
-    // Draw inactive routes first so active sits clearly on top
     const ordered = [...routes].sort((a, b) =>
       a.route_id === activeRouteId ? 1 : b.route_id === activeRouteId ? -1 : 0,
     );
@@ -274,7 +284,6 @@ export function MapCanvas({
     }
   }, [routes, activeRouteId]);
 
-  // Fit bounds when explicitly requested or when routes load
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -297,11 +306,11 @@ export function MapCanvas({
     const isDesktop = window.matchMedia('(min-width: 960px)').matches;
     const sheetPx =
       !isDesktop && sheetSnap === 'expanded'
-        ? Math.round(window.innerHeight * 0.5)
+        ? Math.round(window.innerHeight * 0.56)
         : !isDesktop && sheetSnap === 'half'
-          ? Math.round(window.innerHeight * 0.48)
+          ? Math.round(window.innerHeight * 0.54)
           : !isDesktop
-            ? 200
+            ? 196
             : 48;
 
     if (points.length === 1) {
@@ -310,10 +319,10 @@ export function MapCanvas({
     }
 
     map.fitBounds(bounds, {
-      paddingTopLeft: isDesktop ? [420, 64] : [48, 168],
+      paddingTopLeft: isDesktop ? [420, 64] : [48, 84],
       paddingBottomRight: isDesktop ? [64, 64] : [48, sheetPx + 42],
       maxZoom: 16,
-      animate: true,
+      animate: false,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitSignal]);

@@ -26,7 +26,9 @@ from mobile_demo.api.m1_fixture_service import (  # noqa: E402
     ClientInputError,
     compare_fixture,
     get_capabilities,
+    validate_as_of,
     validate_custom_points,
+    validate_mode,
 )
 
 MAX_BODY_BYTES = 16_384
@@ -220,18 +222,23 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
             as_of = payload.get("as_of")
 
             try:
+                if input_type not in ("sample", "custom"):
+                    raise ClientInputError("Loại yêu cầu phải là sample hoặc custom.")
+
+                # Validate mode and as_of strictly BEFORE branching to sample vs custom.
+                valid_mode = validate_mode(mode)
+                normalized_as_of = validate_as_of(as_of)
+
                 if input_type == "custom":
-                    if mode not in ("motorcycle", "passenger"):
-                        raise ClientInputError("Phương tiện không hợp lệ.")
                     validate_custom_points(payload.get("origin"), payload.get("destination"))
-                    # M1 intentionally never calls VIETMAP and never falls back silently to sample data.
+                    # M1.1 intentionally never calls VIETMAP and never falls back silently to sample data.
                     self._send_json(
                         HTTPStatus.SERVICE_UNAVAILABLE,
                         {
                             "code": "ROUTING_NOT_CONFIGURED",
                             "message": "Chưa thể kết nối dịch vụ tìm đường",
                             "detail": (
-                                "Bản thử M1 chưa cấu hình API định tuyến thật. "
+                                "Bản thử M1.1 chưa cấu hình API định tuyến thật. "
                                 "Bạn có thể giữ điểm để sửa hoặc xác nhận chuyển sang tuyến mẫu minh họa."
                             ),
                             "can_use_sample": True,
@@ -239,12 +246,9 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
                     )
                     return
 
-                if input_type == "sample":
-                    result = compare_fixture(mode=mode, as_of=as_of)
-                    self._send_json(HTTPStatus.OK, result)
-                    return
-
-                raise ClientInputError("Loại yêu cầu phải là sample hoặc custom.")
+                result = compare_fixture(mode=valid_mode, as_of=normalized_as_of)
+                self._send_json(HTTPStatus.OK, result)
+                return
             except ClientInputError as exc:
                 self._send_json(
                     HTTPStatus.BAD_REQUEST,

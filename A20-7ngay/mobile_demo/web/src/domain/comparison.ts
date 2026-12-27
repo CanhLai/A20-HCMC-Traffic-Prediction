@@ -12,8 +12,11 @@ import type {
 } from './types';
 
 const REQUIRED_LEADS = [0, 15, 30] as const;
+const VALID_MODES = new Set<string>(['motorcycle', 'passenger']);
+const VALID_SOURCES = new Set<string>(['mock', 'fixture_model', 'synthetic']);
+const STRICT_HCMC_ISO_RE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?\+07:00$/;
 const EPS_S = 1e-3;
-const SUB_MINUTE_EPS_S = 0.5;
 
 export interface ValidatedCompareData {
   routes: DisplayRoute[];
@@ -29,8 +32,8 @@ export function validateDk72Response(
   dk72: unknown,
   displayRoutes: unknown,
   expectedMode?: VehicleMode,
+  expectedAsOfIso?: string,
 ): ValidatedCompareData {
-  void expectedMode;
   if (!dk72 || typeof dk72 !== 'object') {
     throw new Error('Phản hồi DK7.2 trống hoặc sai định dạng.');
   }
@@ -41,6 +44,9 @@ export function validateDk72Response(
   if (resp.feature_profile !== 'geometry_core') {
     throw new Error('feature_profile không khớp geometry_core.');
   }
+  if (typeof resp.source !== 'string' || !VALID_SOURCES.has(resp.source)) {
+    throw new Error(`Nguồn dự báo không hợp lệ: ${String(resp.source)}`);
+  }
   if (!Array.isArray(displayRoutes) || displayRoutes.length === 0 || displayRoutes.length > 3) {
     throw new Error('Cần từ 1 đến 3 tuyến đường hợp lệ.');
   }
@@ -50,7 +56,15 @@ export function validateDk72Response(
     if (!r || typeof r.route_id !== 'string' || !r.route_id || routeIds.has(r.route_id)) {
       throw new Error('route_id thiếu hoặc trùng lặp.');
     }
-    if (expectedMode && Array.isArray(r.allowed_modes) && !r.allowed_modes.includes(expectedMode)) {
+    if (!Array.isArray(r.allowed_modes) || r.allowed_modes.length === 0) {
+      throw new Error(`Tuyến ${r.route_id} thiếu danh sách phương tiện hợp lệ.`);
+    }
+    for (const m of r.allowed_modes) {
+      if (typeof m !== 'string' || !VALID_MODES.has(m)) {
+        throw new Error(`Tuyến ${r.route_id} chứa mã phương tiện không hợp lệ.`);
+      }
+    }
+    if (expectedMode && !r.allowed_modes.includes(expectedMode)) {
       throw new Error(`Tuyến ${r.route_id} không hỗ trợ phương tiện đã chọn.`);
     }
     geoJsonLineToLatLngs(r.coordinates);
@@ -59,6 +73,20 @@ export function validateDk72Response(
 
   if (resp.status === 'unsupported' || !Array.isArray(resp.results) || resp.results.length === 0) {
     throw new Error('Không có kết quả dự báo hợp lệ cho hành trình này.');
+  }
+  if (resp.results.length !== routes.length * REQUIRED_LEADS.length) {
+    throw new Error('Số lượng hàng kết quả không khớp số tuyến × 3 mốc giờ.');
+  }
+
+  let expectedAsOfEpoch: number | null = null;
+  if (expectedAsOfIso) {
+    if (!STRICT_HCMC_ISO_RE.test(expectedAsOfIso)) {
+      throw new Error('Mốc giờ gốc đối chiếu không hợp lệ (+07:00).');
+    }
+    expectedAsOfEpoch = Date.parse(expectedAsOfIso);
+    if (!Number.isFinite(expectedAsOfEpoch)) {
+      throw new Error('Mốc giờ gốc đối chiếu không hợp lệ.');
+    }
   }
 
   const byRouteLead = new Map<string, Map<0 | 15 | 30, DK72ResultRow>>();
@@ -84,20 +112,42 @@ export function validateDk72Response(
     if (lead !== 0 && lead !== 15 && lead !== 30) {
       throw new Error('Mốc lead_min phải thuộc 0, 15 hoặc 30 phút.');
     }
+    if (
+      typeof dep !== 'string' ||
+      !STRICT_HCMC_ISO_RE.test(dep) ||
+      typeof arr !== 'string' ||
+      !STRICT_HCMC_ISO_RE.test(arr)
+    ) {
+      throw new Error('Giờ đi hoặc giờ đến thiếu múi giờ +07:00 hợp lệ.');
+    }
     const depEpoch = Date.parse(dep);
     const arrEpoch = Date.parse(arr);
     if (!Number.isFinite(depEpoch) || !Number.isFinite(arrEpoch)) {
       throw new Error('Giờ đi hoặc giờ đến không hợp lệ.');
     }
-    if (!Number.isFinite(lenM) || lenM <= 0) {
+    if (typeof lenM !== 'number' || !Number.isFinite(lenM) || lenM <= 0) {
       throw new Error('Chiều dài tuyến không hợp lệ.');
     }
-    if (!Number.isFinite(travelS) || travelS <= 0) {
+    if (typeof travelS !== 'number' || !Number.isFinite(travelS) || travelS <= 0) {
       throw new Error('Thời gian di chuyển phải lớn hơn 0.');
     }
-    if (!Number.isFinite(heavyS) || heavyS < 0 || heavyS > travelS + EPS_S) {
+    if (typeof heavyS !== 'number' || !Number.isFinite(heavyS) || heavyS < 0 || heavyS > travelS + EPS_S) {
       throw new Error('Thời gian ùn nặng không hợp lệ.');
     }
+    if (arrEpoch <= depEpoch) {
+      throw new Error('Giờ đến phải sau giờ xuất phát.');
+    }
+    const elapsedS = (arrEpoch - depEpoch) / 1000;
+    if (Math.abs(elapsedS - travelS) > 1.5) {
+      throw new Error('Giờ đến không khớp với giờ đi cộng thời gian di chuyển.');
+    }
+    if (expectedAsOfEpoch !== null) {
+      const actualLeadS = (depEpoch - expectedAsOfEpoch) / 1000;
+      if (Math.abs(actualLeadS - lead * 60) > 1.0) {
+        throw new Error(`Giờ xuất phát mốc +${lead} không khớp với mốc gốc.`);
+      }
+    }
+
     const hasLow = etaLow !== null && etaLow !== undefined;
     const hasHigh = etaHigh !== null && etaHigh !== undefined;
     if (hasLow !== hasHigh) {
@@ -105,11 +155,13 @@ export function validateDk72Response(
     }
     if (hasLow && hasHigh) {
       if (
+        typeof etaLow !== 'number' ||
+        typeof etaHigh !== 'number' ||
         !Number.isFinite(etaLow) ||
         !Number.isFinite(etaHigh) ||
-        (etaLow as number) < 0 ||
-        (etaLow as number) > travelS + EPS_S ||
-        (etaHigh as number) < travelS - EPS_S
+        etaLow < 0 ||
+        etaLow > travelS + EPS_S ||
+        etaHigh < travelS - EPS_S
       ) {
         throw new Error('Khoảng dự báo ETA nằm ngoài miền hợp lệ.');
       }
@@ -142,7 +194,7 @@ export function validateDk72Response(
 }
 
 /**
- * Formats duration in Vietnamese strictly following section 3 rules:
+ * Formats duration in Vietnamese:
  * - 0 -> "0 phút"
  * - 0 < s < 60 -> "<1 phút"
  * - >= 60 -> rounded minute (or giờ + phút when >= 60 min)
@@ -172,42 +224,52 @@ export function formatDistanceKmVi(lengthM: number): string {
   return `${km} km`;
 }
 
-function formatDeltaMagnitude(absSeconds: number): string {
-  if (absSeconds < 60) {
-    return '<1 phút';
-  }
-  return formatDurationVi(absSeconds);
+export function formatSignedSecondsVi(deltaS: number): string {
+  if (Math.abs(deltaS) < EPS_S) return '0 giây';
+  const sign = deltaS > 0 ? '+' : '-';
+  return `${sign}${Math.abs(deltaS).toFixed(1).replace('.', ',')} giây`;
 }
 
+/**
+ * Arrival-first delta phrasing for M1.1:
+ * - Clearly distinguishes exact equality ("như nhau") vs sub-minute delta ("gần như nhau").
+ * - Never rounds minutes before comparing raw seconds.
+ */
 export function buildDeltaSummary(
   row: DK72ResultRow,
   baseline: DK72ResultRow,
-  isCustomFutureTime: boolean,
+  _isCustomFutureTime: boolean,
 ): string | null {
+  void _isCustomFutureTime;
   if (row.lead_min === 0) return null;
-  const baselineLabel = isCustomFutureTime ? 'mốc gốc' : 'đi ngay';
   const travelDeltaS = row.travel_s - baseline.travel_s;
   const arriveDeltaS = (Date.parse(row.arrive_at) - Date.parse(baseline.arrive_at)) / 1000;
 
-  let travelPhrase: string;
-  if (Math.abs(travelDeltaS) < SUB_MINUTE_EPS_S) {
-    travelPhrase = 'Đi tương đương';
-  } else if (travelDeltaS < 0) {
-    travelPhrase = `Đi ít hơn ${formatDeltaMagnitude(Math.abs(travelDeltaS))}`;
-  } else {
-    travelPhrase = `Đi lâu hơn ${formatDeltaMagnitude(Math.abs(travelDeltaS))}`;
-  }
-
   let arrivePhrase: string;
-  if (Math.abs(arriveDeltaS) < SUB_MINUTE_EPS_S) {
-    arrivePhrase = 'đến cùng lúc';
-  } else if (arriveDeltaS < 0) {
-    arrivePhrase = `đến sớm hơn ${formatDeltaMagnitude(Math.abs(arriveDeltaS))}`;
+  if (Math.abs(arriveDeltaS) < EPS_S) {
+    arrivePhrase = 'Đến cùng lúc.';
+  } else if (arriveDeltaS > 0 && arriveDeltaS < 60) {
+    arrivePhrase = 'Muộn hơn dưới 1 phút.';
+  } else if (arriveDeltaS < 0 && arriveDeltaS > -60) {
+    arrivePhrase = 'Sớm hơn dưới 1 phút.';
+  } else if (arriveDeltaS >= 60) {
+    arrivePhrase = `Muộn hơn khoảng ${Math.round(arriveDeltaS / 60)} phút.`;
   } else {
-    arrivePhrase = `đến muộn hơn ${formatDeltaMagnitude(Math.abs(arriveDeltaS))}`;
+    arrivePhrase = `Sớm hơn khoảng ${Math.round(Math.abs(arriveDeltaS) / 60)} phút.`;
   }
 
-  return `${travelPhrase}, ${arrivePhrase} so với ${baselineLabel}`;
+  let travelPhrase: string;
+  if (Math.abs(travelDeltaS) < EPS_S) {
+    travelPhrase = 'Thời gian chạy như nhau.';
+  } else if (Math.abs(travelDeltaS) < 60) {
+    travelPhrase = 'Thời gian chạy gần như nhau.';
+  } else if (travelDeltaS <= -60) {
+    travelPhrase = `Chạy ít hơn ${Math.round(Math.abs(travelDeltaS) / 60)} phút.`;
+  } else {
+    travelPhrase = `Chạy lâu hơn ${Math.round(travelDeltaS / 60)} phút.`;
+  }
+
+  return `${arrivePhrase} ${travelPhrase}`;
 }
 
 function computeWinners(
@@ -230,7 +292,10 @@ function computeWinners(
 
 const METRIC_LABELS: Record<MetricKey, { single: string; tie: string }> = {
   earliestArrival: { single: 'Đến sớm nhất', tie: 'Đồng hạng đến sớm nhất' },
-  shortestTravel: { single: 'Đi ngắn nhất', tie: 'Đồng hạng đi ngắn nhất' },
+  shortestTravel: {
+    single: 'Thời gian chạy ngắn nhất',
+    tie: 'Đồng hạng thời gian chạy ngắn nhất',
+  },
   leastHeavy: { single: 'Ít ùn nặng nhất', tie: 'Đồng hạng ít ùn nặng nhất' },
 };
 
@@ -262,7 +327,7 @@ export function analyzeRouteComparison(
 
   const allTiedLabels: string[] = [];
   if (arrivalWinners.size === 3) allTiedLabels.push('giờ đến');
-  if (travelWinners.size === 3) allTiedLabels.push('thời gian đi');
+  if (travelWinners.size === 3) allTiedLabels.push('thời gian chạy');
   if (heavyWinners.size === 3) allTiedLabels.push('thời gian ùn nặng');
 
   const winnerMaps: { key: MetricKey; set: Set<0 | 15 | 30> }[] = [
@@ -329,4 +394,12 @@ export function analyzeRouteComparison(
     allEqualNote,
     adviceNote,
   };
+}
+
+/** Human-friendly display name for routes (keeps R0/R1 ID in data & details). */
+export function getRouteDisplayName(routeId: string, index: number): string {
+  if (routeId === 'R0') return 'Tuyến 1';
+  if (routeId === 'R1') return 'Tuyến 2';
+  if (routeId === 'R2') return 'Tuyến 3';
+  return `Tuyến ${index + 1}`;
 }

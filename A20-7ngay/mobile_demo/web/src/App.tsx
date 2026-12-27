@@ -3,10 +3,12 @@ import { Crosshair, FlaskConical } from 'lucide-react';
 import { BottomSheet } from './components/BottomSheet';
 import { ComparisonResultPanel } from './components/ComparisonResultPanel';
 import { ConfirmReplaceModal } from './components/ConfirmReplaceModal';
+import { DeadlineDialog } from './components/DeadlineDialog';
 import { ErrorRecoveryCard } from './components/ErrorRecoveryCard';
 import { FloatingRouteBar } from './components/FloatingRouteBar';
 import { MapCanvas } from './components/MapCanvas';
 import { PlaceSearchDialog } from './components/PlaceSearchDialog';
+import { TimePickerDialog } from './components/TimePickerDialog';
 import { TripControls } from './components/TripControls';
 import {
   analyzeRouteComparison,
@@ -33,47 +35,73 @@ import { ApiRequestError, fetchCapabilities, requestCompare } from './services/c
 
 const DEFAULT_CUSTOM_TIME = '17:00';
 
+/**
+ * Atomic snapshot of the last successfully verified comparison.
+ * UI results ALWAYS render from this committed object so canceling an in-flight
+ * vehicle/time update can NEVER pair a new label with old numbers (P0.1 fix).
+ */
+interface CommittedComparison {
+  requestId: string;
+  inputType: 'sample' | 'custom';
+  mode: VehicleMode;
+  timeMode: TimeMode;
+  asOfIso: string;
+  customHhmm: string;
+  customDayOffset: 0 | 1;
+  uiSource: UiSourceInfo;
+  validated: ValidatedCompareData;
+  activeRouteId: string;
+  selectedLead: 0 | 15 | 30;
+}
+
 export default function App() {
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
   const [inputMode, setInputMode] = useState<InputMode>('idle');
   const [origin, setOrigin] = useState<SelectedPlace | null>(null);
   const [destination, setDestination] = useState<SelectedPlace | null>(null);
 
-  const [mode, setMode] = useState<VehicleMode>('motorcycle');
-  const [timeMode, setTimeMode] = useState<TimeMode>('now');
-  const [customHhmm, setCustomHhmm] = useState<string>(DEFAULT_CUSTOM_TIME);
-  const [customDayOffset, setCustomDayOffset] = useState<0 | 1>(() =>
+  // Draft controls (user's current intent)
+  const [draftMode, setDraftMode] = useState<VehicleMode>('motorcycle');
+  const [draftTimeMode, setDraftTimeMode] = useState<TimeMode>('now');
+  const [draftCustomHhmm, setDraftCustomHhmm] = useState<string>(DEFAULT_CUSTOM_TIME);
+  const [draftCustomDayOffset, setDraftCustomDayOffset] = useState<0 | 1>(() =>
     isTimePastTodayHcmc(DEFAULT_CUSTOM_TIME, getNowHcmcParts()) ? 1 : 0,
   );
 
+  // Committed result snapshot
+  const [committed, setCommitted] = useState<CommittedComparison | null>(null);
+
+  // Client-side optional deadline (never triggers API calls)
+  const [deadlineIso, setDeadlineIso] = useState<string | null>(null);
+
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
+  const [isEditingRoute, setIsEditingRoute] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTarget, setSearchTarget] = useState<PointTarget>('A');
+  const [timeDialogOpen, setTimeDialogOpen] = useState(false);
+  const [deadlineDialogOpen, setDeadlineDialogOpen] = useState(false);
   const [pickingTarget, setPickingTarget] = useState<PointTarget | null>(null);
   const [confirmSampleOpen, setConfirmSampleOpen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorState, setErrorState] = useState<UiErrorState | null>(null);
-
-  const [uiSource, setUiSource] = useState<UiSourceInfo | null>(null);
-  const [validatedData, setValidatedData] = useState<ValidatedCompareData | null>(null);
-  const [lastAsOfIso, setLastAsOfIso] = useState<string | null>(null);
-  const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
-  const [selectedLead, setSelectedLead] = useState<0 | 15 | 30>(0);
   const [fitSignal, setFitSignal] = useState(0);
+  const [markerSyncVersion, setMarkerSyncVersion] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const requestCounterRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const lastAttemptTypeRef = useRef<'sample' | 'custom'>('sample');
+  const committedRef = useRef<CommittedComparison | null>(null);
+  committedRef.current = committed;
 
   const showNotice = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 3200);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 3600);
   }, []);
 
   useEffect(() => {
@@ -92,7 +120,7 @@ export default function App() {
     };
   }, []);
 
-  const cancelInFlight = useCallback(() => {
+  const abortOnly = useCallback(() => {
     requestCounterRef.current += 1;
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -101,13 +129,23 @@ export default function App() {
     setIsLoading(false);
   }, []);
 
+  // User-initiated Cancel restores draft inputs back to the committed snapshot atomically (P0.1 fix).
+  const handleCancelInFlight = useCallback(() => {
+    abortOnly();
+    const prev = committedRef.current;
+    if (prev) {
+      setDraftMode(prev.mode);
+      setDraftTimeMode(prev.timeMode);
+      setDraftCustomHhmm(prev.customHhmm);
+      setDraftCustomDayOffset(prev.customDayOffset);
+      showNotice('Đã hủy cập nhật. Giữ nguyên kết quả trước đó.');
+    }
+  }, [abortOnly, showNotice]);
+
   const clearResults = useCallback(() => {
-    setValidatedData(null);
-    setUiSource(null);
-    setLastAsOfIso(null);
-    setActiveRouteId(null);
-    setSelectedLead(0);
+    setCommitted(null);
     setErrorState(null);
+    setIsEditingRoute(false);
   }, []);
 
   const computeEffectiveAsOf = useCallback(
@@ -131,7 +169,7 @@ export default function App() {
       nextDestination?: SelectedPlace | null;
       shouldFitMap?: boolean;
     }) => {
-      cancelInFlight();
+      abortOnly();
       lastAttemptTypeRef.current = opts.nextInputType;
       const currentReqId = requestCounterRef.current;
       const controller = new AbortController();
@@ -164,28 +202,51 @@ export default function App() {
           controller.signal,
         );
 
-        // Ignore stale out-of-order responses
         if (currentReqId !== requestCounterRef.current) {
           return;
+        }
+
+        // Future-proofing from Section 4: verify response input_type matches request.
+        if (resp.input_type !== opts.nextInputType) {
+          throw new Error('Loại dữ liệu phản hồi không khớp với yêu cầu đã gửi.');
         }
 
         const validated = validateDk72Response(
           resp.dk72_response,
           resp.display_routes,
           opts.nextMode,
+          asOfIso,
         );
 
         const firstRoute: DisplayRoute = validated.routes[0];
-        setInputMode('sample');
-        setUiSource(resp.ui_source);
-        setValidatedData(validated);
-        setLastAsOfIso(asOfIso);
-        setActiveRouteId((prev) =>
-          prev && validated.byRouteLead.has(prev) ? prev : firstRoute.route_id,
-        );
-        setSelectedLead(0);
+        const prev = committedRef.current;
+        const nextActiveRouteId =
+          prev && validated.byRouteLead.has(prev.activeRouteId)
+            ? prev.activeRouteId
+            : firstRoute.route_id;
+        const nextSelectedLead: 0 | 15 | 30 = prev ? prev.selectedLead : 0;
 
-        if (opts.nextInputType === 'sample') {
+        setInputMode(resp.input_type);
+        setCommitted({
+          requestId: resp.request_id,
+          inputType: resp.input_type,
+          mode: opts.nextMode,
+          timeMode: opts.nextTimeMode,
+          asOfIso,
+          customHhmm: opts.nextHhmm,
+          customDayOffset: opts.nextDayOffset,
+          uiSource: resp.ui_source,
+          validated,
+          activeRouteId: nextActiveRouteId,
+          selectedLead: nextSelectedLead,
+        });
+
+        setDraftMode(opts.nextMode);
+        setDraftTimeMode(opts.nextTimeMode);
+        setDraftCustomHhmm(opts.nextHhmm);
+        setDraftCustomDayOffset(opts.nextDayOffset);
+
+        if (resp.input_type === 'sample') {
           setOrigin({
             label: 'Điểm đầu tuyến mẫu (A)',
             coords: firstRoute.origin,
@@ -196,10 +257,12 @@ export default function App() {
             coords: firstRoute.destination,
             kind: 'sample',
           });
+          setMarkerSyncVersion((v) => v + 1);
         }
 
         setPickingTarget(null);
-        setSheetSnap((prev) => (prev === 'collapsed' ? 'half' : prev));
+        setIsEditingRoute(false);
+        setSheetSnap((prevSnap) => (prevSnap === 'collapsed' ? 'half' : prevSnap));
         if (opts.shouldFitMap !== false) {
           setFitSignal((s) => s + 1);
         }
@@ -211,10 +274,8 @@ export default function App() {
           return;
         }
         // Clear stale results on error, preserve user's A/B and vehicle
-        setValidatedData(null);
-        setUiSource(null);
-        setLastAsOfIso(null);
-        setActiveRouteId(null);
+        setCommitted(null);
+        setIsEditingRoute(false);
 
         if (err instanceof ApiRequestError) {
           setErrorState(err.uiError);
@@ -239,7 +300,7 @@ export default function App() {
         }
       }
     },
-    [cancelInFlight, computeEffectiveAsOf],
+    [abortOnly, computeEffectiveAsOf],
   );
 
   // Escape key closes top-most layer first
@@ -248,37 +309,47 @@ export default function App() {
       if (e.key !== 'Escape') return;
       if (confirmSampleOpen) {
         setConfirmSampleOpen(false);
+      } else if (deadlineDialogOpen) {
+        setDeadlineDialogOpen(false);
+      } else if (timeDialogOpen) {
+        setTimeDialogOpen(false);
       } else if (searchOpen) {
         setSearchOpen(false);
       } else if (pickingTarget) {
         setPickingTarget(null);
+      } else if (isEditingRoute) {
+        setIsEditingRoute(false);
       } else if (sheetSnap === 'expanded') {
         setSheetSnap('half');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmSampleOpen, searchOpen, pickingTarget, sheetSnap]);
+  }, [
+    confirmSampleOpen,
+    deadlineDialogOpen,
+    timeDialogOpen,
+    searchOpen,
+    pickingTarget,
+    isEditingRoute,
+    sheetSnap,
+  ]);
 
   const exitSampleAndClear = useCallback(() => {
-    cancelInFlight();
+    abortOnly();
     clearResults();
     setInputMode('custom');
-  }, [cancelInFlight, clearResults]);
+  }, [abortOnly, clearResults]);
 
+  // Returns true if accepted, false if rejected (P0.2 fix: never clear state or emit success when rejected!).
   const applyPoint = useCallback(
-    (target: PointTarget, place: SelectedPlace, autoAdvance: boolean) => {
+    (target: PointTarget, place: SelectedPlace, autoAdvance: boolean): boolean => {
       const other = target === 'A' ? destination : origin;
       if (other && arePointsTooClose(place.coords, other.coords)) {
-        setErrorState({
-          code: 'INVALID_REQUEST',
-          title: 'Điểm A và điểm B đang trùng nhau',
-          detail: 'Vui lòng chọn hai điểm cách nhau ít nhất 30 mét.',
-          canUseSample: true,
-          canRetry: false,
-          canEditPoints: true,
-        });
-        return;
+        // Snap rejected marker back to its confirmed coordinates while keeping old route/results intact.
+        setMarkerSyncVersion((v) => v + 1);
+        showNotice('Điểm A và điểm B phải cách nhau ít nhất 30 m. Đã giữ nguyên vị trí cũ.');
+        return false;
       }
 
       exitSampleAndClear();
@@ -299,9 +370,11 @@ export default function App() {
           setPickingTarget(null);
         }
       }
+      setMarkerSyncVersion((v) => v + 1);
       setFitSignal((s) => s + 1);
+      return true;
     },
-    [destination, origin, exitSampleAndClear],
+    [destination, origin, exitSampleAndClear, showNotice],
   );
 
   const handleOpenSearch = (target: PointTarget) => {
@@ -311,7 +384,7 @@ export default function App() {
 
   const handleSelectLandmark = (target: PointTarget, landmark: HcmcLandmark) => {
     setSearchOpen(false);
-    applyPoint(
+    const accepted = applyPoint(
       target,
       {
         id: landmark.id,
@@ -322,6 +395,7 @@ export default function App() {
       },
       false,
     );
+    if (!accepted) return;
     const otherMissing = target === 'A' ? !destination : !origin;
     if (otherMissing) {
       showNotice(`Đã chọn ${landmark.name}. Hãy chọn thêm Điểm ${target === 'A' ? 'B' : 'A'}.`);
@@ -348,7 +422,7 @@ export default function App() {
   };
 
   const handlePinDrag = (target: PointTarget, coords: LatLon) => {
-    applyPoint(
+    const accepted = applyPoint(
       target,
       {
         label: target === 'A' ? 'Điểm đã ghim A' : 'Điểm đã ghim B',
@@ -357,21 +431,36 @@ export default function App() {
       },
       false,
     );
-    showNotice(`Đã dời Điểm ${target}. Kết quả cũ đã được xóa.`);
+    if (accepted) {
+      showNotice(`Đã dời Điểm ${target}. Kết quả cũ đã được xóa.`);
+    }
   };
 
   const handleSwap = () => {
+    if (inputMode === 'sample') {
+      showNotice('Tuyến mẫu chỉ hỗ trợ một chiều từ A đến B.');
+      return;
+    }
     if (!origin && !destination) return;
     exitSampleAndClear();
     const prevA = origin;
     const prevB = destination;
-    setOrigin(prevB ? { ...prevB, label: prevB.kind === 'pin' ? 'Điểm đã ghim A' : prevB.label } : null);
-    setDestination(prevA ? { ...prevA, label: prevA.kind === 'pin' ? 'Điểm đã ghim B' : prevA.label } : null);
+    setOrigin(
+      prevB
+        ? { ...prevB, label: prevB.kind === 'pin' ? 'Điểm đã ghim A' : prevB.label }
+        : null,
+    );
+    setDestination(
+      prevA
+        ? { ...prevA, label: prevA.kind === 'pin' ? 'Điểm đã ghim B' : prevA.label }
+        : null,
+    );
+    setMarkerSyncVersion((v) => v + 1);
     setFitSignal((s) => s + 1);
   };
 
   const handleClearOne = (target: PointTarget) => {
-    cancelInFlight();
+    abortOnly();
     clearResults();
     if (target === 'A') {
       setOrigin(null);
@@ -382,26 +471,29 @@ export default function App() {
     }
     setPickingTarget(null);
     setSearchOpen(false);
+    setMarkerSyncVersion((v) => v + 1);
   };
 
   const handleClearBoth = () => {
-    cancelInFlight();
+    abortOnly();
     clearResults();
     setOrigin(null);
     setDestination(null);
+    setDeadlineIso(null);
     setInputMode('idle');
     setPickingTarget(null);
     setSearchOpen(false);
     setSheetSnap('half');
+    setMarkerSyncVersion((v) => v + 1);
   };
 
   const handleStartSample = () => {
     void executeCompare({
       nextInputType: 'sample',
-      nextMode: mode,
-      nextTimeMode: timeMode,
-      nextHhmm: customHhmm,
-      nextDayOffset: customDayOffset,
+      nextMode: draftMode,
+      nextTimeMode: draftTimeMode,
+      nextHhmm: draftCustomHhmm,
+      nextDayOffset: draftCustomDayOffset,
       shouldFitMap: true,
     });
   };
@@ -415,44 +507,51 @@ export default function App() {
   };
 
   const handleModeChange = (nextMode: VehicleMode) => {
-    if (nextMode === mode) return;
-    setMode(nextMode);
+    setDraftMode(nextMode);
     if (inputMode === 'sample') {
+      if (committed && committed.mode === nextMode && isLoading) {
+        handleCancelInFlight();
+        return;
+      }
+      if (committed && committed.mode === nextMode && !isLoading) {
+        return;
+      }
       void executeCompare({
         nextInputType: 'sample',
         nextMode,
-        nextTimeMode: timeMode,
-        nextHhmm: customHhmm,
-        nextDayOffset: customDayOffset,
+        nextTimeMode: draftTimeMode,
+        nextHhmm: draftCustomHhmm,
+        nextDayOffset: draftCustomDayOffset,
         shouldFitMap: false,
       });
     } else {
-      cancelInFlight();
+      abortOnly();
       setErrorState(null);
     }
   };
 
   const handleTimeModeChange = (nextTimeMode: TimeMode) => {
-    setTimeMode(nextTimeMode);
+    setDraftTimeMode(nextTimeMode);
     if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
-        nextMode: mode,
+        nextMode: draftMode,
         nextTimeMode,
-        nextHhmm: customHhmm,
-        nextDayOffset: customDayOffset,
+        nextHhmm: draftCustomHhmm,
+        nextDayOffset: draftCustomDayOffset,
         shouldFitMap: false,
       });
     }
   };
 
   const handleCustomTimeChange = (hhmm: string, dayOffset: 0 | 1) => {
-    setCustomHhmm(hhmm);
-    setCustomDayOffset(dayOffset);
-    if (inputMode === 'sample' && timeMode === 'custom') {
+    setDraftCustomHhmm(hhmm);
+    setDraftCustomDayOffset(dayOffset);
+    setDraftTimeMode('custom');
+    if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
-        nextMode: mode,
+        nextMode: draftMode,
         nextTimeMode: 'custom',
         nextHhmm: hhmm,
         nextDayOffset: dayOffset,
@@ -478,22 +577,15 @@ export default function App() {
     }
     if (!origin || !destination) return;
     if (arePointsTooClose(origin.coords, destination.coords)) {
-      setErrorState({
-        code: 'INVALID_REQUEST',
-        title: 'Điểm A và điểm B đang trùng nhau',
-        detail: 'Vui lòng chọn hai điểm cách nhau ít nhất 30 mét.',
-        canUseSample: true,
-        canRetry: false,
-        canEditPoints: true,
-      });
+      showNotice('Điểm A và điểm B phải cách nhau ít nhất 30 m.');
       return;
     }
     void executeCompare({
       nextInputType: 'custom',
-      nextMode: mode,
-      nextTimeMode: timeMode,
-      nextHhmm: customHhmm,
-      nextDayOffset: customDayOffset,
+      nextMode: draftMode,
+      nextTimeMode: draftTimeMode,
+      nextHhmm: draftCustomHhmm,
+      nextDayOffset: draftCustomDayOffset,
       nextOrigin: origin,
       nextDestination: destination,
       shouldFitMap: true,
@@ -502,67 +594,68 @@ export default function App() {
 
   const routeLengthsM = useMemo(() => {
     const lengths: Record<string, number> = {};
-    if (!validatedData) return lengths;
-    for (const [rid, leadMap] of validatedData.byRouteLead.entries()) {
+    if (!committed) return lengths;
+    for (const [rid, leadMap] of committed.validated.byRouteLead.entries()) {
       const r0 = leadMap.get(0);
       if (r0) lengths[rid] = r0.length_m;
     }
     return lengths;
-  }, [validatedData]);
+  }, [committed]);
 
   const analysis = useMemo(() => {
-    if (!validatedData || !activeRouteId || !lastAsOfIso) return null;
-    const rowsByLead = validatedData.byRouteLead.get(activeRouteId);
+    if (!committed) return null;
+    const rowsByLead = committed.validated.byRouteLead.get(committed.activeRouteId);
     if (!rowsByLead) return null;
     return analyzeRouteComparison(
-      activeRouteId,
+      committed.activeRouteId,
       rowsByLead,
-      lastAsOfIso,
-      timeMode === 'custom',
-      validatedData.dk72.advice,
+      committed.asOfIso,
+      committed.timeMode === 'custom',
+      committed.validated.dk72.advice,
     );
-  }, [validatedData, activeRouteId, lastAsOfIso, timeMode]);
+  }, [committed]);
 
   const topSourceLabel = useMemo(() => {
-    if (uiSource) {
-      return uiSource.route_source_label === 'Tuyến mẫu'
-        ? 'Mẫu minh họa'
-        : uiSource.route_source_label;
+    if (committed) {
+      return committed.uiSource.badge_text;
     }
     if (capabilities && !capabilities.live_routing_enabled) {
-      return 'Demo · Chưa có API';
+      return 'Chỉ tính tuyến mẫu';
     }
     return 'Demo minh họa';
-  }, [uiSource, capabilities]);
+  }, [committed, capabilities]);
 
   const collapsedHint = useMemo(() => {
-    if (isLoading) return 'Đang tải kết quả...';
-    if (analysis) {
-      const row = analysis.rows.find((r) => r.leadMin === selectedLead) ?? analysis.rows[0];
-      return `Tuyến ${analysis.routeId} · ${row.travelText} · Đến ${row.arriveClock} (Chạm để xem chi tiết)`;
+    if (isLoading && !committed) return 'Đang tải kết quả...';
+    if (analysis && committed) {
+      const row =
+        analysis.rows.find((r) => r.leadMin === committed.selectedLead) ?? analysis.rows[0];
+      return `Đến ${row.arriveClock} · ${row.travelText} (Chạm để xem 3 mốc)`;
     }
     if (errorState) return 'Có thông báo lỗi · Chạm để xem';
     if (pickingTarget) return `Đang chọn Điểm ${pickingTarget} trên bản đồ`;
     return 'Chạm hoặc kéo để đổi độ cao bảng';
-  }, [isLoading, analysis, selectedLead, errorState, pickingTarget]);
+  }, [isLoading, analysis, committed, errorState, pickingTarget]);
 
   const canSubmit = inputMode === 'sample' || Boolean(origin && destination);
   const currentSearchPlace = searchTarget === 'A' ? origin : destination;
+  const routingDisabled = capabilities ? !capabilities.live_routing_enabled : true;
 
   return (
     <div className="app-shell">
       <MapCanvas
         origin={origin}
         destination={destination}
-        routes={validatedData?.routes ?? []}
-        activeRouteId={activeRouteId}
+        routes={committed?.validated.routes ?? []}
+        activeRouteId={committed?.activeRouteId ?? null}
         pickingTarget={pickingTarget}
         sheetSnap={sheetSnap}
         fitSignal={fitSignal}
+        markerSyncVersion={markerSyncVersion}
         onMapPick={handleMapPick}
         onPinDrag={handlePinDrag}
         onSelectRoute={(rid) => {
-          setActiveRouteId(rid);
+          setCommitted((prev) => (prev ? { ...prev, activeRouteId: rid } : prev));
         }}
         onFitRoute={() => setFitSignal((s) => s + 1)}
       />
@@ -572,6 +665,10 @@ export default function App() {
         origin={origin}
         destination={destination}
         pickingTarget={pickingTarget}
+        hasResult={Boolean(analysis)}
+        isSampleMode={inputMode === 'sample'}
+        isEditingRoute={isEditingRoute}
+        onToggleEditRoute={setIsEditingRoute}
         onOpenSearch={handleOpenSearch}
         onSwap={handleSwap}
         onCancelPicking={() => setPickingTarget(null)}
@@ -582,15 +679,16 @@ export default function App() {
         onSnapChange={setSheetSnap}
         collapsedHint={collapsedHint}
         compactIdle={inputMode === 'idle' && !analysis && !errorState}
+        hasResult={Boolean(analysis)}
       >
         {toastMsg && (
-          <p className="advice-note" role="status" aria-live="polite" style={{ marginBottom: 8 }}>
+          <p className="inline-notice" role="status" aria-live="polite">
             {toastMsg}
           </p>
         )}
 
         {errorState && (
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 10 }}>
             <ErrorRecoveryCard
               error={errorState}
               onRetry={handleRetryLast}
@@ -604,7 +702,7 @@ export default function App() {
           <div className="entry-block">
             <h1 className="entry-heading">Đi ngay hay chờ 15–30 phút?</h1>
             <p className="entry-desc">
-              So sánh giờ đến và phút ùn nặng minh họa, hoặc chọn điểm A/B trên bản đồ TP.HCM.
+              So sánh giờ đến và phút ùn nặng minh họa trước khi xuất phát.
             </p>
             <div className="entry-actions">
               <button
@@ -624,57 +722,57 @@ export default function App() {
                 <Crosshair size={18} aria-hidden="true" />
                 <span>Chọn trên bản đồ</span>
               </button>
+              {routingDisabled && (
+                <p className="entry-limitation">
+                  Bạn có thể đặt ghim. Bản này chỉ tính giờ cho tuyến mẫu.
+                </p>
+              )}
             </div>
           </div>
         )}
 
-        {analysis && uiSource && validatedData && (
-          <>
-            <ComparisonResultPanel
-              uiSource={uiSource}
-              dk72={validatedData.dk72}
-              routes={validatedData.routes}
-              routeLengthsM={routeLengthsM}
-              activeRouteId={analysis.routeId}
-              selectedLead={selectedLead}
-              analysis={analysis}
-              timeMode={timeMode}
-              mode={mode}
-              onSelectRoute={(rid) => setActiveRouteId(rid)}
-              onSelectLead={(lead) => setSelectedLead(lead)}
-            />
-            <div className="result-edit-bar" style={{ marginTop: 12 }}>
-              <TripControls
-                mode={mode}
-                timeMode={timeMode}
-                customHhmm={customHhmm}
-                customDayOffset={customDayOffset}
-                canSubmit={canSubmit}
-                isLoading={isLoading}
-                submitLabel="Cập nhật so sánh"
-                onModeChange={handleModeChange}
-                onTimeModeChange={handleTimeModeChange}
-                onCustomTimeChange={handleCustomTimeChange}
-                onSubmit={handleSubmitCompare}
-                onCancelLoading={cancelInFlight}
-              />
-            </div>
-          </>
+        {analysis && committed && (
+          <ComparisonResultPanel
+            uiSource={committed.uiSource}
+            dk72={committed.validated.dk72}
+            routes={committed.validated.routes}
+            routeLengthsM={routeLengthsM}
+            activeRouteId={committed.activeRouteId}
+            selectedLead={committed.selectedLead}
+            analysis={analysis}
+            committedMode={committed.mode}
+            committedTimeMode={committed.timeMode}
+            committedAsOfIso={committed.asOfIso}
+            draftMode={draftMode}
+            isLoadingUpdate={isLoading}
+            deadlineIso={deadlineIso}
+            onSelectRoute={(rid) => {
+              setCommitted((prev) => (prev ? { ...prev, activeRouteId: rid } : prev));
+            }}
+            onSelectLead={(lead) => {
+              setCommitted((prev) => (prev ? { ...prev, selectedLead: lead } : prev));
+            }}
+            onDraftModeChange={handleModeChange}
+            onOpenTimePicker={() => setTimeDialogOpen(true)}
+            onOpenDeadline={() => setDeadlineDialogOpen(true)}
+            onClearDeadline={() => setDeadlineIso(null)}
+            onCancelUpdate={handleCancelInFlight}
+          />
         )}
 
         {inputMode !== 'idle' && !analysis && (
           <TripControls
-            mode={mode}
-            timeMode={timeMode}
-            customHhmm={customHhmm}
-            customDayOffset={customDayOffset}
+            mode={draftMode}
+            timeMode={draftTimeMode}
+            customHhmm={draftCustomHhmm}
+            customDayOffset={draftCustomDayOffset}
             canSubmit={canSubmit}
             isLoading={isLoading}
             onModeChange={handleModeChange}
             onTimeModeChange={handleTimeModeChange}
             onCustomTimeChange={handleCustomTimeChange}
             onSubmit={handleSubmitCompare}
-            onCancelLoading={cancelInFlight}
+            onCancelLoading={handleCancelInFlight}
           />
         )}
       </BottomSheet>
@@ -690,6 +788,27 @@ export default function App() {
         onClearOne={handleClearOne}
         onClearBoth={handleClearBoth}
       />
+
+      <TimePickerDialog
+        isOpen={timeDialogOpen}
+        timeMode={draftTimeMode}
+        customHhmm={draftCustomHhmm}
+        customDayOffset={draftCustomDayOffset}
+        onClose={() => setTimeDialogOpen(false)}
+        onSelectNow={() => handleTimeModeChange('now')}
+        onSelectCustom={handleCustomTimeChange}
+      />
+
+      {committed && (
+        <DeadlineDialog
+          isOpen={deadlineDialogOpen}
+          baseAsOfIso={committed.asOfIso}
+          currentDeadlineIso={deadlineIso}
+          onClose={() => setDeadlineDialogOpen(false)}
+          onApply={(iso) => setDeadlineIso(iso)}
+          onClear={() => setDeadlineIso(null)}
+        />
+      )}
 
       <ConfirmReplaceModal
         isOpen={confirmSampleOpen}

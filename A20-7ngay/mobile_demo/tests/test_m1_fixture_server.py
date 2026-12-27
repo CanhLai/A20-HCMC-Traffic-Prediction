@@ -1,4 +1,4 @@
-"""Unit tests for M1 fixture-only API service and HTTP server (U09 parity + safety)."""
+"""Unit tests for M1.1 fixture-only API service and HTTP server (U09 parity + strict input validation)."""
 from __future__ import annotations
 
 import json
@@ -77,7 +77,12 @@ class M1FixtureServerTests(unittest.TestCase):
     def test_sample_compare_matches_python_contract_exactly(self) -> None:
         raw_fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8-sig"))
         for mode in ("motorcycle", "passenger"):
-            for as_of in ("2026-12-21T16:45:00+07:00", "2026-12-21T23:50:00+07:00"):
+            for as_of in (
+                "2026-12-21T07:30:00+07:00",
+                "2026-12-21T16:45:00+07:00",
+                "2026-12-21T17:00:00+07:00",
+                "2026-12-21T23:50:00+07:00",
+            ):
                 with self.subTest(mode=mode, as_of=as_of):
                     expected = mock_predict(build_request(raw_fixture, mode=mode, as_of=as_of))
                     status, body = self._post_json(
@@ -90,11 +95,8 @@ class M1FixtureServerTests(unittest.TestCase):
                     self.assertFalse(body["ui_source"]["is_verified_routing"])
                     self.assertFalse(body["ui_source"]["is_real_traffic"])
                     self.assertTrue(body["request_id"])
-
-                    # Exact unmodified DK7.2 contract response check
                     self.assertEqual(body["dk72_response"], expected)
 
-                    # Pair-indexed verification (route_id, lead_min)
                     exp_map = {(r["route_id"], r["lead_min"]): r for r in expected["results"]}
                     act_map = {(r["route_id"], r["lead_min"]): r for r in body["dk72_response"]["results"]}
                     self.assertEqual(set(act_map.keys()), set(exp_map.keys()))
@@ -108,12 +110,10 @@ class M1FixtureServerTests(unittest.TestCase):
                         self.assertIsNone(arow["eta_low_s"])
                         self.assertIsNone(arow["eta_high_s"])
 
-                    # R0 and R1 share exact A/B endpoints
                     routes = body["display_routes"]
                     self.assertEqual(len(routes), 2)
                     self.assertEqual(routes[0]["origin"], routes[1]["origin"])
                     self.assertEqual(routes[0]["destination"], routes[1]["destination"])
-                    # GeoJSON order [lon, lat] preserved
                     self.assertGreater(routes[0]["coordinates"][0][0], 100.0)
                     self.assertLess(routes[0]["coordinates"][0][1], 20.0)
 
@@ -134,15 +134,55 @@ class M1FixtureServerTests(unittest.TestCase):
         self.assertNotIn("display_routes", body)
         self.assertNotIn("dk72_response", body)
 
-    def test_invalid_inputs_rejected_cleanly_without_tracebacks(self) -> None:
+    def test_invalid_inputs_rejected_with_400_before_branching(self) -> None:
         cases = [
             # Missing +07:00 offset
             {"input_type": "sample", "mode": "motorcycle", "as_of": "2026-12-21T17:00:00"},
             # Wrong offset
             {"input_type": "sample", "mode": "motorcycle", "as_of": "2026-12-21T17:00:00+00:00"},
+            # Malformed offset +06:60 (M1.1 regression from Codex review)
+            {"input_type": "sample", "mode": "motorcycle", "as_of": "2026-12-21T17:00:00+06:60"},
+            # Custom with invalid as_of MUST return 400, NOT 503 (M1.1 regression)
+            {
+                "input_type": "custom",
+                "mode": "motorcycle",
+                "as_of": "bad",
+                "origin": {"lat": 10.7725, "lon": 106.6980},
+                "destination": {"lat": 10.8014, "lon": 106.7111},
+            },
+            # Custom with boolean coordinate MUST return 400, NOT 503 (M1.1 regression)
+            {
+                "input_type": "custom",
+                "mode": "motorcycle",
+                "as_of": "2026-12-21T17:00:00+07:00",
+                "origin": {"lat": True, "lon": 106.6980},
+                "destination": {"lat": 10.8014, "lon": 106.7111},
+            },
+            {
+                "input_type": "custom",
+                "mode": "motorcycle",
+                "as_of": "2026-12-21T17:00:00+07:00",
+                "origin": {"lat": 10.7725, "lon": False},
+                "destination": {"lat": 10.8014, "lon": 106.7111},
+            },
+            # Invalid string coordinate
+            {
+                "input_type": "custom",
+                "mode": "motorcycle",
+                "as_of": "2026-12-21T17:00:00+07:00",
+                "origin": {"lat": "10.7725", "lon": 106.6980},
+                "destination": {"lat": 10.8014, "lon": 106.7111},
+            },
             # Invalid vehicle mode
             {"input_type": "sample", "mode": "car", "as_of": "2026-12-21T17:00:00+07:00"},
-            # Forbidden extra fields (path, api key, verified flag)
+            {
+                "input_type": "custom",
+                "mode": "bus",
+                "as_of": "2026-12-21T17:00:00+07:00",
+                "origin": {"lat": 10.7725, "lon": 106.6980},
+                "destination": {"lat": 10.8014, "lon": 106.7111},
+            },
+            # Forbidden extra fields
             {
                 "input_type": "sample",
                 "mode": "motorcycle",

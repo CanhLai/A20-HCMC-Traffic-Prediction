@@ -1,4 +1,4 @@
-"""M1 fixture-only service layer wrapping the unmodified DK7.2 contract.
+"""M1.1 fixture-only service layer wrapping the unmodified DK7.2 contract.
 
 Hard boundaries:
 - Reads ONLY A20-7ngay/sample/route_geometry_fixture.json (fixed server path).
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import uuid
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,11 @@ FIXTURE_PATH = A20_ROOT / "sample" / "route_geometry_fixture.json"
 
 MIN_POINT_DISTANCE_M = 30.0
 EARTH_RADIUS_M = 6_371_000.0
+
+# Reject malformed offsets such as "+06:60" that timedelta arithmetic may accidentally match.
+_ISO_HCMC_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?\+07:00$"
+)
 
 
 class ClientInputError(ValueError):
@@ -41,6 +47,25 @@ def get_capabilities() -> dict[str, Any]:
     }
 
 
+def validate_mode(mode: Any) -> str:
+    if not isinstance(mode, str) or mode not in MODES:
+        raise ClientInputError("Phương tiện phải là Xe máy (motorcycle) hoặc Ô tô (passenger).")
+    return mode
+
+
+def validate_as_of(as_of: Any) -> str:
+    if not isinstance(as_of, str) or not as_of.strip():
+        raise ClientInputError("Thiếu mốc giờ xuất phát định dạng ISO 8601 (+07:00).")
+    candidate = as_of.strip()
+    if not _ISO_HCMC_RE.match(candidate):
+        raise ClientInputError("Mốc giờ xuất phát cần định dạng ISO 8601 có múi giờ +07:00 hợp lệ.")
+    try:
+        parsed = when(candidate)
+    except ValueError:
+        raise ClientInputError("Mốc giờ xuất phát không hợp lệ theo múi giờ +07:00.") from None
+    return parsed.isoformat()
+
+
 def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = math.radians(lat2 - lat1)
@@ -54,11 +79,17 @@ def validate_lat_lon(point: Any, label: str) -> tuple[float, float]:
         raise ClientInputError(f"Điểm {label} cần có tọa độ lat và lon hợp lệ.")
     if set(point.keys()) - {"lat", "lon"}:
         raise ClientInputError(f"Điểm {label} chỉ chấp nhận trường lat và lon.")
-    try:
-        lat = float(point["lat"])
-        lon = float(point["lon"])
-    except (KeyError, TypeError, ValueError):
-        raise ClientInputError(f"Tọa độ điểm {label} không hợp lệ.") from None
+    if "lat" not in point or "lon" not in point:
+        raise ClientInputError(f"Điểm {label} thiếu tọa độ lat hoặc lon.")
+    raw_lat = point["lat"]
+    raw_lon = point["lon"]
+    # Explicitly reject booleans (in Python bool is a subclass of int).
+    if isinstance(raw_lat, bool) or isinstance(raw_lon, bool):
+        raise ClientInputError(f"Tọa độ điểm {label} không được là giá trị đúng/sai.")
+    if not isinstance(raw_lat, (int, float)) or not isinstance(raw_lon, (int, float)):
+        raise ClientInputError(f"Tọa độ điểm {label} phải là số hữu hạn.")
+    lat = float(raw_lat)
+    lon = float(raw_lon)
     if not (math.isfinite(lat) and math.isfinite(lon)):
         raise ClientInputError(f"Tọa độ điểm {label} phải là số hữu hạn.")
     if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
@@ -94,21 +125,14 @@ def _validate_shared_endpoints(routes: list[dict[str, Any]]) -> None:
 
 def compare_fixture(mode: str, as_of: str) -> dict[str, Any]:
     """Build a DK7.2 request from the server fixture and evaluate via mock_predict."""
-    if mode not in MODES:
-        raise ClientInputError("Phương tiện phải là Xe máy (motorcycle) hoặc Ô tô (passenger).")
-    if not isinstance(as_of, str) or not as_of.strip():
-        raise ClientInputError("Thiếu mốc giờ xuất phát định dạng ISO 8601 (+07:00).")
-    try:
-        parsed_as_of = when(as_of)
-    except ValueError:
-        raise ClientInputError("Mốc giờ xuất phát cần định dạng ISO 8601 có múi giờ +07:00.") from None
+    valid_mode = validate_mode(mode)
+    normalized_as_of = validate_as_of(as_of)
 
     raw = _load_fixture()
     routes = raw.get("routes", [])
     _validate_shared_endpoints(routes)
 
-    normalized_as_of = parsed_as_of.isoformat()
-    dk_request = build_request(raw, mode=mode, as_of=normalized_as_of)
+    dk_request = build_request(raw, mode=valid_mode, as_of=normalized_as_of)
     dk_response = mock_predict(dk_request)
 
     display_routes: list[dict[str, Any]] = []
@@ -135,7 +159,7 @@ def compare_fixture(mode: str, as_of: str) -> dict[str, Any]:
             "route_source_kind": "fixture",
             "route_source_label": "Tuyến mẫu",
             "prediction_source_label": "Thời gian minh họa",
-            "badge_text": "Tuyến mẫu · Thời gian minh họa",
+            "badge_text": "Tuyến mẫu · Giờ minh họa",
             "is_verified_routing": False,
             "is_real_traffic": False,
         },

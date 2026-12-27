@@ -1,4 +1,4 @@
-import { ArrowUpDown, MapPin, X } from 'lucide-react';
+import { ArrowUpDown, FlaskConical, MapPin, Pencil, X } from 'lucide-react';
 import type { PointTarget, SelectedPlace } from '../domain/types';
 import { BrandMark } from './BrandMark';
 
@@ -7,6 +7,10 @@ interface FloatingRouteBarProps {
   origin: SelectedPlace | null;
   destination: SelectedPlace | null;
   pickingTarget: PointTarget | null;
+  hasResult: boolean;
+  isSampleMode: boolean;
+  isEditingRoute: boolean;
+  onToggleEditRoute: (editing: boolean) => void;
   onOpenSearch: (target: PointTarget) => void;
   onSwap: () => void;
   onCancelPicking: () => void;
@@ -17,11 +21,57 @@ export function FloatingRouteBar({
   origin,
   destination,
   pickingTarget,
+  hasResult,
+  isSampleMode,
+  isEditingRoute,
+  onToggleEditRoute,
   onOpenSearch,
   onSwap,
   onCancelPicking,
 }: FloatingRouteBarProps) {
-  const canSwap = Boolean(origin || destination);
+  const canSwapCustom = !isSampleMode && Boolean(origin || destination);
+
+  // Compact single-line floating bar when displaying results on mobile/desktop (saves >100px vertical map space)
+  if (hasResult && !isEditingRoute && !pickingTarget) {
+    const compactTitle = 'A → B';
+    return (
+      <header className="top-dock">
+        <div className="route-bar-compact">
+          <div className="compact-brand">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect width="28" height="28" rx="8" fill="#0B6B5E" />
+              <path
+                d="M7 19C9.5 19 10.5 10.5 14 10.5C17.5 10.5 18.5 16.5 21 16.5"
+                stroke="#FFFFFF"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx="7" cy="19" r="2.2" fill="#8FE5C8" />
+              <circle cx="21" cy="16.5" r="2.2" fill="#FFD166" />
+            </svg>
+            <div className="compact-text">
+              <span className="compact-title">{compactTitle}</span>
+            </div>
+          </div>
+
+          <span className="source-pill source-pill--compact" aria-label={`Nguồn dữ liệu: ${sourceLabel}`}>
+            <FlaskConical size={12} aria-hidden="true" />
+            <span>{sourceLabel}</span>
+          </span>
+
+          <button
+            type="button"
+            className="compact-edit-btn"
+            onClick={() => onToggleEditRoute(true)}
+            aria-label="Sửa điểm đi và điểm đến"
+          >
+            <Pencil size={14} aria-hidden="true" />
+            <span>Sửa</span>
+          </button>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="top-dock">
@@ -62,13 +112,39 @@ export function FloatingRouteBar({
             type="button"
             className="swap-btn"
             onClick={onSwap}
-            disabled={!canSwap}
-            aria-label="Đảo chiều điểm đi và điểm đến"
-            title="Đảo chiều A và B"
+            disabled={!canSwapCustom}
+            aria-label={
+              isSampleMode
+                ? 'Tuyến mẫu chỉ hỗ trợ một chiều'
+                : 'Đảo chiều điểm đi và điểm đến'
+            }
+            title={
+              isSampleMode
+                ? 'Tuyến mẫu chỉ hỗ trợ một chiều từ A đến B'
+                : 'Đảo chiều A và B'
+            }
           >
             <ArrowUpDown size={18} aria-hidden="true" />
           </button>
         </div>
+
+        {isSampleMode && (
+          <p className="route-sample-hint">
+            Tuyến mẫu chỉ hỗ trợ một chiều A → B. Sửa hoặc kéo ghim để chọn hành trình riêng.
+          </p>
+        )}
+
+        {hasResult && isEditingRoute && (
+          <div className="edit-close-row">
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => onToggleEditRoute(false)}
+            >
+              Thu gọn thanh sửa
+            </button>
+          </div>
+        )}
       </div>
 
       {pickingTarget && (

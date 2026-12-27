@@ -7,28 +7,34 @@ interface BottomSheetProps {
   onSnapChange: (snap: SheetSnap) => void;
   collapsedHint: string;
   compactIdle?: boolean;
+  hasResult?: boolean;
   children: ReactNode;
 }
 
-const SNAP_RATIO: Record<SheetSnap, number> = {
-  collapsed: 0.25,
-  half: 0.54,
-  expanded: 0.84,
-};
-
-function getSnapHeightPx(snap: SheetSnap, viewportH: number, compactIdle = false): number {
-  const minCollapsed = 184;
+function getSnapHeightPx(
+  snap: SheetSnap,
+  viewportH: number,
+  compactIdle = false,
+  hasResult = false,
+): number {
+  const minCollapsed = 176;
   if (snap === 'collapsed') {
-    return Math.min(Math.max(minCollapsed, Math.round(viewportH * SNAP_RATIO.collapsed)), 230);
+    return Math.min(Math.max(minCollapsed, Math.round(viewportH * 0.23)), 220);
   }
   if (snap === 'half') {
     if (compactIdle) {
-      return Math.min(316, Math.round(viewportH * 0.41));
+      return Math.min(326, Math.round(viewportH * 0.42));
     }
-    // Always preserve at least 1/3 interactive map above the sheet on mobile
-    return Math.min(Math.round(viewportH * SNAP_RATIO.half), Math.round(viewportH * 0.56));
+    if (hasResult) {
+      // Strictly guarantee >= 33.5% (> 1/3) interactive map gap between compact top bar (60px) and sheet top!
+      const minGapPx = Math.ceil(viewportH * 0.338);
+      return Math.max(360, viewportH - 60 - minGapPx);
+    }
+    // Custom A/B controls view before results
+    const minGapPx = Math.ceil(viewportH * 0.345);
+    return Math.max(290, viewportH - 170 - minGapPx);
   }
-  return Math.round(viewportH * SNAP_RATIO.expanded);
+  return Math.round(viewportH * 0.86);
 }
 
 export function BottomSheet({
@@ -36,6 +42,7 @@ export function BottomSheet({
   onSnapChange,
   collapsedHint,
   compactIdle = false,
+  hasResult = false,
   children,
 }: BottomSheetProps) {
   const [viewportH, setViewportH] = useState<number>(() =>
@@ -59,9 +66,8 @@ export function BottomSheet({
     };
   }, []);
 
-  const currentHeightPx = dragHeight ?? getSnapHeightPx(snap, viewportH, compactIdle);
+  const currentHeightPx = dragHeight ?? getSnapHeightPx(snap, viewportH, compactIdle, hasResult);
 
-  // Publish visible sheet height to CSS variable so attribution & map FAB never get covered
   useEffect(() => {
     document.documentElement.style.setProperty('--sheet-visible-height', `${currentHeightPx}px`);
   }, [currentHeightPx]);
@@ -77,7 +83,7 @@ export function BottomSheet({
     dragRef.current = {
       pointerId: e.pointerId,
       startY: e.clientY,
-      startH: getSnapHeightPx(snap, viewportH, compactIdle),
+      startH: getSnapHeightPx(snap, viewportH, compactIdle, hasResult),
       moved: false,
     };
   };
@@ -89,8 +95,8 @@ export function BottomSheet({
     if (Math.abs(dy) > 6) {
       drag.moved = true;
     }
-    const minH = getSnapHeightPx('collapsed', viewportH, compactIdle) - 20;
-    const maxH = getSnapHeightPx('expanded', viewportH, compactIdle) + 20;
+    const minH = getSnapHeightPx('collapsed', viewportH, compactIdle, hasResult) - 20;
+    const maxH = getSnapHeightPx('expanded', viewportH, compactIdle, hasResult) + 20;
     setDragHeight(Math.max(minH, Math.min(maxH, drag.startH + dy)));
   };
 
@@ -106,9 +112,9 @@ export function BottomSheet({
     }
 
     const finalH = dragHeight ?? drag.startH;
-    const cH = getSnapHeightPx('collapsed', viewportH, compactIdle);
-    const hH = getSnapHeightPx('half', viewportH, compactIdle);
-    const eH = getSnapHeightPx('expanded', viewportH, compactIdle);
+    const cH = getSnapHeightPx('collapsed', viewportH, compactIdle, hasResult);
+    const hH = getSnapHeightPx('half', viewportH, compactIdle, hasResult);
+    const eH = getSnapHeightPx('expanded', viewportH, compactIdle, hasResult);
 
     const candidates: [SheetSnap, number][] = [
       ['collapsed', Math.abs(finalH - cH)],
@@ -126,6 +132,7 @@ export function BottomSheet({
       style={{ height: `${currentHeightPx}px` }}
       aria-label="Bảng tùy chọn và kết quả so sánh"
       data-sheet-snap={snap}
+      data-has-result={hasResult ? 'true' : 'false'}
     >
       <button
         type="button"
