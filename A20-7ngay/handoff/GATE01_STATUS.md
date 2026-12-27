@@ -1,18 +1,25 @@
-# Gate 01 — Biên bản tích hợp chung (chưa điền bằng chứng)
+# Gate 01 — Biên bản tích hợp chung (DK7.2)
 
-**Ngày bắt đầu:** ______  **Git SHA:** ______  **Contract:** DK7.2
+**Ngày kiểm:** `2026-12-28` (+07:00)  
+**Branch tích hợp:** `integration/a20-dk72-gate01-final`  
+**Merge commit:** `4231676cb90cad9ec0ab966b77915296dc984565` (`origin/tv2/phase01-dk72` + `origin/ui/lai-mobile-demo`)  
+**Code commit:** `ca195a5abbf934ab54a9d7319618e230b618d1a9`  
+**Contract:** `DK7.2` · `feature_profile="geometry_core"`
 
-| Mục | Người xác nhận | Trạng thái (CHƯA/ĐẠT/CHẶN) | Bằng chứng |
+| Mục | Người xác nhận | Trạng thái (`CHƯA`/`ĐẠT`/`CHẶN`) | Bằng chứng |
 |---|---|---|---|
-| `verify.py` / `check_api.py` / 12 test | Lai | CHƯA | |
-| `check_handoff.py` fixture | Cả nhóm | CHƯA | |
-| Một tuyến GeoJSON thật cho xe máy | Khoa | CHƯA | nguồn, quyền, chiều, mode, file probe |
-| Một tuyến GeoJSON thật cho ô tô | Khoa | CHƯA | nguồn, quyền, chiều, mode, file probe |
-| Optional fields coverage của đúng probe | Thịnh | CHƯA | `proof_*.json` |
-| Dùng `geometry_core` cả fit và predict | Lai | CHƯA | đặc trưng + ca mask |
-| Pilot đúng DK7.2 | Thịnh | CHƯA | manifest/hash/verify |
-| UI tuyến thật dùng mock có nhãn | Khoa | CHƯA | video/screenshot |
+| `verify.py` / `check_api.py` / `check_train.py` / 12 test DK7.2 | Lai | ĐẠT | Tất cả exit 0 (`12/12` `tests/test_dk72.py`) |
+| `check_handoff.py` fixture (`mock` & `fixture_model`, 2 xe) | Cả nhóm | ĐẠT | `PASS_CONTRACT_ONLY` (fixture, không thay tuyến thật) |
+| Pilot đúng DK7.2 (`seed=120`, QA, tái lập hash, 8 test Data) | Thịnh | ĐẠT | `verify.py tv1_data/pilot`, `tv1_data.qa`, `8/8` test, hash khớp `pilot_manifest.json` |
+| Dùng `geometry_core` cả fit và predict + che optional tags | Lai | ĐẠT | `tv2_ai.check_phase01`, `tv2_ai.smoke_pilot`, `26/26` test TV2 |
+| Gia cố client/adapter VIETMAP + proxy `SAMPLE`/`LIVE_ROUTE_PROBE` + UI M1.1.1 | Lai & Khoa | ĐẠT (offline) | `tv3_web/tests` (`6/6`), `mobile_demo/tests` (`11/11`), Vitest (`28/28`), Build PASS, E2E M1.1.1 PASS, E2E proxy offline PASS |
+| Một tuyến GeoJSON thật cho xe máy (`tv3_web/route_probe_motorcycle.json`) | Khoa | CHẶN | Thiếu `VIETMAP_API_KEY` trong môi trường local; `probe_vietmap` exit 2; `tv2_ai.gate01` `FAIL FileNotFoundError` |
+| Một tuyến GeoJSON thật cho ô tô (`tv3_web/route_probe_passenger.json`) | Khoa | CHẶN | Thiếu `VIETMAP_API_KEY` trong môi trường local; `probe_vietmap` exit 2; `tv2_ai.gate01` `FAIL FileNotFoundError` |
+| Optional fields coverage của đúng probe thật (`proof_*.json`) | Thịnh | CHẶN | Chưa có hai tệp probe thật của Khoa |
+| Xác minh nguồn, giấy phép lưu hình học, quyền đi theo xe | Khoa & Lai | CHẶN | Chưa có tài liệu giấy phép và kiểm chứng tuyến thật; giữ `source_kind=probe`, `access_verified=false` |
+| UI tuyến thật (không phải fixture/mock upstream) dùng mock có nhãn | Khoa & Lai | CHẶN | Mới kiểm trên `SAMPLE` và proxy offline mocked; chưa có ảnh/video với tuyến thật từ provider |
 
-**Quyết định Lai:** GO / GO WITH REDUCED SCOPE / NO GO — ghi rõ lý do: ______
+**Quyết định Lai:** **`NO GO` (`GROUP_GATE01_BLOCKED`)**
 
-**Lưu ý:** file `sample/` chỉ là fixture. PASS của fixture không thay cho hai tuyến thực tế có quyền sử dụng.
+- **Lý do:** Toàn bộ phần mã nguồn tích hợp, hợp đồng DK7.2, pilot Data (Thịnh), smoke AI (Lai), gia cố client/adapter VIETMAP (Khoa), giao diện chính thức M1.1.1 + proxy `SAMPLE`/`LIVE_ROUTE_PROBE` và toàn bộ kiểm thử offline đều **ĐẠT**. Tuy nhiên Gate 01 **bị chặn (`GROUP_GATE01_BLOCKED`)** vì môi trường không có `VIETMAP_API_KEY`, chưa có `tv3_web/route_probe_motorcycle.json` và `tv3_web/route_probe_passenger.json` thật từ provider, chưa đo độ phủ optional tags trên probe thật, chưa xác minh điều kiện cấp phép/lưu trữ/quyền đi và chưa có bằng chứng UI chạy trên tuyến thật.
+- **Lưu ý:** Không thay fixture bằng probe giả để báo PASS. Chi tiết đầy đủ xem [GATE01_FINAL_REPORT.md](GATE01_FINAL_REPORT.md).
