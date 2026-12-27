@@ -19,6 +19,7 @@ import { arePointsTooClose } from './domain/geo';
 import { buildHcmcIso, getNowHcmcParts, isTimePastTodayHcmc } from './domain/hcmcTime';
 import type {
   CapabilitiesResponse,
+  DemoScenarioSummary,
   DisplayRoute,
   HcmcLandmark,
   InputMode,
@@ -31,9 +32,16 @@ import type {
   UiSourceInfo,
   VehicleMode,
 } from './domain/types';
-import { ApiRequestError, fetchCapabilities, requestCompare } from './services/compareApi';
+import {
+  ApiRequestError,
+  fetchCapabilities,
+  fetchDemoRoutes,
+  requestCompare,
+} from './services/compareApi';
 
 const DEFAULT_CUSTOM_TIME = '17:00';
+const DEFAULT_SYNTHETIC_WARNING =
+  'Đây là tuyến hình học giả định, không phải đường thật. ETA/ùn tắc chỉ minh họa, không dùng dẫn đường.';
 
 /**
  * Atomic snapshot of the last successfully verified comparison.
@@ -43,6 +51,8 @@ const DEFAULT_CUSTOM_TIME = '17:00';
 interface CommittedComparison {
   requestId: string;
   inputType: 'sample' | 'custom';
+  scenarioId: string | null;
+  scenarioMeta: DemoScenarioSummary | null;
   mode: VehicleMode;
   timeMode: TimeMode;
   asOfIso: string;
@@ -56,6 +66,8 @@ interface CommittedComparison {
 
 export default function App() {
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
+  const [demoRoutes, setDemoRoutes] = useState<DemoScenarioSummary[]>([]);
+  const [demoWarning, setDemoWarning] = useState<string>(DEFAULT_SYNTHETIC_WARNING);
   const [inputMode, setInputMode] = useState<InputMode>('idle');
   const [origin, setOrigin] = useState<SelectedPlace | null>(null);
   const [destination, setDestination] = useState<SelectedPlace | null>(null);
@@ -93,6 +105,7 @@ export default function App() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const lastAttemptTypeRef = useRef<'sample' | 'custom'>('sample');
+  const lastScenarioIdRef = useRef<string | null>(null);
   const committedRef = useRef<CommittedComparison | null>(null);
   committedRef.current = committed;
 
@@ -110,6 +123,14 @@ export default function App() {
       .then((caps) => setCapabilities(caps))
       .catch(() => {
         // Keep safe defaults if server momentarily unreachable on boot.
+      });
+    fetchDemoRoutes(controller.signal)
+      .then((catalog) => {
+        setDemoRoutes(catalog.scenarios);
+        if (catalog.warning) setDemoWarning(catalog.warning);
+      })
+      .catch(() => {
+        // Catalog dropdown simply remains hidden when unavailable.
       });
     return () => {
       controller.abort();
@@ -161,6 +182,7 @@ export default function App() {
   const executeCompare = useCallback(
     async (opts: {
       nextInputType: 'sample' | 'custom';
+      nextScenarioId?: string | null;
       nextMode: VehicleMode;
       nextTimeMode: TimeMode;
       nextHhmm: string;
@@ -171,6 +193,8 @@ export default function App() {
     }) => {
       abortOnly();
       lastAttemptTypeRef.current = opts.nextInputType;
+      const targetScenarioId = opts.nextInputType === 'sample' ? (opts.nextScenarioId ?? null) : null;
+      lastScenarioIdRef.current = targetScenarioId;
       const currentReqId = requestCounterRef.current;
       const controller = new AbortController();
       abortControllerRef.current = controller;
@@ -191,6 +215,7 @@ export default function App() {
                 input_type: 'sample',
                 mode: opts.nextMode,
                 as_of: asOfIso,
+                ...(targetScenarioId ? { scenario_id: targetScenarioId } : {}),
               }
             : {
                 input_type: 'custom',
@@ -225,11 +250,14 @@ export default function App() {
             ? prev.activeRouteId
             : firstRoute.route_id;
         const nextSelectedLead: 0 | 15 | 30 = prev ? prev.selectedLead : 0;
+        const nextScenarioMeta = resp.scenario_meta ?? null;
 
         setInputMode(resp.input_type);
         setCommitted({
           requestId: resp.request_id,
           inputType: resp.input_type,
+          scenarioId: resp.scenario_id ?? null,
+          scenarioMeta: nextScenarioMeta,
           mode: opts.nextMode,
           timeMode: opts.nextTimeMode,
           asOfIso,
@@ -248,12 +276,12 @@ export default function App() {
 
         if (resp.input_type === 'sample') {
           setOrigin({
-            label: 'Điểm đầu tuyến mẫu (A)',
+            label: nextScenarioMeta ? nextScenarioMeta.origin : 'Điểm đầu tuyến mẫu (A)',
             coords: firstRoute.origin,
             kind: 'sample',
           });
           setDestination({
-            label: 'Điểm cuối tuyến mẫu (B)',
+            label: nextScenarioMeta ? nextScenarioMeta.destination : 'Điểm cuối tuyến mẫu (B)',
             coords: firstRoute.destination,
             kind: 'sample',
           });
@@ -338,6 +366,7 @@ export default function App() {
   const exitSampleAndClear = useCallback(() => {
     abortOnly();
     clearResults();
+    lastScenarioIdRef.current = null;
     setInputMode('custom');
   }, [abortOnly, clearResults]);
 
@@ -477,6 +506,7 @@ export default function App() {
   const handleClearBoth = () => {
     abortOnly();
     clearResults();
+    lastScenarioIdRef.current = null;
     setOrigin(null);
     setDestination(null);
     setDeadlineIso(null);
@@ -487,15 +517,20 @@ export default function App() {
     setMarkerSyncVersion((v) => v + 1);
   };
 
-  const handleStartSample = () => {
+  const handleSelectScenario = (scenarioId: string | null) => {
     void executeCompare({
       nextInputType: 'sample',
+      nextScenarioId: scenarioId,
       nextMode: draftMode,
       nextTimeMode: draftTimeMode,
       nextHhmm: draftCustomHhmm,
       nextDayOffset: draftCustomDayOffset,
       shouldFitMap: true,
     });
+  };
+
+  const handleStartSample = () => {
+    handleSelectScenario(null);
   };
 
   const handleRequestOpenSampleFromError = () => {
@@ -518,6 +553,7 @@ export default function App() {
       }
       void executeCompare({
         nextInputType: 'sample',
+        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
         nextMode,
         nextTimeMode: draftTimeMode,
         nextHhmm: draftCustomHhmm,
@@ -553,6 +589,7 @@ export default function App() {
     if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
+        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
         nextMode: draftMode,
         nextTimeMode,
         nextHhmm: draftCustomHhmm,
@@ -580,6 +617,7 @@ export default function App() {
     if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
+        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
         nextMode: draftMode,
         nextTimeMode: 'custom',
         nextHhmm: hhmm,
@@ -603,7 +641,7 @@ export default function App() {
   const handleRetryLast = () => {
     if (isLoading) return;
     if (lastAttemptTypeRef.current === 'sample') {
-      handleStartSample();
+      handleSelectScenario(lastScenarioIdRef.current);
       return;
     }
     handleSubmitCompare();
@@ -612,7 +650,7 @@ export default function App() {
   const handleSubmitCompare = () => {
     if (isLoading) return;
     if (inputMode === 'sample') {
-      handleStartSample();
+      handleSelectScenario(committed?.scenarioId ?? lastScenarioIdRef.current);
       return;
     }
     if (!origin || !destination) return;
@@ -705,6 +743,7 @@ export default function App() {
 
       <FloatingRouteBar
         sourceLabel={topSourceLabel}
+        compactTitle={committed?.scenarioId ?? 'A → B'}
         origin={origin}
         destination={destination}
         pickingTarget={pickingTarget}
@@ -758,6 +797,31 @@ export default function App() {
                 <FlaskConical size={18} aria-hidden="true" />
                 <span>Thử tuyến mẫu</span>
               </button>
+              {demoRoutes.length > 0 && (
+                <div className="scenario-picker-block">
+                  <label htmlFor="demo-scenario-select" className="sr-only">
+                    10 tuyến mô phỏng
+                  </label>
+                  <select
+                    id="demo-scenario-select"
+                    className="scenario-select"
+                    aria-label="10 tuyến mô phỏng"
+                    defaultValue=""
+                    disabled={isLoading}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val) handleSelectScenario(val);
+                    }}
+                  >
+                    <option value="">10 tuyến mô phỏng (S01–S10)…</option>
+                    {demoRoutes.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.id} · {sc.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <button
                 type="button"
                 className="btn-secondary"
@@ -766,6 +830,11 @@ export default function App() {
                 <Crosshair size={18} aria-hidden="true" />
                 <span>Chọn trên bản đồ</span>
               </button>
+              {demoRoutes.length > 0 && (
+                <p className="synthetic-warning-banner" role="note">
+                  {demoWarning}
+                </p>
+              )}
               {routingDisabled ? (
                 <p className="entry-limitation">
                   Bạn có thể đặt ghim. Bản này chỉ tính giờ cho tuyến mẫu.
@@ -794,6 +863,10 @@ export default function App() {
             draftMode={draftMode}
             isLoadingUpdate={isLoading}
             deadlineIso={deadlineIso}
+            demoScenarios={demoRoutes}
+            activeScenarioId={committed.scenarioId}
+            demoWarning={demoWarning}
+            onSelectScenario={handleSelectScenario}
             onSelectRoute={(rid) => {
               setCommitted((prev) => (prev ? { ...prev, activeRouteId: rid } : prev));
             }}

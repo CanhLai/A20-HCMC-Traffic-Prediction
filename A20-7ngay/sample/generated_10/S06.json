@@ -1,0 +1,71 @@
+{
+  "schema": "DK7.2",
+  "source_kind": "fixture",
+  "source_name": "AI-assisted generated illustrative geometry; NOT actual streets",
+  "network_version": "a20-synthetic-10-v1",
+  "as_of": "2026-12-28T17:00:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "routes": [
+    {
+      "route_id": "R0",
+      "allowed_modes": [
+        "motorcycle",
+        "passenger"
+      ],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6578,
+            10.7721
+          ],
+          [
+            106.655118,
+            10.7777049
+          ],
+          [
+            106.6519573,
+            10.7832494
+          ],
+          [
+            106.6507922,
+            10.7890455
+          ],
+          [
+            106.6523956,
+            10.7951906
+          ],
+          [
+            106.6551369,
+            10.8014791
+          ],
+          [
+            106.6564143,
+            10.8075832
+          ],
+          [
+            106.6549485,
+            10.8133413
+          ],
+          [
+            106.6519,
+            10.8189
+          ]
+        ]
+      }
+    }
+  ],
+  "demo_metadata": {
+    "scenario_id": "S06",
+    "origin_name": "ĐH Bách Khoa TP.HCM",
+    "destination_name": "Sân bay Tân Sơn Nhất",
+    "method": "interpolated hypothetical path with sinusoidal deviation",
+    "synthetic_polyline_length_m": 5573.3,
+    "not_actual_road": true,
+    "not_verified_for_any_vehicle": true,
+    "not_real_traffic": true,
+    "not_training_labels": true
+  }
+}

@@ -30,12 +30,13 @@ from mobile_demo.api.m1_fixture_service import (  # noqa: E402
     compare_fixture,
     compare_live_route_probe,
     get_capabilities,
+    get_demo_routes,
     validate_as_of,
     validate_mode,
 )
 
 MAX_BODY_BYTES = 16_384
-ALLOWED_COMPARE_FIELDS = {"input_type", "mode", "as_of", "origin", "destination"}
+ALLOWED_COMPARE_FIELDS = {"input_type", "mode", "as_of", "origin", "destination", "scenario_id"}
 
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("application/javascript", ".mjs")
@@ -95,6 +96,30 @@ def create_handler(
 
             if path_only == "/api/capabilities":
                 self._send_json(HTTPStatus.OK, caps_fn())
+                return
+
+            if path_only == "/api/demo-routes":
+                try:
+                    self._send_json(HTTPStatus.OK, get_demo_routes())
+                except RoutingProxyError as exc:
+                    self._send_json(
+                        exc.status_code,
+                        {
+                            "code": exc.code,
+                            "message": exc.message,
+                            "detail": exc.detail,
+                            "can_use_sample": exc.can_use_sample,
+                        },
+                    )
+                except Exception:
+                    self._send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        {
+                            "code": "SERVER_ERROR",
+                            "message": "Không thể tải danh mục tuyến mô phỏng lúc này.",
+                            "can_use_sample": False,
+                        },
+                    )
                 return
 
             if path_only.startswith("/api/"):
@@ -239,6 +264,8 @@ def create_handler(
                 normalized_as_of = validate_as_of(as_of)
 
                 if input_type == "custom":
+                    if "scenario_id" in payload and payload.get("scenario_id") is not None:
+                        raise ClientInputError("Không được gửi scenario_id trong chế độ tìm tuyến tùy chọn.")
                     result = compare_live_route_probe(
                         payload.get("origin"),
                         payload.get("destination"),
@@ -249,7 +276,11 @@ def create_handler(
                     self._send_json(HTTPStatus.OK, result)
                     return
 
-                result = compare_fixture(mode=valid_mode, as_of=normalized_as_of)
+                result = compare_fixture(
+                    mode=valid_mode,
+                    as_of=normalized_as_of,
+                    scenario_id=payload.get("scenario_id"),
+                )
                 self._send_json(HTTPStatus.OK, result)
                 return
             except ClientInputError as exc:

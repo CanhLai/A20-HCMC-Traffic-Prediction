@@ -1,9 +1,17 @@
-import type { CompareApiResponse, CapabilitiesResponse, LatLon, UiErrorState, VehicleMode } from '../domain/types';
+import type {
+  CapabilitiesResponse,
+  CompareApiResponse,
+  DemoRoutesResponse,
+  LatLon,
+  UiErrorState,
+  VehicleMode,
+} from '../domain/types';
 
 export interface CompareRequestPayload {
   input_type: 'sample' | 'custom';
   mode: VehicleMode;
   as_of: string;
+  scenario_id?: string;
   origin?: LatLon;
   destination?: LatLon;
 }
@@ -16,6 +24,14 @@ export async function fetchCapabilities(signal?: AbortSignal): Promise<Capabilit
     throw new Error('CAPABILITIES_UNAVAILABLE');
   }
   return (await res.json()) as CapabilitiesResponse;
+}
+
+export async function fetchDemoRoutes(signal?: AbortSignal): Promise<DemoRoutesResponse> {
+  const res = await fetch('/api/demo-routes', { method: 'GET', signal });
+  if (!res.ok) {
+    throw new Error('DEMO_ROUTES_UNAVAILABLE');
+  }
+  return (await res.json()) as DemoRoutesResponse;
 }
 
 export function mapHttpErrorToUiError(status: number, code?: string, serverMessage?: string, serverDetail?: string): UiErrorState {

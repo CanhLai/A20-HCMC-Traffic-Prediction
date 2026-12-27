@@ -26,6 +26,26 @@ export interface HcmcLandmark {
   source: string;
 }
 
+export interface DemoScenarioSummary {
+  id: string;
+  label: string;
+  origin: string;
+  destination: string;
+  synthetic_polyline_length_m: number;
+  not_actual_road: boolean;
+}
+
+export interface DemoRoutesResponse {
+  catalog_id: string;
+  schema: string;
+  seed: number | null;
+  route_source_kind: 'fixture';
+  access_verified: boolean;
+  navigation_safe: boolean;
+  warning: string;
+  scenarios: DemoScenarioSummary[];
+}
+
 export interface CapabilitiesResponse {
   stage: string;
   mode_availability?: {
@@ -33,6 +53,7 @@ export interface CapabilitiesResponse {
     live_route_probe: boolean;
   };
   sample_available: boolean;
+  demo_routes_count?: number;
   live_routing_enabled: boolean;
   routing_configured: boolean;
   route_provider?: string | null;
@@ -87,6 +108,8 @@ export interface DK72Response {
 export interface CompareApiResponse {
   request_id: string;
   input_type: 'sample' | 'custom';
+  scenario_id?: string | null;
+  scenario_meta?: DemoScenarioSummary | null;
   ui_source: UiSourceInfo;
   display_routes: DisplayRoute[];
   dk72_response: DK72Response;

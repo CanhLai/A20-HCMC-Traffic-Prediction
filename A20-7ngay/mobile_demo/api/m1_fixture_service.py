@@ -16,13 +16,20 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable
 
-from shared.contract import FEATURE_PROFILE, MODES, VERSION, predict, when
+from shared.contract import FEATURE_PROFILE, MODES, VERSION, feature_keys, features, predict, when
 from shared.route_adapter import MAX_SEGMENT_M, build_request
 from tv3_web.vietmap_adapter import get_vietmap_payload
 from tv3_web.vietmap_client import VietmapError, is_vietmap_configured
 
 A20_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = A20_ROOT / "sample" / "route_geometry_fixture.json"
+GENERATED_10_DIR = A20_ROOT / "sample" / "generated_10"
+GENERATED_10_CATALOG_PATH = GENERATED_10_DIR / "catalog.json"
+ALLOWED_SCENARIO_IDS = frozenset(f"S{i:02d}" for i in range(1, 11))
+SYNTHETIC_WARNING_TEXT = (
+    "Đây là tuyến hình học giả định, không phải đường thật. "
+    "ETA/ùn tắc chỉ minh họa, không dùng dẫn đường."
+)
 
 MIN_POINT_DISTANCE_M = 30.0
 EARTH_RADIUS_M = 6_371_000.0
@@ -64,6 +71,13 @@ def get_capabilities() -> dict[str, Any]:
     routing_configured = is_vietmap_configured()
     backend = os.environ.get("DK_BACKEND", "mock")
     sample_available = FIXTURE_PATH.is_file()
+    demo_routes_count = 0
+    if GENERATED_10_CATALOG_PATH.is_file():
+        try:
+            raw_cat = json.loads(GENERATED_10_CATALOG_PATH.read_text(encoding="utf-8-sig"))
+            demo_routes_count = len(raw_cat.get("scenarios", []))
+        except (OSError, ValueError, TypeError):
+            demo_routes_count = 0
     return {
         "stage": "PHASE01_LIVE_ROUTE_PROBE" if routing_configured else "PHASE01_SAMPLE_ONLY",
         "mode_availability": {
@@ -71,6 +85,7 @@ def get_capabilities() -> dict[str, Any]:
             "live_route_probe": routing_configured,
         },
         "sample_available": sample_available,
+        "demo_routes_count": demo_routes_count,
         "live_routing_enabled": routing_configured,
         "routing_configured": routing_configured,
         "route_provider": "VIETMAP Route API v4" if routing_configured else None,
@@ -78,6 +93,102 @@ def get_capabilities() -> dict[str, Any]:
         "schema": VERSION,
         "feature_profile": FEATURE_PROFILE,
         "timezone": "Asia/Ho_Chi_Minh",
+    }
+
+
+def validate_scenario_id(scenario_id: Any) -> str | None:
+    """Strictly allowlist synthetic demo scenarios S01..S10 (exact match, no paths)."""
+    if scenario_id is None:
+        return None
+    if not isinstance(scenario_id, str) or scenario_id not in ALLOWED_SCENARIO_IDS:
+        raise ClientInputError("Mã kịch bản mô phỏng không hợp lệ. Chỉ chấp nhận S01 đến S10.")
+    return scenario_id
+
+
+def get_demo_routes() -> dict[str, Any]:
+    """Return read-only metadata for the 10 synthetic demo routes (no file paths or raw GeoJSON)."""
+    if not GENERATED_10_CATALOG_PATH.is_file():
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Danh mục 10 tuyến mô phỏng chưa sẵn sàng.",
+            "Không tìm thấy dữ liệu catalog mô phỏng trên máy chủ.",
+            can_use_sample=False,
+        )
+    try:
+        raw_cat = json.loads(GENERATED_10_CATALOG_PATH.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Không đọc được danh mục 10 tuyến mô phỏng.",
+            "Dữ liệu catalog trên máy chủ bị lỗi định dạng.",
+            can_use_sample=False,
+        ) from None
+
+    if (
+        not isinstance(raw_cat, dict)
+        or raw_cat.get("schema") != VERSION
+        or raw_cat.get("route_source_kind") != "fixture"
+        or raw_cat.get("access_verified") is not False
+        or raw_cat.get("navigation_safe") is not False
+    ):
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Danh mục 10 tuyến mô phỏng không đạt kiểm tra hợp đồng DK7.2.",
+            "Trạng thái nguồn fixture hoặc cờ an toàn trong catalog không hợp lệ.",
+            can_use_sample=False,
+        )
+
+    raw_scenarios = raw_cat.get("scenarios")
+    if not isinstance(raw_scenarios, list) or len(raw_scenarios) == 0:
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Danh mục 10 tuyến mô phỏng rỗng.",
+            "Không có kịch bản nào trong catalog.",
+            can_use_sample=False,
+        )
+
+    scenarios: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in raw_scenarios:
+        if not isinstance(entry, dict):
+            continue
+        sid = entry.get("id")
+        if not isinstance(sid, str) or sid not in ALLOWED_SCENARIO_IDS or sid in seen:
+            continue
+        seen.add(sid)
+        scenarios.append(
+            {
+                "id": sid,
+                "label": str(entry.get("label", "")),
+                "origin": str(entry.get("origin", "")),
+                "destination": str(entry.get("destination", "")),
+                "synthetic_polyline_length_m": float(entry.get("synthetic_polyline_length_m", 0.0)),
+                "not_actual_road": True,
+            }
+        )
+
+    if len(scenarios) != len(ALLOWED_SCENARIO_IDS):
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Danh mục 10 tuyến mô phỏng chưa đầy đủ S01–S10.",
+            "Kiểm tra lại bộ fixture mô phỏng trên máy chủ.",
+            can_use_sample=False,
+        )
+
+    return {
+        "catalog_id": str(raw_cat.get("catalog_id", "A20-SYNTHETIC-10-v1")),
+        "schema": VERSION,
+        "seed": raw_cat.get("seed"),
+        "route_source_kind": "fixture",
+        "access_verified": False,
+        "navigation_safe": False,
+        "warning": SYNTHETIC_WARNING_TEXT,
+        "scenarios": scenarios,
     }
 
 
@@ -319,10 +430,97 @@ def _validate_live_payload_provenance(payload: Any, expected_mode: str) -> None:
             )
 
 
-def compare_fixture(mode: str, as_of: str) -> dict[str, Any]:
-    """Build a DK7.2 request from the server fixture and evaluate via DK_BACKEND."""
+def _load_generated_scenario(scenario_id: str) -> dict[str, Any]:
+    valid_sid = validate_scenario_id(scenario_id)
+    if valid_sid is None:
+        raise ClientInputError("Thiếu mã kịch bản mô phỏng.")
+    base_dir = GENERATED_10_DIR.resolve()
+    target = (base_dir / f"{valid_sid}.json").resolve()
+    if not target.is_relative_to(base_dir) or not target.is_file():
+        raise RoutingProxyError(
+            503,
+            "DEMO_ROUTES_UNAVAILABLE",
+            "Không tìm thấy kịch bản mô phỏng được yêu cầu.",
+            "Tệp dữ liệu mô phỏng chưa sẵn sàng trên máy chủ.",
+            can_use_sample=False,
+        )
+    raw = json.loads(target.read_text(encoding="utf-8-sig"))
+    meta = raw.get("demo_metadata")
+    routes = raw.get("routes")
+    if (
+        not isinstance(raw, dict)
+        or raw.get("schema") != VERSION
+        or raw.get("source_kind") != "fixture"
+        or not isinstance(meta, dict)
+        or meta.get("scenario_id") != valid_sid
+        or meta.get("not_actual_road") is not True
+        or not isinstance(routes, list)
+        or len(routes) != 1
+        or routes[0].get("access_verified") is not False
+    ):
+        raise RuntimeError("Generated synthetic scenario failed provenance checks")
+    return raw
+
+
+def compare_fixture(
+    mode: str,
+    as_of: str,
+    *,
+    scenario_id: str | None = None,
+) -> dict[str, Any]:
+    """Build a DK7.2 request from the server fixture (legacy or S01..S10) and evaluate via DK_BACKEND."""
     valid_mode = validate_mode(mode)
     normalized_as_of = validate_as_of(as_of)
+    valid_sid = validate_scenario_id(scenario_id)
+
+    if valid_sid is not None:
+        raw = _load_generated_scenario(valid_sid)
+        routes = raw.get("routes", [])
+        allowed_modes = routes[0].get("allowed_modes", [])
+        if not isinstance(allowed_modes, list) or valid_mode not in allowed_modes:
+            raise ClientInputError("Kịch bản mô phỏng không hỗ trợ phương tiện đã chọn.")
+        dk_request = build_request(raw, mode=valid_mode, as_of=normalized_as_of)
+        if not dk_request["edges"]:
+            raise RuntimeError("Generated scenario produced empty edges")
+        for edge in dk_request["edges"].values():
+            if not (0.0 < float(edge["length_m"]) <= MAX_SEGMENT_M + 0.001):
+                raise RuntimeError("Generated scenario edge exceeds 500 m")
+        first_eid = dk_request["routes"][0]["edge_ids"][0]
+        if tuple(features(dk_request["edges"][first_eid], dk_request["mode"], dk_request["as_of"])) != feature_keys():
+            raise RuntimeError("Core feature order mismatch")
+
+        dk_response = _run_prediction(dk_request)
+        is_synthetic = dk_response.get("source") == "synthetic"
+        meta = raw["demo_metadata"]
+        origin_name = str(meta.get("origin_name", "Điểm A"))
+        dest_name = str(meta.get("destination_name", "Điểm B"))
+        return {
+            "request_id": str(uuid.uuid4()),
+            "input_type": "sample",
+            "scenario_id": valid_sid,
+            "scenario_meta": {
+                "id": valid_sid,
+                "label": f"{origin_name} → {dest_name}",
+                "origin": origin_name,
+                "destination": dest_name,
+                "synthetic_polyline_length_m": float(meta.get("synthetic_polyline_length_m", 0.0)),
+                "not_actual_road": True,
+            },
+            "ui_source": {
+                "app_mode": "SAMPLE",
+                "route_source_kind": "fixture",
+                "route_source_label": f"Tuyến giả định {valid_sid} (fixture, không phải đường thật)",
+                "prediction_source_label": (
+                    "Ước tính từ mô phỏng (synthetic)" if is_synthetic else "Ước tính minh họa (mock)"
+                ),
+                "badge_text": "Tuyến giả định · Giờ minh họa",
+                "disclaimer_text": SYNTHETIC_WARNING_TEXT,
+                "is_verified_routing": False,
+                "is_real_traffic": False,
+            },
+            "display_routes": _build_display_routes(routes),
+            "dk72_response": dk_response,
+        }
 
     raw = _load_fixture()
     routes = raw.get("routes", [])

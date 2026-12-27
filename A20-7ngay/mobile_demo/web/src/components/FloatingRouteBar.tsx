@@ -4,6 +4,7 @@ import { BrandMark } from './BrandMark';
 
 interface FloatingRouteBarProps {
   sourceLabel: string;
+  compactTitle?: string;
   origin: SelectedPlace | null;
   destination: SelectedPlace | null;
   pickingTarget: PointTarget | null;
@@ -19,6 +20,7 @@ interface FloatingRouteBarProps {
 
 export function FloatingRouteBar({
   sourceLabel,
+  compactTitle = 'A → B',
   origin,
   destination,
   pickingTarget,
@@ -35,7 +37,6 @@ export function FloatingRouteBar({
 
   // Compact single-line floating bar when displaying results on mobile/desktop (saves >100px vertical map space)
   if (hasResult && !isEditingRoute && !pickingTarget) {
-    const compactTitle = 'A → B';
     return (
       <header className="top-dock">
         <div className="route-bar-compact">
