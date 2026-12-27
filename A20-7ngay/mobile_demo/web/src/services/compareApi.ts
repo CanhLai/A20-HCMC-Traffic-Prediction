@@ -19,49 +19,91 @@ export async function fetchCapabilities(signal?: AbortSignal): Promise<Capabilit
 }
 
 export function mapHttpErrorToUiError(status: number, code?: string, serverMessage?: string, serverDetail?: string): UiErrorState {
+  if (code === 'BACKEND_UNAVAILABLE') {
+    return {
+      code: 'BACKEND_UNAVAILABLE',
+      title: serverMessage || 'Chưa sẵn sàng mô hình AI dự báo',
+      detail:
+        serverDetail ||
+        'Backend mô hình (DK_BACKEND=model) chưa khả dụng hoặc gặp lỗi. Ứng dụng không tự chuyển về mock.',
+      canUseSample: false,
+      canRetry: true,
+      canEditPoints: true,
+    };
+  }
   if (code === 'ROUTING_NOT_CONFIGURED' || status === 503) {
     return {
       code: 'ROUTING_NOT_CONFIGURED',
       title: serverMessage || 'Chưa thể kết nối dịch vụ tìm đường',
       detail:
         serverDetail ||
-        'Bản thử M1 chưa cấu hình API định tuyến thật. Bạn có thể giữ điểm để sửa hoặc xác nhận chuyển sang tuyến mẫu minh họa.',
+        'Máy chủ chưa cấu hình API định tuyến thật. Bạn có thể giữ điểm để sửa hoặc xác nhận chuyển sang tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: false,
       canEditPoints: true,
     };
   }
-  if (status === 401 || status === 403) {
+  if (code === 'AUTH_ERROR' || status === 401 || status === 403) {
     return {
       code: 'AUTH_ERROR',
-      title: 'Chưa thể kết nối dịch vụ tìm đường',
-      detail: 'Máy chủ chưa có quyền truy cập dịch vụ tìm đường. Bạn vẫn có thể xem tuyến mẫu minh họa.',
+      title: serverMessage || 'Chưa thể xác thực dịch vụ tìm đường',
+      detail:
+        serverDetail ||
+        'Máy chủ chưa có quyền truy cập dịch vụ tìm đường. Bạn vẫn có thể xem tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: false,
       canEditPoints: true,
     };
   }
-  if (status === 429) {
+  if (code === 'RATE_LIMITED' || status === 429) {
     return {
       code: 'RATE_LIMITED',
-      title: 'Dịch vụ đang tạm giới hạn lượt gọi',
-      detail: 'Vui lòng chờ ít giây rồi thử lại hoặc xem tuyến mẫu minh họa.',
+      title: serverMessage || 'Dịch vụ đang tạm giới hạn lượt gọi',
+      detail:
+        serverDetail ||
+        'Vui lòng chờ ít giây rồi thử lại hoặc xem tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: true,
       canEditPoints: true,
     };
   }
-  if (status === 422 || code === 'NO_ROUTE_FOR_MODE') {
+  if (code === 'TIMEOUT' || status === 504) {
+    return {
+      code: 'TIMEOUT',
+      title: serverMessage || 'Hết thời gian chờ phản hồi',
+      detail:
+        serverDetail ||
+        'Dịch vụ tìm đường phản hồi quá lâu. Bạn có thể thử lại hoặc chỉnh lại chuyến đi.',
+      canUseSample: true,
+      canRetry: true,
+      canEditPoints: true,
+    };
+  }
+  if (code === 'NO_ROUTE_FOR_MODE' || status === 422) {
     return {
       code: 'NO_ROUTE_FOR_MODE',
-      title: 'Không tìm thấy tuyến cho phương tiện này',
-      detail: 'Hãy sửa điểm đi/đến hoặc tự chọn phương tiện khác. Ứng dụng không tự đổi loại xe.',
+      title: serverMessage || 'Không tìm thấy tuyến cho phương tiện này',
+      detail:
+        serverDetail ||
+        'Hãy sửa điểm đi/đến hoặc tự chọn phương tiện khác. Ứng dụng không tự đổi loại xe.',
       canUseSample: true,
       canRetry: false,
       canEditPoints: true,
     };
   }
-  if (status === 400 || code === 'INVALID_REQUEST') {
+  if (code === 'INVALID_ROUTE_GEOMETRY') {
+    return {
+      code: 'DK72_INVALID_RESULT',
+      title: serverMessage || 'Dữ liệu tuyến trả về không hợp lệ',
+      detail:
+        serverDetail ||
+        'Hình học GeoJSON từ dịch vụ định tuyến không đạt kiểm tra DK7.2.',
+      canUseSample: true,
+      canRetry: true,
+      canEditPoints: true,
+    };
+  }
+  if (code === 'INVALID_REQUEST' || status === 400) {
     return {
       code: 'INVALID_REQUEST',
       title: serverMessage || 'Thông tin chuyến đi chưa hợp lệ',
@@ -71,10 +113,22 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
       canEditPoints: true,
     };
   }
+  if (code === 'UPSTREAM_ERROR' || status >= 500) {
+    return {
+      code: 'UPSTREAM_ERROR',
+      title: serverMessage || 'Không thể lấy tuyến từ dịch vụ tìm đường',
+      detail:
+        serverDetail ||
+        'Dịch vụ định tuyến gặp sự cố tạm thời. Bạn có thể thử lại hoặc tự chọn mở tuyến mẫu minh họa.',
+      canUseSample: true,
+      canRetry: true,
+      canEditPoints: true,
+    };
+  }
   return {
     code: 'SERVER_ERROR',
-    title: 'Không thể xử lý yêu cầu lúc này',
-    detail: 'Dữ liệu dự báo chưa sẵn sàng. Bạn có thể thử lại hoặc quay lại chỉnh điểm.',
+    title: serverMessage || 'Không thể xử lý yêu cầu lúc này',
+    detail: serverDetail || 'Dữ liệu dự báo chưa sẵn sàng. Bạn có thể thử lại hoặc quay lại chỉnh điểm.',
     canUseSample: true,
     canRetry: true,
     canEditPoints: true,

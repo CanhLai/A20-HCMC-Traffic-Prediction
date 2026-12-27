@@ -28,9 +28,14 @@ export interface HcmcLandmark {
 
 export interface CapabilitiesResponse {
   stage: string;
+  mode_availability?: {
+    sample: boolean;
+    live_route_probe: boolean;
+  };
   sample_available: boolean;
   live_routing_enabled: boolean;
   routing_configured: boolean;
+  route_provider?: string | null;
   backend: string;
   schema: string;
   feature_profile: string;
@@ -38,10 +43,12 @@ export interface CapabilitiesResponse {
 }
 
 export interface UiSourceInfo {
+  app_mode?: 'SAMPLE' | 'LIVE_ROUTE_PROBE';
   route_source_kind: 'fixture' | 'probe' | 'verified';
   route_source_label: string;
   prediction_source_label: string;
   badge_text: string;
+  disclaimer_text?: string;
   is_verified_routing: boolean;
   is_real_traffic: boolean;
 }
@@ -101,6 +108,8 @@ export type UiErrorCode =
   | 'NETWORK_ERROR'
   | 'DK72_INVALID_RESULT'
   | 'INVALID_REQUEST'
+  | 'UPSTREAM_ERROR'
+  | 'BACKEND_UNAVAILABLE'
   | 'SERVER_ERROR';
 
 export interface UiErrorState {

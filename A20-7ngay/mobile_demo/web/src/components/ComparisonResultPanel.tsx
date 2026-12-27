@@ -105,9 +105,17 @@ export function ComparisonResultPanel({
       : selectedRow.deltaSummary ?? '';
 
   const travelDeltaRawS = selectedRow.row.travel_s - baselineRow.row.travel_s;
+  const appMode =
+    uiSource.app_mode ??
+    (uiSource.route_source_kind === 'probe' ? 'LIVE_ROUTE_PROBE' : 'SAMPLE');
 
   return (
-    <div className="results-stack" data-committed-mode={committedMode} data-committed-route={activeRouteId}>
+    <div
+      className="results-stack"
+      data-app-mode={appMode}
+      data-committed-mode={committedMode}
+      data-committed-route={activeRouteId}
+    >
       {/* Compact loading bar keeps committed vehicle label/data honest while fetching an update */}
       {isLoadingUpdate && (
         <div className="update-loading-bar" role="status" aria-live="polite">
@@ -341,6 +349,12 @@ export function ComparisonResultPanel({
             <p className="advice-note">{analysis.allEqualNote}</p>
           )}
 
+          {uiSource.disclaimer_text && (
+            <p className="advice-note" role="note">
+              {uiSource.disclaimer_text}
+            </p>
+          )}
+
           <p className="advice-note">
             <Info size={13} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 5 }} />
             {analysis.adviceNote}
@@ -350,6 +364,8 @@ export function ComparisonResultPanel({
         <details className="detail-disclosure">
           <summary>Chi tiết số giây &amp; hợp đồng DK7.2</summary>
           <dl className="provenance-grid tabular">
+            <dt>Chế độ</dt>
+            <dd>{appMode}</dd>
             <dt>Tên tuyến</dt>
             <dd>
               {activeRouteLabel} (mã {activeRouteId} · {analysis.lengthText})
@@ -363,7 +379,13 @@ export function ComparisonResultPanel({
               {uiSource.route_source_label} ({uiSource.route_source_kind})
             </dd>
             <dt>Backend dự báo</dt>
-            <dd>{dk72.source} (giờ minh họa, chưa phải AI thật)</dd>
+            <dd>
+              {dk72.source} (
+              {dk72.source === 'synthetic'
+                ? 'mô hình synthetic'
+                : 'ước tính minh họa, chưa phải AI đã huấn luyện'}
+              )
+            </dd>
             <dt>Mốc đang chọn (+{selectedRow.leadMin}p)</dt>
             <dd>
               Chạy {selectedRow.row.travel_s.toFixed(3)} s · Ùn nặng{' '}

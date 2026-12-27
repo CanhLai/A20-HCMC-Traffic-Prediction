@@ -60,10 +60,12 @@ class M1FixtureServerTests(unittest.TestCase):
     def test_capabilities_safe_and_honest(self) -> None:
         status, data = self._get_json("/api/capabilities")
         self.assertEqual(status, 200)
-        self.assertEqual(data["stage"], "M1_FIXTURE_ONLY")
+        self.assertEqual(data["stage"], "PHASE01_SAMPLE_ONLY")
         self.assertTrue(data["sample_available"])
         self.assertFalse(data["live_routing_enabled"])
         self.assertFalse(data["routing_configured"])
+        self.assertIsNone(data["route_provider"])
+        self.assertEqual(data["mode_availability"], {"sample": True, "live_route_probe": False})
         self.assertEqual(data["backend"], "mock")
         self.assertEqual(data["schema"], VERSION)
         self.assertEqual(data["feature_profile"], FEATURE_PROFILE)

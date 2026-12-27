@@ -9,6 +9,7 @@ interface FloatingRouteBarProps {
   pickingTarget: PointTarget | null;
   hasResult: boolean;
   isSampleMode: boolean;
+  isProbeMode?: boolean;
   isEditingRoute: boolean;
   onToggleEditRoute: (editing: boolean) => void;
   onOpenSearch: (target: PointTarget) => void;
@@ -23,6 +24,7 @@ export function FloatingRouteBar({
   pickingTarget,
   hasResult,
   isSampleMode,
+  isProbeMode = false,
   isEditingRoute,
   onToggleEditRoute,
   onOpenSearch,
@@ -54,7 +56,10 @@ export function FloatingRouteBar({
             </div>
           </div>
 
-          <span className="source-pill source-pill--compact" aria-label={`Nguồn dữ liệu: ${sourceLabel}`}>
+          <span
+            className={`source-pill source-pill--compact ${isProbeMode ? 'source-pill--probe' : ''}`}
+            aria-label={`Nguồn dữ liệu: ${sourceLabel}`}
+          >
             <FlaskConical size={12} aria-hidden="true" />
             <span>{sourceLabel}</span>
           </span>

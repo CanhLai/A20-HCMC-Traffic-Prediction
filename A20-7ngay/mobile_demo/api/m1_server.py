@@ -1,11 +1,12 @@
-"""Zero-dependency HTTP server for the M1 Đỡ Kẹt TP.HCM mobile UI demo.
+"""Zero-dependency HTTP server for the Đỡ Kẹt TP.HCM Phase 01 mobile UI.
 
-Serves the built React frontend (web/dist) and two same-origin M1 endpoints:
+Serves the built React frontend (web/dist) and same-origin API endpoints:
 - GET  /api/capabilities
 - POST /api/compare
 
-Default bind is 127.0.0.1:8000. Use --host 0.0.0.0 only for temporary private
-Wi-Fi testing on your own phone.
+Keeps VIETMAP_API_KEY strictly server-side. Supports SAMPLE (fixture) and
+LIVE_ROUTE_PROBE (real route geometry + DK_BACKEND prediction) with zero silent
+fallback between modes.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 A20_ROOT = Path(__file__).resolve().parents[2]
 if str(A20_ROOT) not in sys.path:
@@ -24,10 +25,12 @@ if str(A20_ROOT) not in sys.path:
 
 from mobile_demo.api.m1_fixture_service import (  # noqa: E402
     ClientInputError,
+    RouteFetcher,
+    RoutingProxyError,
     compare_fixture,
+    compare_live_route_probe,
     get_capabilities,
     validate_as_of,
-    validate_custom_points,
     validate_mode,
 )
 
@@ -42,8 +45,14 @@ mimetypes.add_type("application/json", ".json")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
-def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
+def create_handler(
+    dist_dir: Path,
+    *,
+    route_fetcher: RouteFetcher | None = None,
+    capabilities_provider: Callable[[], dict[str, Any]] | None = None,
+) -> type[BaseHTTPRequestHandler]:
     resolved_dist = dist_dir.resolve()
+    caps_fn = capabilities_provider or get_capabilities
 
     class M1RequestHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -52,7 +61,7 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
             # Redact query strings and avoid logging coordinates, headers, or tokens.
             raw_path = self.path.split("?", 1)[0]
             status_code = args[1] if len(args) > 1 else "-"
-            sys.stderr.write(f"[M1] {self.command} {raw_path} -> {status_code}\n")
+            sys.stderr.write(f"[A20] {self.command} {raw_path} -> {status_code}\n")
 
         def _send_json(self, status: int, payload: dict[str, Any]) -> None:
             body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -85,7 +94,7 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
             path_only = self.path.split("?", 1)[0]
 
             if path_only == "/api/capabilities":
-                self._send_json(HTTPStatus.OK, get_capabilities())
+                self._send_json(HTTPStatus.OK, caps_fn())
                 return
 
             if path_only.startswith("/api/"):
@@ -230,20 +239,14 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
                 normalized_as_of = validate_as_of(as_of)
 
                 if input_type == "custom":
-                    validate_custom_points(payload.get("origin"), payload.get("destination"))
-                    # M1.1 intentionally never calls VIETMAP and never falls back silently to sample data.
-                    self._send_json(
-                        HTTPStatus.SERVICE_UNAVAILABLE,
-                        {
-                            "code": "ROUTING_NOT_CONFIGURED",
-                            "message": "Chưa thể kết nối dịch vụ tìm đường",
-                            "detail": (
-                                "Bản thử M1.1 chưa cấu hình API định tuyến thật. "
-                                "Bạn có thể giữ điểm để sửa hoặc xác nhận chuyển sang tuyến mẫu minh họa."
-                            ),
-                            "can_use_sample": True,
-                        },
+                    result = compare_live_route_probe(
+                        payload.get("origin"),
+                        payload.get("destination"),
+                        mode=valid_mode,
+                        as_of=normalized_as_of,
+                        route_fetcher=route_fetcher,
                     )
+                    self._send_json(HTTPStatus.OK, result)
                     return
 
                 result = compare_fixture(mode=valid_mode, as_of=normalized_as_of)
@@ -259,14 +262,24 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
                         "can_use_sample": True,
                     },
                 )
+            except RoutingProxyError as exc:
+                self._send_json(
+                    exc.status_code,
+                    {
+                        "code": exc.code,
+                        "message": exc.message,
+                        "detail": exc.detail,
+                        "can_use_sample": exc.can_use_sample,
+                    },
+                )
             except Exception:
-                # Never leak stack traces, local paths, or raw exception messages.
+                # Never leak stack traces, local paths, API keys, or raw exception messages.
                 self._send_json(
                     HTTPStatus.INTERNAL_SERVER_ERROR,
                     {
                         "code": "SERVER_ERROR",
                         "message": "Không thể xử lý yêu cầu lúc này.",
-                        "detail": "Đã xảy ra lỗi nội bộ phía máy chủ demo M1. Vui lòng thử lại sau.",
+                        "detail": "Đã xảy ra lỗi nội bộ phía máy chủ demo. Vui lòng thử lại sau.",
                         "can_use_sample": True,
                     },
                 )
@@ -275,7 +288,7 @@ def create_handler(dist_dir: Path) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Đỡ Kẹt TP.HCM M1 fixture-only demo server")
+    parser = argparse.ArgumentParser(description="Đỡ Kẹt TP.HCM Phase 01 demo server")
     parser.add_argument("--host", default="127.0.0.1", help="Địa chỉ lắng nghe (mặc định: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="Cổng HTTP (mặc định: 8000)")
     parser.add_argument(
@@ -286,12 +299,17 @@ def main() -> None:
     args = parser.parse_args()
 
     dist_dir = Path(args.dist)
+    caps = get_capabilities()
     server = ThreadingHTTPServer((args.host, args.port), create_handler(dist_dir))
-    print(f"Đỡ Kẹt TP.HCM M1 server đang chạy tại http://{args.host}:{args.port} (fixture-only)", flush=True)
+    print(
+        f"Đỡ Kẹt TP.HCM server đang chạy tại http://{args.host}:{args.port} "
+        f"(stage={caps['stage']}, backend={caps['backend']})",
+        flush=True,
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nĐã dừng máy chủ M1.", flush=True)
+        print("\nĐã dừng máy chủ.", flush=True)
     finally:
         server.server_close()
 

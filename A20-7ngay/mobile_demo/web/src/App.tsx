@@ -524,6 +524,24 @@ export default function App() {
         nextDayOffset: draftCustomDayOffset,
         shouldFitMap: false,
       });
+    } else if (inputMode === 'custom' && committed && origin && destination) {
+      if (committed.mode === nextMode && isLoading) {
+        handleCancelInFlight();
+        return;
+      }
+      if (committed.mode === nextMode && !isLoading) {
+        return;
+      }
+      void executeCompare({
+        nextInputType: 'custom',
+        nextMode,
+        nextTimeMode: draftTimeMode,
+        nextHhmm: draftCustomHhmm,
+        nextDayOffset: draftCustomDayOffset,
+        nextOrigin: origin,
+        nextDestination: destination,
+        shouldFitMap: false,
+      });
     } else {
       abortOnly();
       setErrorState(null);
@@ -541,6 +559,17 @@ export default function App() {
         nextDayOffset: draftCustomDayOffset,
         shouldFitMap: false,
       });
+    } else if (inputMode === 'custom' && committed && origin && destination) {
+      void executeCompare({
+        nextInputType: 'custom',
+        nextMode: draftMode,
+        nextTimeMode,
+        nextHhmm: draftCustomHhmm,
+        nextDayOffset: draftCustomDayOffset,
+        nextOrigin: origin,
+        nextDestination: destination,
+        shouldFitMap: false,
+      });
     }
   };
 
@@ -555,6 +584,17 @@ export default function App() {
         nextTimeMode: 'custom',
         nextHhmm: hhmm,
         nextDayOffset: dayOffset,
+        shouldFitMap: false,
+      });
+    } else if (inputMode === 'custom' && committed && origin && destination) {
+      void executeCompare({
+        nextInputType: 'custom',
+        nextMode: draftMode,
+        nextTimeMode: 'custom',
+        nextHhmm: hhmm,
+        nextDayOffset: dayOffset,
+        nextOrigin: origin,
+        nextDestination: destination,
         shouldFitMap: false,
       });
     }
@@ -619,6 +659,9 @@ export default function App() {
     if (committed) {
       return committed.uiSource.badge_text;
     }
+    if (capabilities?.live_routing_enabled) {
+      return 'Tuyến thật (probe) · Giờ thử';
+    }
     if (capabilities && !capabilities.live_routing_enabled) {
       return 'Chỉ tính tuyến mẫu';
     }
@@ -667,6 +710,7 @@ export default function App() {
         pickingTarget={pickingTarget}
         hasResult={Boolean(analysis)}
         isSampleMode={inputMode === 'sample'}
+        isProbeMode={committed?.uiSource.route_source_kind === 'probe'}
         isEditingRoute={isEditingRoute}
         onToggleEditRoute={setIsEditingRoute}
         onOpenSearch={handleOpenSearch}
@@ -722,9 +766,13 @@ export default function App() {
                 <Crosshair size={18} aria-hidden="true" />
                 <span>Chọn trên bản đồ</span>
               </button>
-              {routingDisabled && (
+              {routingDisabled ? (
                 <p className="entry-limitation">
                   Bạn có thể đặt ghim. Bản này chỉ tính giờ cho tuyến mẫu.
+                </p>
+              ) : (
+                <p className="entry-limitation">
+                  Hỗ trợ tìm tuyến thật (probe) với thời gian mô phỏng thử (mock).
                 </p>
               )}
             </div>

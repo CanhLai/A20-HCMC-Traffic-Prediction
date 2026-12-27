@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { mapHttpErrorToUiError } from '../compareApi';
+
+describe('mapHttpErrorToUiError', () => {
+  it('maps BACKEND_UNAVAILABLE without offering sample fallback', () => {
+    const err = mapHttpErrorToUiError(503, 'BACKEND_UNAVAILABLE', 'Model lỗi');
+    expect(err.code).toBe('BACKEND_UNAVAILABLE');
+    expect(err.canUseSample).toBe(false);
+    expect(err.canRetry).toBe(true);
+  });
+
+  it('maps ROUTING_NOT_CONFIGURED, AUTH_ERROR, RATE_LIMITED, TIMEOUT', () => {
+    expect(mapHttpErrorToUiError(503, 'ROUTING_NOT_CONFIGURED').code).toBe('ROUTING_NOT_CONFIGURED');
+    expect(mapHttpErrorToUiError(502, 'AUTH_ERROR').code).toBe('AUTH_ERROR');
+    expect(mapHttpErrorToUiError(401).code).toBe('AUTH_ERROR');
+    expect(mapHttpErrorToUiError(403).code).toBe('AUTH_ERROR');
+    expect(mapHttpErrorToUiError(429, 'RATE_LIMITED').code).toBe('RATE_LIMITED');
+    expect(mapHttpErrorToUiError(504, 'TIMEOUT').code).toBe('TIMEOUT');
+  });
+
+  it('maps NO_ROUTE_FOR_MODE, INVALID_ROUTE_GEOMETRY, INVALID_REQUEST, UPSTREAM_ERROR', () => {
+    expect(mapHttpErrorToUiError(422, 'NO_ROUTE_FOR_MODE').code).toBe('NO_ROUTE_FOR_MODE');
+    expect(mapHttpErrorToUiError(502, 'INVALID_ROUTE_GEOMETRY').code).toBe('DK72_INVALID_RESULT');
+    expect(mapHttpErrorToUiError(400, 'INVALID_REQUEST').code).toBe('INVALID_REQUEST');
+    expect(mapHttpErrorToUiError(502, 'UPSTREAM_ERROR').code).toBe('UPSTREAM_ERROR');
+    expect(mapHttpErrorToUiError(500).code).toBe('UPSTREAM_ERROR');
+  });
+});

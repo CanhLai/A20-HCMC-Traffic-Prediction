@@ -259,6 +259,12 @@ input:focus-visible,
   flex-shrink: 0;
 }
 
+.source-pill--probe {
+  color: #134e7c;
+  background: #e8f2fc;
+  border-color: #9bc2e6;
+}
+
 .source-pill--compact {
   font-size: 0.72rem;
   padding: 2px 7px;
