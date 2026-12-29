@@ -11,6 +11,7 @@ Covers every Codex review item:
 from __future__ import annotations
 
 import asyncio
+import os
 import io
 import json
 import sys
@@ -160,7 +161,8 @@ async def run() -> None:
 
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch(channel="chrome", headless=True)
+            exe = os.getenv("DK_TEST_CHROMIUM")
+            browser = await p.chromium.launch(executable_path=exe, channel=None if exe else "chrome", headless=True)
 
             # -------------------------------------------------
             # 1. P0.1: Atomic committed state on Cancel (R1 07:30 + R0 17:00 + out-of-order)
