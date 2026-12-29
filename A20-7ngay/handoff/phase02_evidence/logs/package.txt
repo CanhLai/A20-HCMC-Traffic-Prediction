@@ -1,0 +1,5 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay python /workspace/p2logs/package.py
+A20-Phase02-Demo.zip 180971 ef60e17b778576525df3bd2c1fa7418bbe538f8d44b22d9808768c2d2d394abf
+A20-Phase02-model.zip 17013 76dc20ea3975fdc7231b849d1c131ef2d829fe38c8d05dc3939a811842d0b4fb
+A20-Phase02-development.zip 4143013 cbbcddc5a4e85047024e17aa3fee6af0a7e1bac676c9490c16058c2d837001a6
+Exit: 0

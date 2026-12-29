@@ -1,0 +1,190 @@
+{
+  "schema": "DK7.2",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "source": "synthetic",
+  "fixture": false,
+  "seed": 120,
+  "network_version": "a20-synthetic-10-v1",
+  "simulator_version": "demo-flow-1",
+  "time_windows": {
+    "train": [
+      "2026-01-05",
+      "2026-01-06",
+      "2026-01-07",
+      "2026-01-08",
+      "2026-01-09",
+      "2026-01-10",
+      "2026-01-11",
+      "2026-01-12",
+      "2026-01-13",
+      "2026-01-14",
+      "2026-01-15",
+      "2026-01-16",
+      "2026-01-17",
+      "2026-01-18"
+    ],
+    "val": [
+      "2026-01-19",
+      "2026-01-20",
+      "2026-01-21",
+      "2026-01-22",
+      "2026-01-23",
+      "2026-01-24",
+      "2026-01-25"
+    ],
+    "cal": [
+      "2026-01-26",
+      "2026-01-27",
+      "2026-01-28",
+      "2026-01-29",
+      "2026-01-30",
+      "2026-01-31",
+      "2026-02-01"
+    ],
+    "test_time": [
+      "2026-02-02",
+      "2026-02-03",
+      "2026-02-04",
+      "2026-02-05",
+      "2026-02-06",
+      "2026-02-07",
+      "2026-02-08"
+    ],
+    "test_area": [
+      "2026-02-09",
+      "2026-02-10",
+      "2026-02-11",
+      "2026-02-12",
+      "2026-02-13",
+      "2026-02-14",
+      "2026-02-15"
+    ],
+    "stress": [
+      "2026-02-16",
+      "2026-02-17"
+    ]
+  },
+  "config": {
+    "network_version": "a20-synthetic-10-v1",
+    "simulator_version": "demo-flow-1",
+    "start_date": "2026-01-05",
+    "days": {
+      "train": 14,
+      "val": 7,
+      "cal": 7,
+      "test_time": 7,
+      "test_area": 7,
+      "stress": 2
+    },
+    "departure_minutes": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300,
+      360,
+      390,
+      420,
+      435,
+      450,
+      465,
+      480,
+      510,
+      540,
+      600,
+      660,
+      720,
+      780,
+      840,
+      900,
+      960,
+      990,
+      1020,
+      1035,
+      1050,
+      1065,
+      1080,
+      1110,
+      1140,
+      1200,
+      1260,
+      1320,
+      1380
+    ],
+    "state_bin_seconds": 300,
+    "heavy_threshold_kmh": 10.0,
+    "free_speed_kmh": {
+      "motorcycle": 32.0,
+      "passenger": 36.0
+    },
+    "stress_load": 0.65,
+    "extra_load": 0.0
+  },
+  "geometry_source": "sample/generated_10/S01..S10 algorithmic fixtures A; separate zig-zags B",
+  "geometry_sha256": {
+    "S01.json": "72278fafb0113d9e6ea567ee43c8b98bacb95f8f0378afae1ba078a03aca589d",
+    "S02.json": "d9cacbe77e879a00dd32c27584b010152e1da094d53f9f2812079855fa2c355c",
+    "S03.json": "806b39f66eea7a1525881982cb834c0cb698a2afd99a0b1302c42918304e7c42",
+    "S04.json": "d692bb7667bb7c7cd4295c2bc3ed10881039f9f44f311a3fe7233c1db148c00d",
+    "S05.json": "53fbb0c941c66709f338707ae46dad84a56b2b6a91b978d94e87ba1faf48b88d",
+    "S06.json": "f2e054c29e50571d27ff50ecbd0d33ed923ab8431fb6dea7d6904b85efafdf15",
+    "S07.json": "23df20c0d41fb32932fc380af5e9cf03da28680f5b9dd88d0dbaa6baa00c2869",
+    "S08.json": "f4bd98fd5d2786f4415c3675b055e02ffb0f85572a62d3236e19c068ea476f69",
+    "S09.json": "2f1297428d3a88475218e89b543bef1d0c0352ce2304d475970fe0fde7bc16cb",
+    "S10.json": "1fca685b449e491eab8b83275879732dd882b798332fe2bc4a85134e75fa68be"
+  },
+  "navigation_safe": false,
+  "assumptions": "Shared area/day load and wave, local edge noise, weekday peaks 07:30/17:30, weekend peak x0.8. Extra load added before clipping. Synthetic only.",
+  "labels": "Seconds integrated per speed bin. heavy_s counts time at speed <= heavy_threshold_kmh.",
+  "counts": {
+    "edges": 145,
+    "trips": {
+      "train": 9520,
+      "val": 4760,
+      "cal": 4760,
+      "test_time": 4760,
+      "test_area": 1428,
+      "stress": 1360
+    },
+    "by_split": {
+      "train": 109480,
+      "val": 54740,
+      "cal": 54740,
+      "test_time": 54740,
+      "test_area": 14280,
+      "stress": 15640
+    },
+    "by_mode": {
+      "motorcycle": 151810,
+      "passenger": 151810
+    },
+    "traversals": 303620,
+    "days": {
+      "train": 14,
+      "val": 7,
+      "cal": 7,
+      "test_time": 7,
+      "test_area": 7,
+      "stress": 2
+    }
+  },
+  "holdouts": "Only TV1 holds traversals.csv. AI reads development.csv only.",
+  "sha256": {
+    "config.json": "cc5d705312af0028e4d26173965de3f764d79af71029817656822c2d4aee28f3",
+    "edges.csv": "19709301a2a66496acfa3bdf3a3bc39da64cbafccf080a0f01489d83784e6cc1",
+    "development.csv": "4c53292590eb242e1538d8b47ce9199706a6186c043738d2911b8765e8a41e1c",
+    "topology.json": "c9240a39f380281b80f6e14889a2a53c657c97bfce2982fc9818f9795ee505dc",
+    "traversals.csv": "2a6324ab3768139732b37d454fe532afc7141072516c5434b482bbef30ad84c5"
+  }
+}

@@ -1,0 +1,79 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/p2reg/A20-7ngay python mobile_demo/tests/e2e_synthetic_10_verify.py
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 200
+{
+  "scope": "SYNTHETIC_10_DEMO_ROUTES_FIXTURE_ONLY",
+  "scenarios_checked": [
+    {
+      "id": "S01",
+      "hero_moto": "Xe máy\n· Chạy 1 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S02",
+      "hero_moto": "Xe máy\n· Chạy 2 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S03",
+      "hero_moto": "Xe máy\n· Chạy 10 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S04",
+      "hero_moto": "Xe máy\n· Chạy 7 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S05",
+      "hero_moto": "Xe máy\n· Chạy 8 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S06",
+      "hero_moto": "Xe máy\n· Chạy 12 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S07",
+      "hero_moto": "Xe máy\n· Chạy 3 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S08",
+      "hero_moto": "Xe máy\n· Chạy 5 phút\n· Ùn <1 phút"
+    },
+    {
+      "id": "S09",
+      "hero_moto": "Xe máy\n· Chạy 15 phút\n· Ùn 1 phút"
+    },
+    {
+      "id": "S10",
+      "hero_moto": "Xe máy\n· Chạy 15 phút\n· Ùn 1 phút"
+    }
+  ],
+  "screenshots": [
+    "s00_idle_dropdown_390x844.png",
+    "s01_benthanh_dinhdoclap_390x844.png",
+    "s06_bachkhoa_tansonnhat_car_390x844.png",
+    "s10_tansonnhat_miendong_360x800.png"
+  ],
+  "sent_requests_count": 12,
+  "browser_sent_only_scenario_id": true,
+  "all_passed": true
+}
+Exit: 0

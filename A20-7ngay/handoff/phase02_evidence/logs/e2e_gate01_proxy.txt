@@ -1,0 +1,51 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/p2reg/A20-7ngay python mobile_demo/tests/e2e_gate01_proxy_verify.py
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 503
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+{
+  "scope": "OFFLINE_MOCKED_PROXY_E2E_NOT_LIVE_VIETMAP",
+  "checks": {
+    "no_key_custom_no_fallback": {
+      "status": "PASS",
+      "title": "Chưa thể kết nối dịch vụ tìm đường"
+    },
+    "live_probe_ui_p01_overnight": {
+      "status": "PASS",
+      "pill": "Tuyến thật (probe) · Giờ thử",
+      "disclaimer": "Chế độ LIVE_ROUTE_PROBE: tuyến thật lấy từ VIETMAP (probe, chưa xác minh quyền đi). Thời gian chỉ là mô phỏng thử (mock), chưa phải AI đã huấn luyện."
+    },
+    "proxy_error_cards_no_fallback": {
+      "status": "PASS",
+      "scenarios": [
+        "AUTH_ERROR",
+        "RATE_LIMITED",
+        "UPSTREAM_ERROR",
+        "NO_ROUTE_FOR_MODE",
+        "INVALID_ROUTE_GEOMETRY"
+      ]
+    }
+  },
+  "all_passed": true
+}
+Exit: 0

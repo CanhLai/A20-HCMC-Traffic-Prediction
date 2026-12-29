@@ -1,0 +1,30 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/phase02/A20-7ngay/mobile_demo/web npm test -- --run
+
+> do-ket-hcmc-mobile-demo@0.1.0 test
+> vitest --run
+
+
+ RUN  v2.1.9 /workspace/phase02/A20-7ngay/mobile_demo/web
+
+ ✓ src/domain/__tests__/comparison.test.ts (5 tests) 19ms
+ ✓ src/components/__tests__/DeadlineDialog.test.tsx (6 tests) 2454ms
+   ✓ DeadlineDialog (M1.1.1 manual date preservation regressions) > preserves manually picked date (29/12) when editing time afterward (17:28) — Codex exact repro 721ms
+   ✓ DeadlineDialog (M1.1.1 manual date preservation regressions) > preserves saved date when re-opening an existing deadline and changing only time 400ms
+   ✓ DeadlineDialog (M1.1.1 manual date preservation regressions) > keeps automatic next-day rollover when no manual date was picked (23:50 -> 00:15) 446ms
+   ✓ DeadlineDialog (M1.1.1 manual date preservation regressions) > auto-rolls cleanly across month-end and year-end when no manual date is set 522ms
+ ✓ src/domain/__tests__/deadline.test.ts (7 tests) 17ms
+ ✓ src/services/__tests__/compareApi.test.ts (5 tests) 49ms
+ ✓ src/domain/__tests__/hcmcLandmarks.test.ts (4 tests) 13ms
+ ✓ src/domain/__tests__/geo.test.ts (3 tests) 14ms
+
+ Test Files  6 passed (6)
+      Tests  30 passed (30)
+   Start at  05:55:43
+   Duration  22.00s (transform 1.06s, setup 0ms, collect 3.31s, tests 2.57s, environment 10.73s, prepare 1.63s)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit: 0

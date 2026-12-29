@@ -1,3 +1,9 @@
+## Phase 02 · Release dành cho S01–S10
+
+Từ `A20-7ngay`, chạy `python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release`, `python verify.py tv1_data/demo_release` rồi `python -m tv1_data.demo_qa`. Xem [bàn giao và ranh giới holdout](PHASE02_HANDOFF.md). Phần A/B bên dưới thuộc Phase 01.
+
+---
+
 # Thịnh — Data / Phase 01 / DK7.2
 
 Bộ pilot mô phỏng để kiểm hợp đồng và bàn giao Data–AI. Chưa có dữ liệu giao thông quan sát, tuyến thật của Khoa hoặc bằng chứng quyền đi theo xe. `fixture=false` nghĩa là bộ dữ liệu được sinh độc lập bởi pipeline này, **không có nghĩa là dữ liệu thật**; `source=synthetic` luôn được giữ.

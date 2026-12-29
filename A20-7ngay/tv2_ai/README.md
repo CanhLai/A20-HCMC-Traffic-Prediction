@@ -1,3 +1,45 @@
+## Phase 02 · ML trên S01–S10
+
+Từ `A20-7ngay` trong Git, dùng Python 3.12 và Node có npm. [Hướng dẫn train và artifact](PHASE02_MODEL_REPORT.md) giải thích cách dùng riêng dữ liệu development. Nếu sinh từ đầu, các bước đầu chạy tại TV1. Không gửi traversals.csv cho TV2.
+
+```bash
+python -m pip install -r tv2_ai/requirements.txt requests==2.32.5 tzdata
+python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release
+python verify.py tv1_data/demo_release
+python -m tv1_data.demo_qa
+python -m tv2_ai.train --data tv1_data/demo_release
+python -m tv2_ai.evaluate --data tv1_data/demo_release
+python -m tv2_ai.coverage_review
+python check_api.py --model
+python check_handoff.py --route sample/generated_10/S01.json --mode motorcycle --backend model
+python check_handoff.py --route sample/generated_10/S06.json --mode passenger --backend model
+```
+
+```bash
+cd mobile_demo/web
+npm ci
+npm run build
+cd ../..
+DK_BACKEND=model python -m mobile_demo.api.m1_server --port 8000
+```
+
+PowerShell, từ `A20-7ngay` sau khi cài Python dependencies và có artifact
+
+```powershell
+cd mobile_demo/web
+npm.cmd ci
+npm.cmd run build
+cd ../..
+$env:DK_BACKEND = "model"
+python -m mobile_demo.api.m1_server --port 8000
+```
+
+Mở http://127.0.0.1:8000 và kiểm tra `http://127.0.0.1:8000/api/capabilities` có `backend=model`. Chọn S06, Ô tô, 17:00. Nhãn phải là **AI · synthetic**. Dừng bằng Ctrl+C. Để chạy hồi quy mock trong PowerShell, mở terminal mới hoặc dùng `Remove-Item Env:DK_BACKEND`.
+
+Phần dưới lưu quy trình Phase 01.
+
+---
+
 # TV2 · Kiểm tra Phase 01 của A20 DK7.2
 
 Đọc [báo cáo kiểm toán](PHASE01_DEEP_AUDIT.md) và [biên bản vòng đầu](PHASE01_REPORT.md). Gói này chỉ chạy mô hình thử trong RAM. Hai báo cáo trên ghi trạng thái trước khi ghép với TV1. Chưa có `tv2_ai.predictor` hoặc gói ML phát hành.

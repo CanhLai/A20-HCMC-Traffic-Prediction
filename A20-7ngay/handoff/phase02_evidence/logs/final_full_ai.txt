@@ -1,0 +1,39 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay python -m unittest discover -s tv2_ai -t . -v
+test_bad_response_even_after_valid_rollout (tv2_ai.test_deep.Boundaries.test_bad_response_even_after_valid_rollout) ... ok
+test_csv_geojson_same_segment_and_frozen_order (tv2_ai.test_deep.Boundaries.test_csv_geojson_same_segment_and_frozen_order) ... ok
+test_geometry_rejects_malformed_points_and_distance (tv2_ai.test_deep.Boundaries.test_geometry_rejects_malformed_points_and_distance) ... ok
+test_invalid_time_or_vehicle (tv2_ai.test_deep.Boundaries.test_invalid_time_or_vehicle) ... ok
+test_many_close_and_repeated_midpoints (tv2_ai.test_deep.Boundaries.test_many_close_and_repeated_midpoints) ... ok
+test_missing_official_model_does_not_fall_back_to_mock (tv2_ai.test_deep.Boundaries.test_missing_official_model_does_not_fall_back_to_mock) ... ok
+test_probe_source_override_and_substring (tv2_ai.test_deep.Boundaries.test_probe_source_override_and_substring) ... ok
+test_seconds_rounding_and_extreme_lengths (tv2_ai.test_deep.Boundaries.test_seconds_rounding_and_extreme_lengths) ... ok
+test_time_leads_across_week_month_year (tv2_ai.test_deep.Boundaries.test_time_leads_across_week_month_year) ... ok
+test_wrong_ids_versions_types_and_empty_routes (tv2_ai.test_deep.Boundaries.test_wrong_ids_versions_types_and_empty_routes) ... ok
+test_failures_are_independent_and_no_fixture_substitution (tv2_ai.test_deep.HandoffTests.test_failures_are_independent_and_no_fixture_substitution) ... ok
+test_global_mode_coverage_does_not_prove_train_coverage (tv2_ai.test_deep.HandoffTests.test_global_mode_coverage_does_not_prove_train_coverage) ... ok
+test_label_overlaps_next_split_despite_valid_departure (tv2_ai.test_deep.HandoffTests.test_label_overlaps_next_split_despite_valid_departure) ... ok
+test_technical_success_never_approves_gate (tv2_ai.test_deep.HandoffTests.test_technical_success_never_approves_gate) ... ok
+test_b0_weighting_vehicle_hour_and_unseen_hour (tv2_ai.test_phase01.Phase01Tests.test_b0_weighting_vehicle_hour_and_unseen_hour) ... ok
+test_bad_request_rejected (tv2_ai.test_phase01.Phase01Tests.test_bad_request_rejected) ... ok
+test_dates_runs_pairs_and_area_are_separate (tv2_ai.test_phase01.Phase01Tests.test_dates_runs_pairs_and_area_are_separate) ... ok
+test_fit_equals_rollout_on_same_first_edge (tv2_ai.test_phase01.Phase01Tests.test_fit_equals_rollout_on_same_first_edge) ... ok
+test_holdout_rows_and_bad_targets_refused (tv2_ai.test_phase01.Phase01Tests.test_holdout_rows_and_bad_targets_refused) ... ok
+test_ids_labels_future_and_optional_tags_cannot_change_x (tv2_ai.test_phase01.Phase01Tests.test_ids_labels_future_and_optional_tags_cannot_change_x) ... ok
+test_missing_tags_both_modes_both_models (tv2_ai.test_phase01.Phase01Tests.test_missing_tags_both_modes_both_models) ... ok
+test_new_pair_and_ids_without_tags (tv2_ai.test_phase01.Phase01Tests.test_new_pair_and_ids_without_tags) ... ok
+test_probe_preflight_rejects_fixture_and_inconsistent_metadata (tv2_ai.test_phase01.Phase01Tests.test_probe_preflight_rejects_fixture_and_inconsistent_metadata) ... ok
+test_rollout_predicted_clock_across_midnight (tv2_ai.test_phase01.Phase01Tests.test_rollout_predicted_clock_across_midnight) ... ok
+test_fit_with_only_development_handoff (tv2_ai.test_pilot_smoke.PilotSmokeTests.test_fit_with_only_development_handoff) ... ok
+test_holdout_in_export_refused_even_with_updated_hash (tv2_ai.test_pilot_smoke.PilotSmokeTests.test_holdout_in_export_refused_even_with_updated_hash) ... ok
+test_artifact_errors (tv2_ai.tests.test_phase02.Inference.test_artifact_errors) ... ok
+test_bad_input_or_output (tv2_ai.tests.test_phase02.Inference.test_bad_input_or_output) ... ok
+test_no_labels_and_clock_rollout (tv2_ai.tests.test_phase02.Inference.test_no_labels_and_clock_rollout) ... ok
+test_feature_boundary (tv2_ai.tests.test_phase02.Isolation.test_feature_boundary) ... ok
+test_fit_independent_of_validation (tv2_ai.tests.test_phase02.Isolation.test_fit_independent_of_validation) ... ok
+test_no_cross_split_groups (tv2_ai.tests.test_phase02.Isolation.test_no_cross_split_groups) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 8.482s
+
+OK
+Exit: 0

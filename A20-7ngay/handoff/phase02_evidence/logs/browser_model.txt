@@ -1,0 +1,54 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay env DK_BACKEND=model python mobile_demo/tests/e2e_model.py
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET /api/capabilities -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+layout {'width': 390, 'overflow': False, 'warning': True, 'visible': [True, True, True]}
+layout {'width': 360, 'overflow': False, 'warning': True, 'visible': [True, True, True]}
+layout {'width': 430, 'overflow': False, 'warning': True, 'visible': [True, True, True]}
+layout {'width': 1366, 'overflow': False, 'warning': True, 'visible': [True, True, True]}
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+PASS DK_BACKEND=model 29c57f68e1da4441014602c390dd5738ecb5ea35 4411ea0d227fc485ee258f70fa3b24d034f601aea11093840a60c30b6eba2868 37
+Exit: 0

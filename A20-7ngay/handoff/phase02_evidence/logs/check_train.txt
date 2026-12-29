@@ -1,0 +1,3 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python check_train.py
+OK 5.040 dòng train fixture -> 6 kết quả. Chỉ test ghép, không báo cáo sai số thực tế.
+Exit: 0

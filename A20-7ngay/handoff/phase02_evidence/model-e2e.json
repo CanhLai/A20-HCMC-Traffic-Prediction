@@ -1,0 +1,1649 @@
+{
+  "backend": "model",
+  "source": "synthetic",
+  "cases": [
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T07:00:03+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T07:00:03+07:00",
+          "arrive_at": "2026-12-28T07:03:24.538754+07:00",
+          "length_m": 600.594,
+          "travel_s": 201.539,
+          "heavy_s": 73.9,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T07:15:03+07:00",
+          "arrive_at": "2026-12-28T07:20:26.635649+07:00",
+          "length_m": 600.594,
+          "travel_s": 323.636,
+          "heavy_s": 274.904,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T07:30:03+07:00",
+          "arrive_at": "2026-12-28T07:36:09.286771+07:00",
+          "length_m": 600.594,
+          "travel_s": 366.287,
+          "heavy_s": 341.107,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:04:50.739679+07:00",
+          "length_m": 600.594,
+          "travel_s": 290.74,
+          "heavy_s": 197.13,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:21:52.732178+07:00",
+          "length_m": 600.594,
+          "travel_s": 412.732,
+          "heavy_s": 411.647,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:37:44.509578+07:00",
+          "length_m": 600.594,
+          "travel_s": 464.51,
+          "heavy_s": 464.51,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:04:47.116594+07:00",
+          "length_m": 600.594,
+          "travel_s": 287.117,
+          "heavy_s": 187.434,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:21:40.523808+07:00",
+          "length_m": 600.594,
+          "travel_s": 400.524,
+          "heavy_s": 400.524,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:36:40.523808+07:00",
+          "length_m": 600.594,
+          "travel_s": 400.524,
+          "heavy_s": 400.524,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:04:50.739679+07:00",
+          "length_m": 600.594,
+          "travel_s": 290.74,
+          "heavy_s": 197.13,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:21:52.732178+07:00",
+          "length_m": 600.594,
+          "travel_s": 412.732,
+          "heavy_s": 411.647,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:37:44.509578+07:00",
+          "length_m": 600.594,
+          "travel_s": 464.51,
+          "heavy_s": 464.51,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:07:42.941603+07:00",
+          "length_m": 858.696,
+          "travel_s": 462.942,
+          "heavy_s": 362.24,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:25:25.857327+07:00",
+          "length_m": 858.696,
+          "travel_s": 625.857,
+          "heavy_s": 623.836,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:41:04.129669+07:00",
+          "length_m": 858.696,
+          "travel_s": 664.13,
+          "heavy_s": 664.13,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:07:11.300210+07:00",
+          "length_m": 858.696,
+          "travel_s": 431.3,
+          "heavy_s": 305.006,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:24:32.646415+07:00",
+          "length_m": 858.696,
+          "travel_s": 572.646,
+          "heavy_s": 572.646,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:39:32.646415+07:00",
+          "length_m": 858.696,
+          "travel_s": 572.646,
+          "heavy_s": 572.646,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:07:42.941603+07:00",
+          "length_m": 858.696,
+          "travel_s": 462.942,
+          "heavy_s": 362.24,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:25:25.857327+07:00",
+          "length_m": 858.696,
+          "travel_s": 625.857,
+          "heavy_s": 623.836,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:41:04.129669+07:00",
+          "length_m": 858.696,
+          "travel_s": 664.13,
+          "heavy_s": 664.13,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S03"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:52:26.390411+07:00",
+          "length_m": 4767.153,
+          "travel_s": 3146.39,
+          "heavy_s": 3057.785,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:04:02.397686+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2942.398,
+          "heavy_s": 2932.423,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:11:47.252483+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2507.252,
+          "heavy_s": 2244.218,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S03"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:48:37.325799+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2917.326,
+          "heavy_s": 2732.83,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:01:19.266645+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2779.267,
+          "heavy_s": 2742.513,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:08:24.844251+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2304.844,
+          "heavy_s": 1937.581,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S03"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:52:26.390411+07:00",
+          "length_m": 4767.153,
+          "travel_s": 3146.39,
+          "heavy_s": 3057.785,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:04:02.397686+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2942.398,
+          "heavy_s": 2932.423,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:11:47.252483+07:00",
+          "length_m": 4767.153,
+          "travel_s": 2507.252,
+          "heavy_s": 2244.218,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S04"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:36:32.925547+07:00",
+          "length_m": 3321.259,
+          "travel_s": 2192.926,
+          "heavy_s": 2036.578,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:53:12.898245+07:00",
+          "length_m": 3321.259,
+          "travel_s": 2292.898,
+          "heavy_s": 2290.972,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:02:53.822220+07:00",
+          "length_m": 3321.259,
+          "travel_s": 1973.822,
+          "heavy_s": 1967.531,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S04"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:31:06.698207+07:00",
+          "length_m": 3321.259,
+          "travel_s": 1866.698,
+          "heavy_s": 1574.818,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:50:49.282273+07:00",
+          "length_m": 3321.259,
+          "travel_s": 2149.282,
+          "heavy_s": 2149.282,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:00:52.140338+07:00",
+          "length_m": 3321.259,
+          "travel_s": 1852.14,
+          "heavy_s": 1845.209,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S04"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:36:32.925547+07:00",
+          "length_m": 3321.259,
+          "travel_s": 2192.926,
+          "heavy_s": 2036.578,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:53:12.898245+07:00",
+          "length_m": 3321.259,
+          "travel_s": 2292.898,
+          "heavy_s": 2290.972,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:02:53.822220+07:00",
+          "length_m": 3321.259,
+          "travel_s": 1973.822,
+          "heavy_s": 1967.531,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S05"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:45:07.382579+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2707.383,
+          "heavy_s": 2636.735,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:58:53.199927+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2633.2,
+          "heavy_s": 2630.921,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:07:01.805312+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2221.805,
+          "heavy_s": 2186.845,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S05"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:39:09.719034+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2349.719,
+          "heavy_s": 2131.636,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:55:41.040386+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2441.04,
+          "heavy_s": 2441.04,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:04:13.046098+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2053.046,
+          "heavy_s": 1945.339,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S05"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:45:07.382579+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2707.383,
+          "heavy_s": 2636.735,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:58:53.199927+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2633.2,
+          "heavy_s": 2630.921,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:07:01.805312+07:00",
+          "length_m": 3898.635,
+          "travel_s": 2221.805,
+          "heavy_s": 2186.845,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S06"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:58:28.691873+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3508.692,
+          "heavy_s": 3381.104,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:09:09.114893+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3249.115,
+          "heavy_s": 3130.421,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:16:23.446686+07:00",
+          "length_m": 5573.255,
+          "travel_s": 2783.447,
+          "heavy_s": 2303.152,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S06"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:54:44.565243+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3284.565,
+          "heavy_s": 3069.605,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:05:58.206071+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3058.206,
+          "heavy_s": 2842.969,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:12:47.878277+07:00",
+          "length_m": 5573.255,
+          "travel_s": 2567.878,
+          "heavy_s": 1992.802,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S06"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:58:28.691873+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3508.692,
+          "heavy_s": 3381.104,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:09:09.114893+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3249.115,
+          "heavy_s": 3130.421,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:16:23.446686+07:00",
+          "length_m": 5573.255,
+          "travel_s": 2783.447,
+          "heavy_s": 2303.152,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S07"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:15:54.089286+07:00",
+          "length_m": 1617.265,
+          "travel_s": 954.089,
+          "heavy_s": 829.633,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:34:56.899210+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1196.899,
+          "heavy_s": 1194.051,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:49:16.680427+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1156.68,
+          "heavy_s": 1156.68,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S07"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:12:49.083011+07:00",
+          "length_m": 1617.265,
+          "travel_s": 769.083,
+          "heavy_s": 521.316,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:32:58.520520+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1078.521,
+          "heavy_s": 1078.521,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:46:55.293157+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1015.293,
+          "heavy_s": 1015.293,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S07"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:15:54.089286+07:00",
+          "length_m": 1617.265,
+          "travel_s": 954.089,
+          "heavy_s": 829.633,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:34:56.899210+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1196.899,
+          "heavy_s": 1194.051,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:49:16.680427+07:00",
+          "length_m": 1617.265,
+          "travel_s": 1156.68,
+          "heavy_s": 1156.68,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S08"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:27:15.812859+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1635.813,
+          "heavy_s": 1510.443,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:46:32.885805+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1892.886,
+          "heavy_s": 1889.862,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:57:48.311118+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1668.311,
+          "heavy_s": 1668.279,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S08"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:22:41.680530+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1361.681,
+          "heavy_s": 1080.678,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:43:08.496540+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1688.497,
+          "heavy_s": 1688.497,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:55:29.211030+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1529.211,
+          "heavy_s": 1529.211,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S08"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:27:15.812859+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1635.813,
+          "heavy_s": 1510.443,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:46:32.885805+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1892.886,
+          "heavy_s": 1889.862,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:57:48.311118+07:00",
+          "length_m": 2568.905,
+          "travel_s": 1668.311,
+          "heavy_s": 1668.279,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S09"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T18:08:35.716164+07:00",
+          "length_m": 6995.949,
+          "travel_s": 4115.716,
+          "heavy_s": 3893.726,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:16:34.114496+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3694.114,
+          "heavy_s": 3211.642,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:23:02.009644+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3182.01,
+          "heavy_s": 2354.694,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S09"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T18:04:36.368587+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3876.369,
+          "heavy_s": 3542.008,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:13:17.415957+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3497.416,
+          "heavy_s": 2877.487,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:19:00.528048+07:00",
+          "length_m": 6995.949,
+          "travel_s": 2940.528,
+          "heavy_s": 1990.213,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S09"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T18:08:35.716164+07:00",
+          "length_m": 6995.949,
+          "travel_s": 4115.716,
+          "heavy_s": 3893.726,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:16:34.114496+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3694.114,
+          "heavy_s": 3211.642,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:23:02.009644+07:00",
+          "length_m": 6995.949,
+          "travel_s": 3182.01,
+          "heavy_s": 2354.694,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "motorcycle",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S10"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T18:07:47.201243+07:00",
+          "length_m": 6950.099,
+          "travel_s": 4067.201,
+          "heavy_s": 3829.051,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:16:23.215999+07:00",
+          "length_m": 6950.099,
+          "travel_s": 3683.216,
+          "heavy_s": 3228.18,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:22:48.371173+07:00",
+          "length_m": 6950.099,
+          "travel_s": 3168.371,
+          "heavy_s": 2336.312,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S10"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T18:02:43.981101+07:00",
+          "length_m": 6950.099,
+          "travel_s": 3763.981,
+          "heavy_s": 3347.369,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:13:05.855072+07:00",
+          "length_m": 6950.099,
+          "travel_s": 3485.855,
+          "heavy_s": 2900.061,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:18:59.800725+07:00",
+          "length_m": 6950.099,
+          "travel_s": 2939.801,
+          "heavy_s": 2013.054,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T17:00:00+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:04:47.116594+07:00",
+          "length_m": 600.594,
+          "travel_s": 287.117,
+          "heavy_s": 187.434,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T17:21:40.523808+07:00",
+          "length_m": 600.594,
+          "travel_s": 400.524,
+          "heavy_s": 400.524,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T17:36:40.523808+07:00",
+          "length_m": 600.594,
+          "travel_s": 400.524,
+          "heavy_s": 400.524,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S01"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:01.157818+07:00",
+          "length_m": 600.594,
+          "travel_s": 61.158,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:01.157818+07:00",
+          "length_m": 600.594,
+          "travel_s": 61.158,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:01.611162+07:00",
+          "length_m": 600.594,
+          "travel_s": 61.611,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:28.088175+07:00",
+          "length_m": 858.696,
+          "travel_s": 88.088,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:28.088175+07:00",
+          "length_m": 858.696,
+          "travel_s": 88.088,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:28.088175+07:00",
+          "length_m": 858.696,
+          "travel_s": 88.088,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:28.088175+07:00",
+          "length_m": 858.696,
+          "travel_s": 88.088,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    },
+    {
+      "request": {
+        "input_type": "sample",
+        "mode": "passenger",
+        "as_of": "2026-12-28T23:50:00+07:00",
+        "scenario_id": "S02"
+      },
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T23:50:00+07:00",
+          "arrive_at": "2026-12-28T23:51:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-29T00:05:00+07:00",
+          "arrive_at": "2026-12-29T00:06:27.440008+07:00",
+          "length_m": 858.696,
+          "travel_s": 87.44,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-29T00:20:00+07:00",
+          "arrive_at": "2026-12-29T00:21:28.088175+07:00",
+          "length_m": 858.696,
+          "travel_s": 88.088,
+          "heavy_s": 0.0,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "width": 390,
+      "overflow": false,
+      "warning": true,
+      "visible": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "warning": true,
+      "visible": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "warning": true,
+      "visible": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1366,
+      "overflow": false,
+      "warning": true,
+      "visible": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "commit": "29c57f68e1da4441014602c390dd5738ecb5ea35",
+  "model": "dk72-demo-tree-v1",
+  "sha256": "4411ea0d227fc485ee258f70fa3b24d034f601aea11093840a60c30b6eba2868",
+  "races": "PASS",
+  "overnight_deadline": "PASS",
+  "missing_model": "Chưa sẵn sàng mô hình AI dự báo",
+  "no_route": "Không tìm thấy tuyến cho phương tiện này",
+  "server500": "Không thể lấy tuyến từ dịch vụ tìm đường",
+  "disconnected": "Không thể kết nối tới máy chủ cục bộ",
+  "wrong_source": "Dữ liệu dự báo không hợp lệ"
+}

@@ -1,0 +1,43 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/p2reg/A20-7ngay python mobile_demo/tests/e2e_gate01_proxy_verify.py
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 503
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+Traceback (most recent call last):
+  File "/workspace/p2reg/A20-7ngay/mobile_demo/tests/e2e_gate01_proxy_verify.py", line 234, in <module>
+    summary = asyncio.run(_run_all())
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "$RUNTIME/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "$RUNTIME/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$RUNTIME/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/p2reg/A20-7ngay/mobile_demo/tests/e2e_gate01_proxy_verify.py", line 124, in _run_all
+    await page2.get_by_text("Hỗ trợ tìm tuyến thật (probe)").wait_for(timeout=5000)
+  File "$RUNTIME/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 20507, in wait_for
+    await self._impl_obj.wait_for(timeout=to_milliseconds(timeout), state=state)
+  File "$RUNTIME/lib/python3.12/site-packages/playwright/_impl/_locator.py", line 748, in wait_for
+    await self._frame.wait_for_selector(
+  File "$RUNTIME/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 394, in wait_for_selector
+    await self._channel.send(
+  File "$RUNTIME/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$RUNTIME/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 5000ms exceeded.
+Call log:
+  - waiting for get_by_text("Hỗ trợ tìm tuyến thật (probe)") to be visible
+
+Exit: 1

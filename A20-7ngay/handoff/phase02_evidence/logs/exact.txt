@@ -1,0 +1,2 @@
+[13c75d43e2440fadb6faa1cdef5fbbcc2ae055e3] /workspace/p2train/A20-7ngay cmp tv2_ai/artifacts/tree.json /workspace/phase02/A20-7ngay/tv2_ai/artifacts/tree.json
+Exit: 0
