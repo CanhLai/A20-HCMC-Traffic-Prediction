@@ -1,3 +1,5 @@
+> **Hồ sơ khởi động DK7.2.** Để chạy sản phẩm V3 với mô hình đã học, xem [README bản nộp](../README.md). Các lệnh fixture dưới đây dùng cho kiểm tra hợp đồng.
+
 # Bắt đầu A20 DK7.2 (3 Phase)
 
 **Đọc trước:** `A20-Phan-cong-7-ngay.md` → `docs/DK7.2-CONTRACT.md` → `prompts/TVX-*.md` đúng vai trò.

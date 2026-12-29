@@ -1,4 +1,2 @@
-# Keep the bytes of versioned geometry, fixtures and scripts stable on Windows.
-*.json text eol=lf
-*.csv text eol=lf
-*.py text eol=lf
+# These hashes in the demo manifest depend on exact GeoJSON bytes.
+A20-7ngay/sample/generated_10/*.json text eol=lf

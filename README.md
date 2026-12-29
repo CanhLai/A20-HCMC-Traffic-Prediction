@@ -1,59 +1,93 @@
-# DỰ BÁO THỜI GIAN DI CHUYỂN THEO KHUNG GIỜ
+# ĐỠ KẸT TP.HCM — Ứng dụng AI dự báo thời gian di chuyển và mức độ ùn tắc theo khung giờ
 
-**NT120 · Nhóm A20 · Porto ETA Planner — V2**
+**NT120 — Nhập môn Trí tuệ nhân tạo trong An toàn thông tin** · Nhóm A20 · V3
 
-Ứng dụng Streamlit ước lượng thời lượng chuyến taxi và giờ đến tại Porto theo ngày, giờ khởi hành và cặp vùng đi–đến. Người dùng có thể đối chiếu nhiều giờ khởi hành, xem sơ đồ hai vùng, và phân biệt thời lượng ngắn nhất với giờ đến sớm nhất.
+Nếu đợi thêm 15 phút, mình có đến sớm hơn không? Ứng dụng so sánh ba giờ xuất phát trên cùng một hành trình. Với mỗi lựa chọn, người dùng thấy thời gian đi, giờ đến dự kiến và số phút ùn nặng.
 
-![Giao diện Porto ETA Planner V2 với ví dụ lịch sử](docs/porto-eta-planner.jpg)
+> **Phạm vi mô phỏng.** Cả 10 tuyến đều có hình học giả định. Mô hình học từ dữ liệu giao thông tổng hợp. Không dùng ứng dụng để dẫn đường.
 
-| Thành viên | Phụ trách |
+<p align="center">
+  <img src="A20-7ngay/handoff/phase02_evidence/model-390.png" width="300" alt="Màn hình S06, ô tô, xuất phát lúc 17 giờ, ba kết quả từ mô hình synthetic">
+</p>
+
+Ảnh từ [phiên chạy mô hình Phase 02](A20-7ngay/handoff/phase02_evidence/model-e2e.json). Khi nền OpenStreetMap không tải được, ứng dụng vẫn vẽ tuyến và tính thời gian cục bộ.
+
+## Thành viên
+
+| Họ tên | MSSV | Vai trò |
+|---|---|---|
+| Liêu Đường Cảnh Lai | 24520925 | Trưởng nhóm · AI và đánh giá |
+| Lê Hướng Tiến Thịnh | 24521713 | Dữ liệu và mô phỏng |
+| Trần Nguyễn Đăng Khoa | 24520844 | Bản đồ và ứng dụng |
+
+## Chạy demo
+
+Dùng Git, **Python 3.12**, **Node.js 24 và npm 11**. Kiểm tra bằng `python --version`, `node --version` và `npm.cmd --version` trên PowerShell (Linux dùng `npm --version`). Lần đầu cần Internet để tải thư viện. Không cần khóa VIETMAP, CSV hoặc model có sẵn.
+
+### Windows 10/11 PowerShell và Linux
+
+Dùng terminal có lệnh `python` trỏ đến Python 3.12. Mở tại một thư mục mới. Giữ thư mục Git để ghi nhận phiên bản mã khi huấn luyện.
+
+```powershell
+git clone --branch release/nt120-hcmc-v3-submission https://github.com/CanhLai/A20-HCMC-Traffic-Prediction.git A20-V3
+cd A20-V3
+python scripts/demo.py start
+```
+
+Lệnh `start` tạo môi trường `.venv`, cài thư viện, sinh dữ liệu phát triển, huấn luyện và kiểm tra model, build giao diện rồi chạy máy chủ với `DK_BACKEND=model`. Khi terminal báo máy chủ đã chạy, mở **[http://127.0.0.1:8000](http://127.0.0.1:8000)**. Dừng bằng **Ctrl+C**.
+
+Lần sau, từ thư mục `A20-V3`, dùng `python scripts/demo.py run` để mở lại mà không huấn luyện. Nếu muốn tách riêng phần cài đặt, chạy `python scripts/demo.py setup` rồi `python scripts/demo.py run`. Xem [các lệnh tạo môi trường, cài phụ thuộc và build](docs/REPRODUCIBILITY.md).
+
+### Thử một hành trình
+
+1. Chọn **S06 · ĐH Bách Khoa TP.HCM → Sân bay Tân Sơn Nhất**.
+2. Chọn **Ô tô**, đặt giờ đi **17:00** và kiểm tra nhãn **AI · synthetic**.
+3. So sánh các hàng 17:00, 17:15 và 17:30. Có thể đặt giờ hẹn để xem mức sớm hoặc trễ.
+
+Trong [ví dụ đã ghi ngày 28/12/2026](A20-7ngay/handoff/phase02_evidence/example.json), đi lúc 17:15 mất khoảng 51 phút, ngắn hơn lúc 17:00 khoảng 4 phút. Tuy vậy, giờ đến chuyển từ 17:54 sang 18:05. **Đi nhanh hơn vẫn có thể đến muộn hơn.** Kết quả thay đổi theo ngày trong tuần và giờ xuất phát.
+
+## Giải pháp và kiến trúc
+
+```text
+HUẤN LUYỆN
+Hình học giả định → Mô phỏng giao thông → Dữ liệu synthetic
+   → 8 đặc trưng DK7.2 → B0 và Decision Tree → Validation → Cây JSON
+
+DỰ BÁO
+React → Python API → GeoJSON đã chọn → DK7.2 → Cây JSON
+   → Cộng dồn từng đoạn cho +0, +15, +30 phút → React và Leaflet
+```
+
+| Thành phần | Chức năng |
 |---|---|
-| Lai | Mô hình, đánh giá và tích hợp |
-| Thịnh | Kiểm tra, xử lý và bàn giao dữ liệu |
-| Khoa | Ứng dụng và demo |
+| [Data](A20-7ngay/tv1_data/demo_release.py) | Sinh nhãn từ tốc độ mô phỏng theo thời điểm và phương tiện |
+| [DK7.2](A20-7ngay/shared/contract.py) | Trích xuất đặc trưng thống nhất và tính giờ vào đoạn tiếp theo |
+| [AI](A20-7ngay/tv2_ai/train.py) | So sánh B0 theo giờ và xe với Decision Tree Regressor đa đầu ra |
+| [Predictor](A20-7ngay/tv2_ai/predictor.py) | Kiểm tra và nạp cây JSON, dùng dự báo trước để tính đoạn kế |
+| [Backend](A20-7ngay/mobile_demo/api/m1_fixture_service.py) | Nhận mã tuyến, phương tiện, giờ và trả đúng ba kết quả trên một tuyến |
+| [Frontend](A20-7ngay/mobile_demo/web/src/App.tsx) | Hiển thị bản đồ Leaflet, so sánh giờ đi và kiểm tra giờ hẹn bằng React, TypeScript và Vite |
 
-## Cài đặt và chạy
+Khi người dùng yêu cầu dự báo, máy chủ chỉ cần hình học và mô hình đã học. Trình mô phỏng không cung cấp nhãn tương lai cho API.
 
-Từ thư mục gốc của bản clone, dùng Python 3.13. Các lệnh PowerShell sau chạy ứng dụng Antigravity chính thức tại http://127.0.0.1:8507.
+## Kết quả Phase 02
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r v2/app/requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m streamlit run v2/app/app.py --server.port 8507
-```
+Mạng `a20-synthetic-10-v1`, mô phỏng `demo-flow-1`, seed 120. Bản đầy đủ có 303.620 lượt qua đoạn. Bộ phát triển có 109.480 lượt train, 54.740 lượt validation và 54.740 lượt dành cho hiệu chuẩn. Bảng dưới đánh giá **4.760 chuyến validation** tại giờ đi gốc trên bảy ngày tiếp theo, cùng hình học. Sai số tính bằng giây, thấp hơn tốt hơn.
 
-Chọn **OD_MAIN**, ngày **14/05/2014**, giờ **08:00 Europe/Lisbon**, mốc dự báo **30 phút**, rồi bấm **Dự báo ETA**. Ví dụ cho **21,25 phút** và giờ đến ước tính **08:21:15** giờ Porto. Ứng dụng xử lý giờ không tồn tại hoặc xuất hiện hai lần khi đổi giờ mùa hè.
+| Mô hình | MAE thời gian đi | RMSE thời gian đi | MAE ùn nặng | RMSE ùn nặng |
+|---|---:|---:|---:|---:|
+| B0 | 165,47 | 328,82 | 213,79 | 483,58 |
+| Decision Tree | **103,20** | **227,34** | **123,19** | **336,86** |
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s v2/tests -v
-.\.venv\Scripts\python.exe -m unittest discover -s v2/app/tests -v
-```
+Ngoài hai khung cao điểm, MAE thời gian đi của cây cao hơn B0 khoảng 0,02 giây mỗi đoạn. [Kết quả theo nhóm](A20-7ngay/tv2_ai/PHASE02_MODEL_REPORT.md) và [metadata gốc](A20-7ngay/handoff/phase02_evidence/metadata.json) nêu chi tiết.
 
-Hai bộ test và ứng dụng dùng artifact trong Git. Dữ liệu GPS gốc dùng cho tái tạo dữ liệu, huấn luyện và các test nghiên cứu tùy chọn.
+Kiểm thử Phase 02 bao phủ 10 kịch bản, hai phương tiện và ba mốc đi. 240/240 hàng API khớp kết quả dự báo trước khi làm tròn. Màn hình đã được kiểm ở chiều rộng 360, 390, 430 và 1366 px. [Nhật ký kiểm thử](A20-7ngay/handoff/PHASE02_TESTS.md).
 
-## Dữ liệu và đánh giá
+## Giới hạn
 
-Dữ liệu gốc là **Taxi Service Trajectory — Prediction Challenge (ECML PKDD 2015)** từ UCI, giấy phép CC BY 4.0. Bốn cặp **OD_MAIN, OD_ALT1, OD_ALT2, OD_ALT3** đại diện cho các ô địa lý đi–đến. Sơ đồ hiển thị vị trí hai ô. Thời lượng mục tiêu là khoảng thời gian suy ra từ chu kỳ lấy mẫu GPS 15 giây. [Nguồn dữ liệu](https://doi.org/10.24432/C55W25)
+Không có dữ liệu ùn tắc thời gian thực. Kết quả trên mô phỏng chưa chứng minh độ chính xác ngoài đời hoặc trên toàn TP.HCM. Hệ thống không đề xuất tuyến tốt nhất, không xác nhận đường được phép đi và chưa cung cấp khoảng ETA đã hiệu chuẩn. Chưa đánh giá các tập giữ lại của Phase 03.
 
-Pipeline chọn cặp ô, lọc dữ liệu, tính thời lượng GPS rồi chia **14.454 chuyến** theo thời gian thành train **9.919**, validation **2.223** và test **2.312**. Việc chọn mô hình dùng validation. MAE đo trung bình độ lệch tuyệt đối theo phút trên tập test đã được xem trong quá trình nghiên cứu.
+## Tài liệu
 
-| Mô hình | MAE test hồi cứu (phút) |
-|---|---:|
-| Historical Median | 3,141382 |
-| Ridge Regression | 3,202934 |
-| XGBoost | 3,164880 |
-| Walk-forward EWMA | 3,649966 |
-
-EWMA cập nhật khi chuyến đi lịch sử đủ điều kiện. Ba mô hình còn lại dùng tham số đóng băng. Ứng dụng triển khai **Historical Median**, tra cứu theo OD, ngày thường/cuối tuần và ô hai giờ địa phương, với trung vị OD dự phòng. [Kết quả Gate 01](v2/docs/gate01/metrics.csv) · [Kết quả EWMA](v2/docs/gate02/TIMESERIES_RESULTS.md)
-
-## Phạm vi sử dụng
-
-Mô hình học từ taxi Porto năm **2013–2014**, dùng giờ khởi hành và OD đã chọn. Các mốc 15/30/45/60 phút đổi thời điểm lập dự báo. ETA giữ nguyên khi giờ khởi hành và OD giống nhau. Ngày sau giai đoạn quan sát được hỗ trợ trong phạm vi bộ chọn ngày (đến 31/12/2030), kèm cảnh báo về khả năng áp dụng. Dự báo ngoài giai đoạn dữ liệu lịch sử chưa được kiểm chứng bằng quan sát thực tế mới.
-
-Ứng dụng phục vụ minh họa lịch sử trên các vùng địa lý tại Porto. Mô hình không nhận dữ liệu giao thông hoặc thời tiết trực tiếp. MAE hồi cứu chỉ mô tả sai số trên dữ liệu lịch sử. Chênh lệch giữa các giờ khởi hành chỉ có giá trị mô tả. Hướng phát triển là đánh giá trên dữ liệu mới và kiểm chứng mô hình có thêm tín hiệu theo thời gian.
-
-- [Hướng dẫn ứng dụng và kiến trúc](v2/app/README.md) · [Kịch bản demo](v2/app/DEMO_SCRIPT.md)
-- [Data pipeline và cách tái tạo](v2/README.md) · [Từ điển dữ liệu](v2/docs/DATA_DICTIONARY.md)
-- [Giới hạn và bàn giao ML](v2/docs/gate03/KHOA_ML_HANDOFF.md)
-- [Tài liệu V1 TP.HCM](docs/README_V1_HCMC.md)
+- [Kiến trúc](docs/ARCHITECTURE.md) · [Kết quả](docs/RESULTS.md) · [Giới hạn](docs/LIMITATIONS.md) · [Tái tạo](docs/REPRODUCIBILITY.md)
+- [Dữ liệu](A20-7ngay/tv1_data/PHASE02_HANDOFF.md) · [AI](A20-7ngay/tv2_ai/PHASE02_MODEL_REPORT.md) · [Ứng dụng](A20-7ngay/mobile_demo/docs/PHASE02_MODEL_INTEGRATION_REPORT.md)
+- [Gate 01](A20-7ngay/handoff/GATE01_FINAL_REPORT.md) · [Gate 02](A20-7ngay/handoff/GATE02_FINAL_REPORT.md) · [Kiểm toán repository](docs/REPOSITORY_CLEANUP_AUDIT.md) · [Kiểm tra bản nộp](docs/SUBMISSION_READINESS_REPORT.md)

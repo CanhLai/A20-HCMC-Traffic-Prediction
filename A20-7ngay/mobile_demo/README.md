@@ -1,3 +1,5 @@
+> **Bản nộp V3.** Từ gốc Git, chạy `python scripts/demo.py start` theo [hướng dẫn chính](../../README.md). Các hướng dẫn mock M0/M1 bên dưới chỉ dùng kiểm tra lịch sử.
+
 ## Phase 02 · Dùng mô hình
 
 [Hướng dẫn chạy bản ML](docs/PHASE02_MODEL_INTEGRATION_REPORT.md) · [Train hoặc nhận artifact](../tv2_ai/PHASE02_MODEL_REPORT.md). Sau khi có model và build web, đặt `DK_BACKEND=model` trước khi chạy `python -m mobile_demo.api.m1_server --port 8000` từ `A20-7ngay`. Kiểm tra nhãn AI · synthetic. Phần dưới lưu hướng dẫn mock Phase 01.
