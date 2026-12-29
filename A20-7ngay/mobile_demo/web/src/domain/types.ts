@@ -106,6 +106,7 @@ export interface DK72Response {
 }
 
 export interface CompareApiResponse {
+  mode?: VehicleMode;
   request_id: string;
   input_type: 'sample' | 'custom';
   scenario_id?: string | null;

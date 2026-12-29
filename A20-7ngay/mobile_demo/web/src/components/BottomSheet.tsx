@@ -8,6 +8,7 @@ interface BottomSheetProps {
   collapsedHint: string;
   compactIdle?: boolean;
   hasResult?: boolean;
+  modelMode?: boolean;
   children: ReactNode;
 }
 
@@ -43,6 +44,7 @@ export function BottomSheet({
   collapsedHint,
   compactIdle = false,
   hasResult = false,
+  modelMode = false,
   children,
 }: BottomSheetProps) {
   const [viewportH, setViewportH] = useState<number>(() =>
@@ -159,9 +161,15 @@ export function BottomSheet({
         }}
       >
         <span className="sheet-handle-bar" aria-hidden="true" />
-        <span className="sheet-handle-hint">{collapsedHint}</span>
+        {(!modelMode || snap === 'collapsed') && <span className="sheet-handle-hint">{collapsedHint}</span>}
       </button>
 
+      {modelMode && (
+        <div className="model-scope" role="note">
+          <strong>Ước tính từ mô hình AI huấn luyện trên dữ liệu mô phỏng.</strong>
+          <span>Tuyến hình học giả định, không phải đường thật. Không sử dụng để dẫn đường.</span>
+        </div>
+      )}
       <div className="sheet-scroll">{children}</div>
     </section>
   );
