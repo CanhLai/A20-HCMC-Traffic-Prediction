@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import json
 import sys
 import threading
@@ -48,7 +49,8 @@ async def _run() -> dict:
 
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch(channel="chrome", headless=True)
+            exe = os.getenv("DK_TEST_CHROMIUM")
+            browser = await p.chromium.launch(executable_path=exe, channel=None if exe else "chrome", headless=True)
             try:
                 ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Asia/Ho_Chi_Minh")
                 page = await ctx.new_page()

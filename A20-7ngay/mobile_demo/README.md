@@ -1,3 +1,9 @@
+## Phase 02 · Dùng mô hình
+
+[Hướng dẫn chạy bản ML](docs/PHASE02_MODEL_INTEGRATION_REPORT.md) · [Train hoặc nhận artifact](../tv2_ai/PHASE02_MODEL_REPORT.md). Sau khi có model và build web, đặt `DK_BACKEND=model` trước khi chạy `python -m mobile_demo.api.m1_server --port 8000` từ `A20-7ngay`. Kiểm tra nhãn AI · synthetic. Phần dưới lưu hướng dẫn mock Phase 01.
+
+---
+
 # Đỡ Kẹt TP.HCM · Bản demo giao diện di động (M0 & M1)
 
 **NT120 · A20 V3 · DK7.2**  

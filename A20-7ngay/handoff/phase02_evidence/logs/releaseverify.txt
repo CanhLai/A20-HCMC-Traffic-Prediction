@@ -1,0 +1,4 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python verify.py tv1_data/release
+OK tv1_data/release fixture= False edges= 20 rows= 4872 pairs= 696
+{'train': 2352, 'val': 588, 'cal': 588, 'test_time': 588, 'test_area': 588, 'stress': 168}
+Exit: 0

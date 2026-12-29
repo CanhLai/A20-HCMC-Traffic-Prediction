@@ -1,6 +1,6 @@
-"""Phase 01 routing/prediction service layer wrapping the unmodified DK7.2 contract.
+"""DK7.2 routing/prediction service layer wrapping the unmodified DK7.2 contract.
 
-Modes (strictly separated, NEVER silently falling back between modes):
+Phase 02 model mode accepts only S01..S10. Legacy mock modes (strictly separated, NEVER silently falling back between modes):
 - SAMPLE: reads ONLY A20-7ngay/sample/route_geometry_fixture.json (fixed path).
 - LIVE_ROUTE_PROBE: fetches real geometry via server-side VIETMAP adapter,
   converts to DK7.2 with source_kind="probe" and access_verified=False, and
@@ -25,6 +25,8 @@ A20_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = A20_ROOT / "sample" / "route_geometry_fixture.json"
 GENERATED_10_DIR = A20_ROOT / "sample" / "generated_10"
 GENERATED_10_CATALOG_PATH = GENERATED_10_DIR / "catalog.json"
+MODEL_LABEL = "Ước tính từ mô hình AI huấn luyện trên dữ liệu mô phỏng."
+MODEL_WARNING = "Tuyến hình học giả định, không phải đường thật. Không sử dụng để dẫn đường."
 ALLOWED_SCENARIO_IDS = frozenset(f"S{i:02d}" for i in range(1, 11))
 SYNTHETIC_WARNING_TEXT = (
     "Đây là tuyến hình học giả định, không phải đường thật. "
@@ -68,8 +70,8 @@ class RoutingProxyError(RuntimeError):
 
 def get_capabilities() -> dict[str, Any]:
     """Return server capabilities without secrets, local paths, or keys."""
-    routing_configured = is_vietmap_configured()
     backend = os.environ.get("DK_BACKEND", "mock")
+    routing_configured = backend == "mock" and is_vietmap_configured()
     sample_available = FIXTURE_PATH.is_file()
     demo_routes_count = 0
     if GENERATED_10_CATALOG_PATH.is_file():
@@ -78,8 +80,11 @@ def get_capabilities() -> dict[str, Any]:
             demo_routes_count = len(raw_cat.get("scenarios", []))
         except (OSError, ValueError, TypeError):
             demo_routes_count = 0
+    if backend == "model":
+        sample_available = demo_routes_count == len(ALLOWED_SCENARIO_IDS)
     return {
-        "stage": "PHASE01_LIVE_ROUTE_PROBE" if routing_configured else "PHASE01_SAMPLE_ONLY",
+        "stage": "PHASE02_SIMULATION" if backend == "model" else (
+            "PHASE01_LIVE_ROUTE_PROBE" if routing_configured else "PHASE01_SAMPLE_ONLY"),
         "mode_availability": {
             "sample": sample_available,
             "live_route_probe": routing_configured,
@@ -271,8 +276,12 @@ def _validate_shared_endpoints(routes: list[dict[str, Any]]) -> None:
 def _run_prediction(dk_request: dict[str, Any]) -> dict[str, Any]:
     backend = os.environ.get("DK_BACKEND", "mock")
     try:
-        return predict(dk_request)
-    except (ModuleNotFoundError, FileNotFoundError, ValueError, RuntimeError):
+        result = predict(dk_request)
+        if backend == "model":
+            from tv2_ai.guards import validate_response
+            validate_response(dk_request, result, expected_source="synthetic")
+        return result
+    except (ImportError, OSError, ValueError, RuntimeError, ArithmeticError, TypeError, KeyError, AttributeError):
         if backend != "mock":
             raise RoutingProxyError(
                 503,
@@ -473,6 +482,8 @@ def compare_fixture(
     normalized_as_of = validate_as_of(as_of)
     valid_sid = validate_scenario_id(scenario_id)
 
+    if os.environ.get("DK_BACKEND") == "model" and valid_sid is None:
+        raise ClientInputError("Chọn một kịch bản từ S01 đến S10.")
     if valid_sid is not None:
         raw = _load_generated_scenario(valid_sid)
         routes = raw.get("routes", [])
@@ -498,6 +509,7 @@ def compare_fixture(
             "request_id": str(uuid.uuid4()),
             "input_type": "sample",
             "scenario_id": valid_sid,
+            "mode": valid_mode,
             "scenario_meta": {
                 "id": valid_sid,
                 "label": f"{origin_name} → {dest_name}",
@@ -511,10 +523,10 @@ def compare_fixture(
                 "route_source_kind": "fixture",
                 "route_source_label": f"Tuyến giả định {valid_sid} (fixture, không phải đường thật)",
                 "prediction_source_label": (
-                    "Ước tính từ mô phỏng (synthetic)" if is_synthetic else "Ước tính minh họa (mock)"
+                    MODEL_LABEL if is_synthetic else "Ước tính minh họa (mock)"
                 ),
-                "badge_text": "Tuyến giả định · Giờ minh họa",
-                "disclaimer_text": SYNTHETIC_WARNING_TEXT,
+                "badge_text": "AI · synthetic" if is_synthetic else "Tuyến giả định · Giờ minh họa",
+                "disclaimer_text": MODEL_WARNING if is_synthetic else SYNTHETIC_WARNING_TEXT,
                 "is_verified_routing": False,
                 "is_real_traffic": False,
             },
@@ -570,6 +582,10 @@ def compare_live_route_probe(
     valid_mode = validate_mode(mode)
     normalized_as_of = validate_as_of(as_of)
     valid_origin, valid_dest = validate_custom_points(origin, destination)
+
+    if os.environ.get("DK_BACKEND", "mock") != "mock":
+        raise RoutingProxyError(503, "BACKEND_UNAVAILABLE", "Chỉ hỗ trợ 10 tuyến mô phỏng",
+                                "Hãy chọn kịch bản S01–S10 thay cho hai ghim tùy chọn.", can_use_sample=False)
 
     if route_fetcher is None and not is_vietmap_configured():
         raise RoutingProxyError(

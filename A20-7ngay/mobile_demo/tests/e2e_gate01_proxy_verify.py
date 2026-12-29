@@ -7,6 +7,7 @@ routing evidence.
 from __future__ import annotations
 
 import asyncio
+import os
 import json
 import sys
 import threading
@@ -73,7 +74,8 @@ async def _run_all() -> dict:
     results: dict = {"scope": "OFFLINE_MOCKED_PROXY_E2E_NOT_LIVE_VIETMAP", "checks": {}}
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(channel="chrome", headless=True)
+        exe = os.getenv("DK_TEST_CHROMIUM")
+        browser = await p.chromium.launch(executable_path=exe, channel=None if exe else "chrome", headless=True)
         try:
             # 1. No-key custom A/B -> 503 error card, no silent fallback
             srv1, thr1, url1 = _start_server()

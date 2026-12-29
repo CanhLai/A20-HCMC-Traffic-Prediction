@@ -1,0 +1,182 @@
+[8f05ac53cdba55adf0cd81d856e8ab1cc426bb4a] /workspace/phase02/A20-7ngay python -m tv2_ai.coverage_review
+{
+  "range": {
+    "is_weekend": [
+      0.0,
+      1.0
+    ],
+    "length_m": [
+      71.909359,
+      488.420156
+    ],
+    "mid_lat": [
+      10.76852692,
+      10.82113108
+    ],
+    "mid_lon": [
+      106.65108348,
+      106.72621755
+    ],
+    "motorcycle": [
+      0.0,
+      1.0
+    ],
+    "time_cos": [
+      -1.0,
+      1.0
+    ],
+    "time_sin": [
+      -1.0,
+      1.0
+    ],
+    "weekday": [
+      0.0,
+      6.0
+    ]
+  },
+  "scenarios": {
+    "S01": {
+      "n": 8064,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S02": {
+      "n": 8064,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S03": {
+      "n": 16128,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S04": {
+      "n": 8064,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S05": {
+      "n": 11088,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S06": {
+      "n": 16128,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S07": {
+      "n": 8064,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S08": {
+      "n": 8064,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S09": {
+      "n": 16128,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    },
+    "S10": {
+      "n": 16128,
+      "out_rows": 0,
+      "outside": {
+        "length_m": 0,
+        "mid_lat": 0,
+        "mid_lon": 0,
+        "motorcycle": 0,
+        "weekday": 0,
+        "is_weekend": 0,
+        "time_sin": 0,
+        "time_cos": 0
+      }
+    }
+  },
+  "n": 115920,
+  "out_rows": 0
+}
+Exit: 0

@@ -127,6 +127,7 @@ export function ComparisonResultPanel({
     <div
       className="results-stack"
       data-app-mode={appMode}
+      data-source={dk72.source}
       data-scenario-id={activeScenarioId ?? ''}
       data-committed-mode={committedMode}
       data-committed-route={activeRouteId}
@@ -203,7 +204,7 @@ export function ComparisonResultPanel({
               value={activeScenarioId}
               onChange={(e) => onSelectScenario(e.target.value || null)}
             >
-              <option value="">Tuyến mẫu 2 nhánh (R0/R1)</option>
+              {dk72.source !== 'synthetic' && <option value="">Tuyến mẫu 2 nhánh (R0/R1)</option>}
               {demoScenarios.map((sc) => (
                 <option key={sc.id} value={sc.id}>
                   {sc.id} · {sc.label}
@@ -211,9 +212,9 @@ export function ComparisonResultPanel({
               ))}
             </select>
           </div>
-          <p className="synthetic-warning-banner" role="note">
-            {warningText}
-          </p>
+          {dk72.source !== 'synthetic' && (
+            <p className="synthetic-warning-banner" role="note">{warningText}</p>
+          )}
         </>
       )}
 

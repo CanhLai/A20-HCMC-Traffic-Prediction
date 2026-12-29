@@ -1,0 +1,43 @@
+[3a19ed3bc39c4367c373534d88cfba5635a1c845] /workspace/phase02/A20-7ngay python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release
+[
+  {
+    "edges": 145,
+    "trips": {
+      "train": 9520,
+      "val": 4760,
+      "cal": 4760,
+      "test_time": 4760,
+      "test_area": 1428,
+      "stress": 1360
+    },
+    "by_split": {
+      "train": 109480,
+      "val": 54740,
+      "cal": 54740,
+      "test_time": 54740,
+      "test_area": 14280,
+      "stress": 15640
+    },
+    "by_mode": {
+      "motorcycle": 151810,
+      "passenger": 151810
+    },
+    "traversals": 303620,
+    "days": {
+      "train": 14,
+      "val": 7,
+      "cal": 7,
+      "test_time": 7,
+      "test_area": 7,
+      "stress": 2
+    }
+  },
+  {
+    "config.json": "cc5d705312af0028e4d26173965de3f764d79af71029817656822c2d4aee28f3",
+    "edges.csv": "19709301a2a66496acfa3bdf3a3bc39da64cbafccf080a0f01489d83784e6cc1",
+    "development.csv": "4c53292590eb242e1538d8b47ce9199706a6186c043738d2911b8765e8a41e1c",
+    "topology.json": "c9240a39f380281b80f6e14889a2a53c657c97bfce2982fc9818f9795ee505dc",
+    "traversals.csv": "2a6324ab3768139732b37d454fe532afc7141072516c5434b482bbef30ad84c5"
+  }
+]
+Exit: 0

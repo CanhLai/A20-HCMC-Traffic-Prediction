@@ -1,0 +1,70 @@
+[560a862ae3734dc1a3f1b18e618c1bc44677ba00] /workspace/phase02/A20-7ngay python -m tv1_data.demo_qa --sensitivity /workspace/p2logs/replay /workspace/p2logs/alternate /workspace/p2logs/loaded
+{
+  "replay_exact": true,
+  "train": {
+    "seed120": {
+      "sha": "4c53292590eb242e1538d8b47ce9199706a6186c043738d2911b8765e8a41e1c",
+      "travel_s": {
+        "n": 109480,
+        "min": 7.190936,
+        "median": 47.605403,
+        "p95": 216.2832478,
+        "mean": 71.114779,
+        "max": 457.893896,
+        "zero_pct": 0.0
+      },
+      "heavy_s": {
+        "n": 109480,
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 216.26354405,
+        "mean": 29.175687,
+        "max": 457.893896,
+        "zero_pct": 83.3997
+      }
+    },
+    "seed121": {
+      "sha": "751d5c89799e8ce8a2bd2a4fcd0a2632328e41f7af7e7091471ee9d9fefdf7db",
+      "travel_s": {
+        "n": 109480,
+        "min": 7.190936,
+        "median": 47.298004,
+        "p95": 178.16159664999998,
+        "mean": 66.069508,
+        "max": 457.893896,
+        "zero_pct": 0.0
+      },
+      "heavy_s": {
+        "n": 109480,
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 177.55454699999999,
+        "mean": 21.841459,
+        "max": 457.893896,
+        "zero_pct": 86.297
+      }
+    },
+    "load015": {
+      "sha": "8940d8e6b2ef4437bf63ecdadb133d5191bed9bae571e879cb6d0b67610ae83f",
+      "travel_s": {
+        "n": 109480,
+        "min": 7.259917,
+        "median": 53.2492165,
+        "p95": 289.22316315,
+        "mean": 86.759294,
+        "max": 457.893896,
+        "zero_pct": 0.0
+      },
+      "heavy_s": {
+        "n": 109480,
+        "min": 0.0,
+        "median": 0.0,
+        "p95": 289.22316315,
+        "mean": 46.348995,
+        "max": 457.893896,
+        "zero_pct": 76.9127
+      }
+    }
+  }
+}
+Exit: 0

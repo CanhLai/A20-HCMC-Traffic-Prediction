@@ -66,6 +66,7 @@ interface CommittedComparison {
 
 export default function App() {
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
+  const modelMode = capabilities?.backend === 'model';
   const [demoRoutes, setDemoRoutes] = useState<DemoScenarioSummary[]>([]);
   const [demoWarning, setDemoWarning] = useState<string>(DEFAULT_SYNTHETIC_WARNING);
   const [inputMode, setInputMode] = useState<InputMode>('idle');
@@ -155,6 +156,7 @@ export default function App() {
     abortOnly();
     const prev = committedRef.current;
     if (prev) {
+      lastScenarioIdRef.current = prev.scenarioId;
       setDraftMode(prev.mode);
       setDraftTimeMode(prev.timeMode);
       setDraftCustomHhmm(prev.customHhmm);
@@ -234,6 +236,17 @@ export default function App() {
         // Future-proofing from Section 4: verify response input_type matches request.
         if (resp.input_type !== opts.nextInputType) {
           throw new Error('Loại dữ liệu phản hồi không khớp với yêu cầu đã gửi.');
+        }
+
+        if ((resp.scenario_id ?? null) !== targetScenarioId ||
+            (targetScenarioId && (resp.scenario_meta?.id !== targetScenarioId || resp.mode !== opts.nextMode))) {
+          throw new Error('Kịch bản hoặc phương tiện trả về không khớp yêu cầu.');
+        }
+        if (modelMode && (resp.dk72_response?.source !== 'synthetic' || !targetScenarioId ||
+            resp.ui_source?.route_source_kind !== 'fixture' || resp.ui_source.is_real_traffic !== false ||
+            resp.dk72_response.status !== 'single_route' || resp.display_routes?.length !== 1 ||
+            resp.display_routes[0]?.route_id !== 'R0')) {
+          throw new Error('Nguồn dự báo hoặc tuyến mô phỏng không hợp lệ.');
         }
 
         const validated = validateDk72Response(
@@ -328,7 +341,7 @@ export default function App() {
         }
       }
     },
-    [abortOnly, computeEffectiveAsOf],
+    [abortOnly, computeEffectiveAsOf, modelMode],
   );
 
   // Escape key closes top-most layer first
@@ -530,7 +543,7 @@ export default function App() {
   };
 
   const handleStartSample = () => {
-    handleSelectScenario(null);
+    handleSelectScenario(modelMode ? 'S01' : null);
   };
 
   const handleRequestOpenSampleFromError = () => {
@@ -553,7 +566,7 @@ export default function App() {
       }
       void executeCompare({
         nextInputType: 'sample',
-        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
+        nextScenarioId: lastScenarioIdRef.current,
         nextMode,
         nextTimeMode: draftTimeMode,
         nextHhmm: draftCustomHhmm,
@@ -589,7 +602,7 @@ export default function App() {
     if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
-        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
+        nextScenarioId: lastScenarioIdRef.current,
         nextMode: draftMode,
         nextTimeMode,
         nextHhmm: draftCustomHhmm,
@@ -617,7 +630,7 @@ export default function App() {
     if (inputMode === 'sample') {
       void executeCompare({
         nextInputType: 'sample',
-        nextScenarioId: committed?.scenarioId ?? lastScenarioIdRef.current,
+        nextScenarioId: lastScenarioIdRef.current,
         nextMode: draftMode,
         nextTimeMode: 'custom',
         nextHhmm: hhmm,
@@ -650,7 +663,7 @@ export default function App() {
   const handleSubmitCompare = () => {
     if (isLoading) return;
     if (inputMode === 'sample') {
-      handleSelectScenario(committed?.scenarioId ?? lastScenarioIdRef.current);
+      handleSelectScenario(committed ? committed.scenarioId : lastScenarioIdRef.current);
       return;
     }
     if (!origin || !destination) return;
@@ -697,6 +710,7 @@ export default function App() {
     if (committed) {
       return committed.uiSource.badge_text;
     }
+    if (capabilities?.backend === 'model') return 'AI · synthetic';
     if (capabilities?.live_routing_enabled) {
       return 'Tuyến thật (probe) · Giờ thử';
     }
@@ -761,9 +775,13 @@ export default function App() {
         snap={sheetSnap}
         onSnapChange={setSheetSnap}
         collapsedHint={collapsedHint}
+        modelMode={modelMode || committed?.validated.dk72.source === 'synthetic'}
         compactIdle={inputMode === 'idle' && !analysis && !errorState}
         hasResult={Boolean(analysis)}
       >
+        {isLoading && !committed && inputMode === 'idle' && (
+          <button type="button" className="update-cancel-btn" onClick={handleCancelInFlight}>Hủy</button>
+        )}
         {toastMsg && (
           <p className="inline-notice" role="status" aria-live="polite">
             {toastMsg}
@@ -781,6 +799,11 @@ export default function App() {
           </div>
         )}
 
+        {modelMode && !analysis && (errorState || inputMode !== 'idle') && (
+          <button type="button" className="btn-secondary" onClick={handleClearBoth}>
+            Quay lại chọn tuyến mô phỏng
+          </button>
+        )}
         {inputMode === 'idle' && !analysis && !errorState && (
           <div className="entry-block">
             <h1 className="entry-heading">Đi ngay hay chờ 15–30 phút?</h1>
@@ -795,7 +818,7 @@ export default function App() {
                 disabled={isLoading}
               >
                 <FlaskConical size={18} aria-hidden="true" />
-                <span>Thử tuyến mẫu</span>
+                <span>{modelMode ? 'Thử tuyến S01' : 'Thử tuyến mẫu'}</span>
               </button>
               {demoRoutes.length > 0 && (
                 <div className="scenario-picker-block">
@@ -806,8 +829,7 @@ export default function App() {
                     id="demo-scenario-select"
                     className="scenario-select"
                     aria-label="10 tuyến mô phỏng"
-                    defaultValue=""
-                    disabled={isLoading}
+                    value=""
                     onChange={(e) => {
                       const val = e.target.value;
                       if (val) handleSelectScenario(val);
@@ -830,12 +852,14 @@ export default function App() {
                 <Crosshair size={18} aria-hidden="true" />
                 <span>Chọn trên bản đồ</span>
               </button>
-              {demoRoutes.length > 0 && (
+              {!modelMode && demoRoutes.length > 0 && (
                 <p className="synthetic-warning-banner" role="note">
                   {demoWarning}
                 </p>
               )}
-              {routingDisabled ? (
+              {modelMode ? (
+                <p className="entry-limitation">Chỉ tính giờ trên S01–S10. Ghim tùy chọn chỉ để xem bản đồ.</p>
+              ) : routingDisabled ? (
                 <p className="entry-limitation">
                   Bạn có thể đặt ghim. Bản này chỉ tính giờ cho tuyến mẫu.
                 </p>

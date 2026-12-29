@@ -1,0 +1,4 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python verify.py tv1_data/pilot
+OK tv1_data/pilot fixture= False edges= 20 rows= 1092 pairs= 156
+{'train': 336, 'val': 168, 'cal': 168, 'test_time': 168, 'test_area': 168, 'stress': 84}
+Exit: 0

@@ -1,0 +1,12 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python -m pip install --target /workspace/p2logs/addons --no-deps opencv-python-headless==4.11.0.86
+WARNING: The directory '$HOME/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Collecting opencv-python-headless==4.11.0.86
+  Downloading opencv_python_headless-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+Downloading opencv_python_headless-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (50.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.0/50.0 MB 1.4 MB/s  0:00:36
+Installing collected packages: opencv-python-headless
+Successfully installed opencv-python-headless-4.11.0.86
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Exit: 0

@@ -1,0 +1,62 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python -m tv1_data.qa tv1_data/release
+OK tv1_data/release fixture= False edges= 20 rows= 4872 pairs= 696
+{'train': 2352, 'val': 588, 'cal': 588, 'test_time': 588, 'test_area': 588, 'stress': 168}
+{
+  "status": "PASS_SYNTHETIC_PILOT",
+  "counts": {
+    "edges": 20,
+    "traversals": 4872,
+    "pairs": 696,
+    "by_split": {
+      "train": 2352,
+      "val": 588,
+      "cal": 588,
+      "test_time": 588,
+      "test_area": 588,
+      "stress": 168
+    },
+    "by_mode": {
+      "motorcycle": 2436,
+      "passenger": 2436
+    }
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 20
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 20
+    },
+    "road_class": {
+      "present": 0,
+      "total": 20
+    }
+  },
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "checks": [
+    "shared verifier",
+    "file hashes",
+    "counts",
+    "connected directed routes",
+    "disjoint dates/runs/pairs",
+    "held-out B edges",
+    "label replay",
+    "shared traffic state",
+    "both modes per split",
+    "optional masking",
+    "development excludes holdouts"
+  ],
+  "limitation": "No real-route or real-world accuracy evidence"
+}
+Exit: 0

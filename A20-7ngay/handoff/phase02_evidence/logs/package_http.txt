@@ -1,0 +1,26 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay python /workspace/p2logs/checkpackage.py
+Đỡ Kẹt TP.HCM server đang chạy tại http://127.0.0.1:36535 (stage=PHASE02_SIMULATION, backend=model)
+[A20] GET / -> 200
+[A20] GET /api/capabilities -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+PASS extracted bundle index, capabilities, synthetic 10 scenarios x 2 modes x 3 leads, no CSV
+Exit: 0

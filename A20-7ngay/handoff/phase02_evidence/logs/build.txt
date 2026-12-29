@@ -1,0 +1,20 @@
+[de18db3a810bbb0215fc96a22ece70c72e72cb50] /workspace/phase02/A20-7ngay/mobile_demo/web npm run build
+
+> do-ket-hcmc-mobile-demo@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1600 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.17 kB │ gzip:   0.66 kB
+dist/assets/index-dvo5__-W.css   42.69 kB │ gzip:  12.10 kB
+dist/assets/index-BNB39Bpk.js   375.14 kB │ gzip: 114.89 kB
+✓ built in 11.21s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit: 0

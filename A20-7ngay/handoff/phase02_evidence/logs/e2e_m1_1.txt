@@ -1,0 +1,83 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/p2reg/A20-7ngay python mobile_demo/tests/e2e_m1_1_verify.py
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+P0.1 PASS | B0=Xe máy
+· Chạy 2 phút
+· Ùn 0 phút | B1(cancel)=Xe máy
+· Chạy 2 phút
+· Ùn 0 phút | B2(car)=Ô tô
+· Chạy 3 phút
+· Ùn 0 phút | R0_1700=Đến 17:03
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] POST /api/compare -> 200
+P0.2 PASS | snap_back=(102.0,286.0) vs orig=(102.0,286.0) | rows=3
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+Vòng 2 PASS | {'360x800': {'gapPx': 271, 'gapRatio': 0.339, 'allRowsVisible': True}, '390x844': {'gapPx': 286, 'gapRatio': 0.339, 'allRowsVisible': True}, '430x932': {'gapPx': 316, 'gapRatio': 0.339, 'allRowsVisible': True}, '1366x768': {'gapPx': None, 'gapRatio': None, 'allRowsVisible': True}}
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+Vòng 3 PASS | +15='Kịp giờ hẹn 17:25, còn khoảng 7 phút.' | +30='Trễ khoảng 8 phút so với hẹn 17:25.' | extra_api=0
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/capabilities -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET /api/capabilities -> 200
+Vòng 3 M1.1.1 PASS | preserved=2026-12-31T17:28:00+07:00 | past_hero='Giờ hẹn 10:03 ngày 29/12 đã qua trước giờ xuất phát (trễ khoảng 7 giờ).' | extra_api=0
+[A20] GET / -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET /api/capabilities -> 200
+TileFallback PASS | Notice + reload visible while 3 sample rows stay usable
+[A20] GET / -> 200
+[A20] GET /assets/index-dvo5__-W.css -> 200
+[A20] GET /assets/index-BNB39Bpk.js -> 200
+[A20] GET /api/demo-routes -> 200
+[A20] GET /api/capabilities -> 200
+VIDEO SAVED: m1_1_walkthrough_390x844.mp4 (29 frames)
+WROTE: /workspace/p2reg/A20-7ngay/mobile_demo/docs/evidence/e2e_m1_1_results.json
+WROTE: /workspace/p2reg/A20-7ngay/mobile_demo/docs/evidence/m1_1_after_fix.log
+Exit: 0

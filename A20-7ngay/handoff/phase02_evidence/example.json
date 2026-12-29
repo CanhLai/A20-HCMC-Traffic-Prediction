@@ -1,0 +1,130 @@
+{
+  "request": {
+    "scenario_id": "S06",
+    "input_type": "sample",
+    "mode": "passenger",
+    "as_of": "2026-12-28T17:00:00+07:00"
+  },
+  "response": {
+    "request_id": "f2514896-f543-4ab1-ac91-c0e7c9edb9d1",
+    "input_type": "sample",
+    "scenario_id": "S06",
+    "mode": "passenger",
+    "scenario_meta": {
+      "id": "S06",
+      "label": "ĐH Bách Khoa TP.HCM → Sân bay Tân Sơn Nhất",
+      "origin": "ĐH Bách Khoa TP.HCM",
+      "destination": "Sân bay Tân Sơn Nhất",
+      "synthetic_polyline_length_m": 5573.3,
+      "not_actual_road": true
+    },
+    "ui_source": {
+      "app_mode": "SAMPLE",
+      "route_source_kind": "fixture",
+      "route_source_label": "Tuyến giả định S06 (fixture, không phải đường thật)",
+      "prediction_source_label": "Ước tính từ mô hình AI huấn luyện trên dữ liệu mô phỏng.",
+      "badge_text": "AI · synthetic",
+      "disclaimer_text": "Tuyến hình học giả định, không phải đường thật. Không sử dụng để dẫn đường.",
+      "is_verified_routing": false,
+      "is_real_traffic": false
+    },
+    "display_routes": [
+      {
+        "route_id": "R0",
+        "allowed_modes": [
+          "motorcycle",
+          "passenger"
+        ],
+        "access_verified": false,
+        "coordinates": [
+          [
+            106.6578,
+            10.7721
+          ],
+          [
+            106.655118,
+            10.7777049
+          ],
+          [
+            106.6519573,
+            10.7832494
+          ],
+          [
+            106.6507922,
+            10.7890455
+          ],
+          [
+            106.6523956,
+            10.7951906
+          ],
+          [
+            106.6551369,
+            10.8014791
+          ],
+          [
+            106.6564143,
+            10.8075832
+          ],
+          [
+            106.6549485,
+            10.8133413
+          ],
+          [
+            106.6519,
+            10.8189
+          ]
+        ],
+        "origin": {
+          "lat": 10.7721,
+          "lon": 106.6578
+        },
+        "destination": {
+          "lat": 10.8189,
+          "lon": 106.6519
+        }
+      }
+    ],
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "synthetic",
+      "feature_profile": "geometry_core",
+      "status": "single_route",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-12-28T17:00:00+07:00",
+          "arrive_at": "2026-12-28T17:54:44.565243+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3284.565,
+          "heavy_s": 3069.605,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-12-28T17:15:00+07:00",
+          "arrive_at": "2026-12-28T18:05:58.206071+07:00",
+          "length_m": 5573.255,
+          "travel_s": 3058.206,
+          "heavy_s": 2842.969,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-12-28T17:30:00+07:00",
+          "arrive_at": "2026-12-28T18:12:47.878277+07:00",
+          "length_m": 5573.255,
+          "travel_s": 2567.878,
+          "heavy_s": 1992.802,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  }
+}
