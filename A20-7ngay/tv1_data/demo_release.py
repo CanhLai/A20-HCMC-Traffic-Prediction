@@ -2,6 +2,7 @@
 import argparse
 import csv
 from collections import Counter
+from contextlib import nullcontext
 from datetime import timedelta
 import json
 from pathlib import Path
@@ -48,7 +49,7 @@ def make_network(cfg):
     return edges, paths, sources
 
 
-def generate(folder=DEFAULT, seed=120, extra_load=0.0):
+def generate(folder=DEFAULT, seed=120, extra_load=0.0, *, development_only=False):
     cfg = json.loads((HERE / "demo_config.json").read_text(encoding="utf-8"))
     if not 0 <= extra_load <= 1:
         raise ValueError("extra-load outside [0,1]")
@@ -56,6 +57,8 @@ def generate(folder=DEFAULT, seed=120, extra_load=0.0):
     edges, paths, sources = make_network(cfg)
     folder = Path(folder)
     folder.mkdir(exist_ok=True, parents=True)
+    if development_only and any(folder.iterdir()):
+        raise ValueError("Use an empty directory for a development-only run")
     if (folder / "manifest.json").exists():
         old = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         if old.get("simulator_version") != cfg["simulator_version"]:
@@ -65,16 +68,24 @@ def generate(folder=DEFAULT, seed=120, extra_load=0.0):
     save_json(folder / "topology.json", paths)
     day = dk.when(cfg["start_date"] + "T00:00:00+07:00")
     windows, counts, vehicles, trips = {}, Counter(), Counter(), Counter()
-    with (folder / "traversals.csv").open("w", newline="", encoding="utf-8") as all_out, (
+    full_output = (nullcontext() if development_only else
+                   (folder / "traversals.csv").open("w", newline="", encoding="utf-8"))
+    with full_output as all_out, (
             folder / "development.csv").open("w", newline="", encoding="utf-8") as dev_out:
-        all_csv, dev_csv = [csv.writer(f, lineterminator="\n") for f in (all_out, dev_out)]
-        for writer in (all_csv, dev_csv):
-            writer.writerow(dk.DATA_COLS)
+        dev_csv = csv.writer(dev_out, lineterminator="\n")
+        dev_csv.writerow(dk.DATA_COLS)
+        if all_out is not None:
+            all_csv = csv.writer(all_out, lineterminator="\n")
+            all_csv.writerow(dk.DATA_COLS)
         for split in dk.SPLITS:
             windows[split] = []
             sim = dict(cfg, stress_load=extra_load + (cfg["stress_load"] if split == "stress" else 0))
             for _ in range(cfg["days"][split]):
                 windows[split].append(str(day.date()))
+                if development_only and split not in DEV:
+                    # Keep the calendar for split checks without generating held-out labels.
+                    day += timedelta(days=1)
+                    continue
                 run = f"{seed}:{day.date()}"
                 for minute in cfg["departure_minutes"]:
                     dep = day + timedelta(minutes=minute)
@@ -91,7 +102,8 @@ def generate(folder=DEFAULT, seed=120, extra_load=0.0):
                                     raise ValueError("Invalid traversal duration")
                                 row = [cfg["network_version"], run, split, pair, mode, dep.isoformat(),
                                        "R0", idx, eid, entry.isoformat(), t, h]
-                                all_csv.writerow(row)
+                                if all_out is not None:
+                                    all_csv.writerow(row)
                                 if split in DEV:
                                     dev_csv.writerow(row)
                                 counts[split] += 1
@@ -100,7 +112,9 @@ def generate(folder=DEFAULT, seed=120, extra_load=0.0):
                             if entry.date() != day.date():
                                 raise ValueError("Split boundary crossed")
                 day += timedelta(days=1)
-    names = ["config.json", "edges.csv", "development.csv", "topology.json", "traversals.csv"]
+    names = ["config.json", "edges.csv", "development.csv", "topology.json"]
+    if not development_only:
+        names.append("traversals.csv")
     manifest = dict(schema=dk.VERSION, feature_profile=dk.FEATURE_PROFILE, feature_order=dk.feature_keys(),
                     source="synthetic", fixture=False, seed=seed, network_version=cfg["network_version"],
                     simulator_version=cfg["simulator_version"], time_windows=windows, config=cfg,
@@ -113,6 +127,9 @@ def generate(folder=DEFAULT, seed=120, extra_load=0.0):
                                 traversals=sum(counts.values()), days=cfg["days"]),
                     holdouts="Only TV1 holds traversals.csv. AI reads development.csv only.",
                     sha256={name: digest(folder / name) for name in names})
+    if development_only:
+        manifest["holdouts"] = "Development only. Reserved dates skipped before simulation."
+        manifest["counts"]["days"] = {k: cfg["days"][k] for k in DEV}
     save_json(folder / "manifest.json", manifest)
     return manifest
 
@@ -122,6 +139,8 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, default=DEFAULT)
     ap.add_argument("--seed", type=int, default=120)
     ap.add_argument("--extra-load", type=float, default=0.)
+    ap.add_argument("--development-only", action="store_true",
+                    help="Only simulate train, val, cal in an empty directory")
     args = ap.parse_args()
-    m = generate(args.out, args.seed, args.extra_load)
+    m = generate(args.out, args.seed, args.extra_load, development_only=args.development_only)
     print(json.dumps([m["counts"], m["sha256"]], indent=2))
