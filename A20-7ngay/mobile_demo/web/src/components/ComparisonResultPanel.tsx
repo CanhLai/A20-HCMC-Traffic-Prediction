@@ -6,7 +6,7 @@ import {
   getRouteDisplayName,
 } from '../domain/comparison';
 import { evaluateDeadline, formatShortDateVi } from '../domain/deadline';
-import { parseIsoInHcmc } from '../domain/hcmcTime';
+import { getNowHcmcParts, parseIsoInHcmc } from '../domain/hcmcTime';
 import type {
   DK72Response,
   DemoScenarioSummary,
@@ -95,6 +95,8 @@ export function ComparisonResultPanel({
 
   const selectedDeadline = deadlineByLead.get(selectedRow.leadMin) ?? null;
   const baseDateIso = parseIsoInHcmc(committedAsOfIso).isoDate;
+  const today = getNowHcmcParts().isoDate;
+  const departureDate = baseDateIso !== today ? formatShortDateVi(baseDateIso, today) : null;
   const deadlineParts = deadlineIso ? parseIsoInHcmc(deadlineIso) : null;
   const deadlineClock = deadlineParts?.hhmm ?? null;
   const deadlineDateSuffix =
@@ -137,7 +139,7 @@ export function ComparisonResultPanel({
         <div className="update-loading-bar" role="status" aria-live="polite">
           <span className="spinner spinner--dark" aria-hidden="true" />
           <span className="update-loading-text">
-            Đang tính cho {draftVehicleLabel}…
+            Đang tính cho {draftVehicleLabel}… Bảng vẫn là kết quả trước.
           </span>
           <button
             type="button"
@@ -247,10 +249,10 @@ export function ComparisonResultPanel({
           type="button"
           className="toolbar-chip tabular"
           onClick={onOpenTimePicker}
-          aria-label={`Đổi giờ xuất phát (hiện tại ${baseClock})`}
+          aria-label={`Đổi giờ xuất phát (hiện tại ${baseClock} ${departureDate ?? "hôm nay"})`}
         >
           <Clock size={14} aria-hidden="true" />
-          <span>{committedTimeMode === 'now' ? `Ngay ${baseClock}` : baseClock}</span>
+          <span>{committedTimeMode === 'now' ? `Ngay ${baseClock}` : baseClock}{departureDate && <span className="toolbar-date">{departureDate}</span>}</span>
         </button>
 
         {deadlineClock ? (
@@ -262,7 +264,7 @@ export function ComparisonResultPanel({
               aria-label={`Đổi giờ hẹn (hiện tại ${deadlineButtonText})`}
             >
               <CalendarClock size={14} aria-hidden="true" />
-              <span>{deadlineButtonText}</span>
+              <span>{deadlineClock}{deadlineDateSuffix && <span className="toolbar-date">{deadlineDateSuffix}</span>}</span>
             </button>
             <button
               type="button"
@@ -337,6 +339,7 @@ export function ComparisonResultPanel({
                 key={item.leadMin}
                 type="button"
                 role="radio"
+                aria-label={`${leadText}, đi ${item.departClock}${item.departDayDelta ? ' ngày hôm sau' : ''}, đến ${item.arriveClock}${item.arriveDayDelta ? ' ngày hôm sau' : ''}, chạy ${item.travelText}, ùn nặng ${item.heavyText}. ${dEval?.rowLabel ?? ''}`}
                 data-lead-min={item.leadMin}
                 aria-checked={item.leadMin === selectedLead}
                 className="compare-row-v2"

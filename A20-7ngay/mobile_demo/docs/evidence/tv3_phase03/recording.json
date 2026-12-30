@@ -1,0 +1,81 @@
+{
+  "events_s": [
+    [
+      0.0,
+      "Chọn một trong 10 tuyến mô phỏng"
+    ],
+    [
+      6.4,
+      "Ghim A/B và tuyến S06"
+    ],
+    [
+      14.7,
+      "Đổi phương tiện"
+    ],
+    [
+      20.1,
+      "Chọn giờ TP.HCM"
+    ],
+    [
+      24.4,
+      "Mốc gốc 17:00"
+    ],
+    [
+      32.5,
+      "Đi lúc 17:15"
+    ],
+    [
+      41.6,
+      "Đi lúc 17:30"
+    ],
+    [
+      48.8,
+      "Hẹn 18:00"
+    ],
+    [
+      54.0,
+      "So sánh sớm và trễ"
+    ],
+    [
+      62.4,
+      "Dòng thời gian"
+    ],
+    [
+      70.1,
+      "Qua nửa đêm"
+    ],
+    [
+      76.4,
+      "Hẹn ngày hôm sau"
+    ],
+    [
+      80.6,
+      "Mốc +30 và cảnh báo trễ"
+    ],
+    [
+      89.0,
+      "Trở lại 17:00"
+    ],
+    [
+      93.6,
+      "Thiếu model, API trả 503"
+    ],
+    [
+      101.4,
+      "Khôi phục model và thử lại"
+    ],
+    [
+      109.6,
+      "Kết quả mô phỏng S06"
+    ]
+  ],
+  "walkthrough_s": 115.8,
+  "browser": "158.0.8127.0",
+  "commit": "a95a8f36dd961e4362511d6f109754610867f8a1",
+  "model": "dk72-demo-tree-v1",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "source": "synthetic"
+}

@@ -24,7 +24,7 @@ function getSnapHeightPx(
   }
   if (snap === 'half') {
     if (compactIdle) {
-      return Math.min(326, Math.round(viewportH * 0.42));
+      return Math.min(416, Math.round(viewportH * 0.52));
     }
     if (hasResult) {
       // Strictly guarantee >= 33.5% (> 1/3) interactive map gap between compact top bar (60px) and sheet top!
@@ -166,8 +166,8 @@ export function BottomSheet({
 
       {modelMode && (
         <div className="model-scope" role="note">
-          <strong>Ước tính từ mô hình AI huấn luyện trên dữ liệu mô phỏng.</strong>
-          <span>Tuyến hình học giả định, không phải đường thật. Không sử dụng để dẫn đường.</span>
+          <strong>AI dự báo từ dữ liệu mô phỏng.</strong>
+          <span>Tuyến giả định, không có giao thông thời gian thực. Không dùng để dẫn đường.</span>
         </div>
       )}
       <div className="sheet-scroll">{children}</div>

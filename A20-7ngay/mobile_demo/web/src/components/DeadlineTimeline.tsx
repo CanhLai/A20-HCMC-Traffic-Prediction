@@ -45,19 +45,17 @@ export function DeadlineTimeline({
       </div>
 
       <div className="timeline-body">
-        <div
-          className="timeline-deadline-line"
-          style={{ left: `calc(54px + (100% - 54px) * ${deadlinePct / 100})` }}
-          aria-hidden="true"
-        >
-          <span className="timeline-deadline-label tabular">{deadlineClock}</span>
+        <div className="timeline-guide" aria-hidden="true">
+          <div className="timeline-deadline-line" style={{ left: `${deadlinePct}%` }}>
+            <span className="timeline-deadline-label tabular">{deadlineClock}</span>
+          </div>
         </div>
 
         {rows.map((item) => {
           const evalRes = evaluateDeadline(item.row, deadlineIso, baseAsOfIso);
           const leftPct = pct(Date.parse(item.row.depart_at));
           const rightPct = pct(Date.parse(item.row.arrive_at));
-          const widthPct = Math.max(4, rightPct - leftPct);
+          const widthPct = rightPct - leftPct;
 
           return (
             <button

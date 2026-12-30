@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Clock, Play, X } from 'lucide-react';
 import { getNowHcmcParts, isTimePastTodayHcmc } from '../domain/hcmcTime';
 import type { TimeMode } from '../domain/types';
@@ -26,18 +26,24 @@ export function TimePickerDialog({
 }: TimePickerDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
+  // Manual entry is a draft. Escape must not silently change the trip.
+  const [draft, setDraft] = useState({ hhmm: customHhmm, offset: customDayOffset, mode: timeMode });
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (isOpen) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        setDraft({ hhmm: customHhmm, offset: customDayOffset, mode: timeMode });
+        dialog.showModal();
+      }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [isOpen]);
+  }, [isOpen, customHhmm, customDayOffset, timeMode]);
 
   const nowParts = getNowHcmcParts();
-  const isPastToday = isTimePastTodayHcmc(customHhmm, nowParts);
+  const isPastToday = isTimePastTodayHcmc(draft.hhmm, nowParts);
   const dialogProps = { closedby: 'any' } as Record<string, string>;
 
   return (
@@ -74,7 +80,7 @@ export function TimePickerDialog({
             <button
               type="button"
               role="radio"
-              aria-checked={timeMode === 'now'}
+              aria-checked={draft.mode === 'now'}
               className="segmented-option"
               onClick={() => {
                 onSelectNow();
@@ -87,11 +93,10 @@ export function TimePickerDialog({
             <button
               type="button"
               role="radio"
-              aria-checked={timeMode === 'custom'}
+              aria-checked={draft.mode === 'custom'}
               className="segmented-option"
               onClick={() => {
-                const offset: 0 | 1 = isTimePastTodayHcmc(customHhmm, nowParts) ? 1 : 0;
-                onSelectCustom(customHhmm, offset);
+                setDraft({ ...draft, mode: 'custom' });
               }}
             >
               <Clock size={14} aria-hidden="true" />
@@ -107,12 +112,11 @@ export function TimePickerDialog({
               id="dialog-time-input"
               type="time"
               className="time-input"
-              value={customHhmm}
+              value={draft.hhmm}
               onChange={(e) => {
                 const next = e.target.value;
-                if (!next) return;
                 const autoOffset: 0 | 1 = isTimePastTodayHcmc(next, nowParts) ? 1 : 0;
-                onSelectCustom(next, autoOffset);
+                setDraft({ hhmm: next, offset: autoOffset, mode: 'custom' });
               }}
             />
           </div>
@@ -123,7 +127,7 @@ export function TimePickerDialog({
                 key={preset}
                 type="button"
                 className={`quick-time-btn ${
-                  timeMode === 'custom' && customHhmm === preset ? 'quick-time-btn--active' : ''
+                  draft.mode === 'custom' && draft.hhmm === preset ? 'quick-time-btn--active' : ''
                 }`}
                 onClick={() => {
                   const autoOffset: 0 | 1 = isTimePastTodayHcmc(preset, nowParts) ? 1 : 0;
@@ -136,24 +140,32 @@ export function TimePickerDialog({
             ))}
           </div>
 
-          {timeMode === 'custom' && isPastToday && (
+          {draft.mode === 'custom' && isPastToday && (
             <div className="past-time-notice">
               <span>
-                {customDayOffset === 1
+                {draft.offset === 1
                   ? 'Giờ này đã qua hôm nay · Đang tính cho ngày mai'
                   : 'Giờ này đã qua hôm nay · Đang tính mốc hôm nay'}
               </span>
               <button
                 type="button"
                 className="link-btn"
-                onClick={() => onSelectCustom(customHhmm, customDayOffset === 1 ? 0 : 1)}
+                onClick={() => setDraft({ ...draft, offset: draft.offset === 1 ? 0 : 1 })}
               >
-                {customDayOffset === 1 ? 'Đổi về hôm nay' : 'Đổi sang ngày mai'}
+                {draft.offset === 1 ? 'Đổi về hôm nay' : 'Đổi sang ngày mai'}
               </button>
             </div>
           )}
 
-          <button type="button" className="btn-primary" onClick={onClose}>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={draft.mode === 'custom' && !draft.hhmm}
+            onClick={() => {
+              if (draft.mode === 'custom') onSelectCustom(draft.hhmm, draft.offset);
+              onClose();
+            }}
+          >
             Xong
           </button>
         </div>

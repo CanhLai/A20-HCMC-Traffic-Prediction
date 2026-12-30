@@ -13,6 +13,7 @@ from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from mobile_demo.tests.test_model import start
+from mobile_demo.tests.e2e_phase03 import audit_phase03
 from shared import contract as dk
 from shared.route_adapter import build_request
 from tv2_ai import predictor
@@ -258,7 +259,12 @@ async def main():
             browser = await pw.chromium.launch(executable_path=exe, channel=None if exe else "chrome")
             page = await browser.new_page(viewport=dict(width=390, height=844), has_touch=True,
                                           timezone_id="Asia/Ho_Chi_Minh", locale="vi-VN")
+            await page.route("https://**", lambda route: route.abort())
             await audit(page, url, report)
+            await page.close()
+            page = await browser.new_page(viewport=dict(width=360, height=800), has_touch=True,
+                                          timezone_id="Asia/Ho_Chi_Minh", locale="vi-VN")
+            report["phase03"] = await audit_phase03(page, url, OUT)
             await browser.close()
     finally:
         srv.shutdown()
