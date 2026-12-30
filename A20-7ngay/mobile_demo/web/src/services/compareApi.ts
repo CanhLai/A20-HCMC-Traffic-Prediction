@@ -34,13 +34,13 @@ export async function fetchDemoRoutes(signal?: AbortSignal): Promise<DemoRoutesR
   return (await res.json()) as DemoRoutesResponse;
 }
 
-export function mapHttpErrorToUiError(status: number, code?: string, serverMessage?: string, serverDetail?: string): UiErrorState {
+// Only use local copy. Providers or proxies may echo sensitive details in error bodies.
+export function mapHttpErrorToUiError(status: number, code?: string): UiErrorState {
   if (code === 'BACKEND_UNAVAILABLE') {
     return {
       code: 'BACKEND_UNAVAILABLE',
-      title: serverMessage || 'Chưa sẵn sàng mô hình AI dự báo',
+      title: 'Chưa sẵn sàng mô hình AI dự báo',
       detail:
-        serverDetail ||
         'Backend mô hình (DK_BACKEND=model) chưa khả dụng hoặc gặp lỗi. Ứng dụng không tự chuyển về mock.',
       canUseSample: false,
       canRetry: true,
@@ -50,9 +50,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'ROUTING_NOT_CONFIGURED' || status === 503) {
     return {
       code: 'ROUTING_NOT_CONFIGURED',
-      title: serverMessage || 'Chưa thể kết nối dịch vụ tìm đường',
+      title: 'Chưa thể kết nối dịch vụ tìm đường',
       detail:
-        serverDetail ||
         'Máy chủ chưa cấu hình API định tuyến thật. Bạn có thể giữ điểm để sửa hoặc xác nhận chuyển sang tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: false,
@@ -62,9 +61,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'AUTH_ERROR' || status === 401 || status === 403) {
     return {
       code: 'AUTH_ERROR',
-      title: serverMessage || 'Chưa thể xác thực dịch vụ tìm đường',
+      title: 'Chưa thể xác thực dịch vụ tìm đường',
       detail:
-        serverDetail ||
         'Máy chủ chưa có quyền truy cập dịch vụ tìm đường. Bạn vẫn có thể xem tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: false,
@@ -74,9 +72,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'RATE_LIMITED' || status === 429) {
     return {
       code: 'RATE_LIMITED',
-      title: serverMessage || 'Dịch vụ đang tạm giới hạn lượt gọi',
+      title: 'Dịch vụ đang tạm giới hạn lượt gọi',
       detail:
-        serverDetail ||
         'Vui lòng chờ ít giây rồi thử lại hoặc xem tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: true,
@@ -86,9 +83,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'TIMEOUT' || status === 504) {
     return {
       code: 'TIMEOUT',
-      title: serverMessage || 'Hết thời gian chờ phản hồi',
+      title: 'Hết thời gian chờ phản hồi',
       detail:
-        serverDetail ||
         'Dịch vụ tìm đường phản hồi quá lâu. Bạn có thể thử lại hoặc chỉnh lại chuyến đi.',
       canUseSample: true,
       canRetry: true,
@@ -98,9 +94,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'NO_ROUTE_FOR_MODE' || status === 422) {
     return {
       code: 'NO_ROUTE_FOR_MODE',
-      title: serverMessage || 'Không tìm thấy tuyến cho phương tiện này',
+      title: 'Không tìm thấy tuyến cho phương tiện này',
       detail:
-        serverDetail ||
         'Hãy sửa điểm đi/đến hoặc tự chọn phương tiện khác. Ứng dụng không tự đổi loại xe.',
       canUseSample: true,
       canRetry: false,
@@ -110,9 +105,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'INVALID_ROUTE_GEOMETRY') {
     return {
       code: 'DK72_INVALID_RESULT',
-      title: serverMessage || 'Dữ liệu tuyến trả về không hợp lệ',
+      title: 'Dữ liệu tuyến trả về không hợp lệ',
       detail:
-        serverDetail ||
         'Hình học GeoJSON từ dịch vụ định tuyến không đạt kiểm tra DK7.2.',
       canUseSample: true,
       canRetry: true,
@@ -122,8 +116,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'INVALID_REQUEST' || status === 400) {
     return {
       code: 'INVALID_REQUEST',
-      title: serverMessage || 'Thông tin chuyến đi chưa hợp lệ',
-      detail: serverDetail || 'Vui lòng kiểm tra lại điểm đi/đến, loại xe và giờ xuất phát.',
+      title: 'Thông tin chuyến đi chưa hợp lệ',
+      detail: 'Vui lòng kiểm tra lại điểm đi/đến, loại xe và giờ xuất phát.',
       canUseSample: true,
       canRetry: false,
       canEditPoints: true,
@@ -132,9 +126,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   if (code === 'UPSTREAM_ERROR' || status >= 500) {
     return {
       code: 'UPSTREAM_ERROR',
-      title: serverMessage || 'Không thể lấy tuyến từ dịch vụ tìm đường',
+      title: 'Không thể lấy tuyến từ dịch vụ tìm đường',
       detail:
-        serverDetail ||
         'Dịch vụ định tuyến gặp sự cố tạm thời. Bạn có thể thử lại hoặc tự chọn mở tuyến mẫu minh họa.',
       canUseSample: true,
       canRetry: true,
@@ -143,8 +136,8 @@ export function mapHttpErrorToUiError(status: number, code?: string, serverMessa
   }
   return {
     code: 'SERVER_ERROR',
-    title: serverMessage || 'Không thể xử lý yêu cầu lúc này',
-    detail: serverDetail || 'Dữ liệu dự báo chưa sẵn sàng. Bạn có thể thử lại hoặc quay lại chỉnh điểm.',
+    title: 'Không thể xử lý yêu cầu lúc này',
+    detail: 'Dữ liệu dự báo chưa sẵn sàng. Bạn có thể thử lại hoặc quay lại chỉnh điểm.',
     canUseSample: true,
     canRetry: true,
     canEditPoints: true,
@@ -191,14 +184,14 @@ export async function requestCompare(
     });
 
     if (!response.ok) {
-      let body: { code?: string; message?: string; detail?: string } = {};
+      let body: { code?: string } = {};
       try {
-        body = (await response.json()) as { code?: string; message?: string; detail?: string };
+        body = (await response.json()) as { code?: string };
       } catch {
         // Ignore non-JSON error bodies and map by HTTP status safely.
       }
       throw new ApiRequestError(
-        mapHttpErrorToUiError(response.status, body.code, body.message, body.detail),
+        mapHttpErrorToUiError(response.status, body?.code),
       );
     }
 

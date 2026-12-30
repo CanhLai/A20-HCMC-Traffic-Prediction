@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('mapHttpErrorToUiError', () => {
   it('maps BACKEND_UNAVAILABLE without offering sample fallback', () => {
-    const err = mapHttpErrorToUiError(503, 'BACKEND_UNAVAILABLE', 'Model lỗi');
+    const err = mapHttpErrorToUiError(503, 'BACKEND_UNAVAILABLE');
     expect(err.code).toBe('BACKEND_UNAVAILABLE');
     expect(err.canUseSample).toBe(false);
     expect(err.canRetry).toBe(true);
@@ -32,6 +32,18 @@ describe('mapHttpErrorToUiError', () => {
 });
 
 describe('demo routes API client', () => {
+  it.each([401, 403, 500])('keeps upstream error text out of the UI (%i)', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status,
+      json: async () => ({ message: 'private-title', detail: 'private-detail' }),
+    }));
+    const error = await requestCompare({
+      input_type: 'sample', scenario_id: 'S01', mode: 'motorcycle', as_of: '2026-12-28T17:00:00+07:00',
+    }).catch((err) => err);
+    expect(error.uiError.code).toBe(status === 500 ? 'UPSTREAM_ERROR' : 'AUTH_ERROR');
+    expect(JSON.stringify(error.uiError)).not.toContain('private-');
+  });
+
   it('fetches read-only /api/demo-routes catalog', async () => {
     const mockCatalog = {
       catalog_id: 'A20-SYNTHETIC-10-v1',
