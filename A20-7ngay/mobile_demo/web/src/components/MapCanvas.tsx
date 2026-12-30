@@ -303,7 +303,9 @@ export function MapCanvas({
     const bounds = L.latLngBounds(points);
     const isDesktop = window.matchMedia('(min-width: 960px)').matches;
     if (points.length === 1) {
-      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: true });
+      // Leaflet ignores fitBounds during an animated zoom. A fast second
+      // pick or swap must immediately replace this single-point view.
+      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: false });
       return;
     }
 

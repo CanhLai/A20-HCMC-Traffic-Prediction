@@ -32,13 +32,16 @@ V3 đã có danh mục 10 tuyến, hai xe, chọn giờ, adapter, dự báo, h�
 |---|---|
 | Thiếu ghim A, B lệch cuối đường, tọa độ null bị ép số | Ba test mới đều thất bại trước sửa. Xác thực số hữu hạn và khớp hai đầu GeoJSON trước khi vẽ. Vitest qua cả ba và trình duyệt báo dữ liệu sai khi thiếu A. |
 | Đảo Bến Thành và Hàng Xanh trên 390×844, tâm A bị ô địa chỉ che | Đo phần tử nhận thao tác tại x=233. Trước sửa y=129 chạm chữ, sau sửa y=216 chạm ghim. Căn tuyến theo thanh trên và chiều cao đích bảng dưới. Kéo A thành công, B giữ nguyên. |
+| [CI lần đầu](https://github.com/CanhLai/A20-HCMC-Traffic-Prediction/actions/runs/52782243645) ở `b04f3c1` qua Windows nhưng Chrome Linux lỗi khi chọn B và đảo rất nhanh trong lúc zoom tới A | Tái hiện điểm chạm (347, 79) trúng nút đảo. Leaflet bỏ qua `fitBounds` khi còn zoom. Tắt hiệu ứng tự zoom tới một ghim. Cả 4 lần thử nhanh sau sửa đều chạm đúng A ở (233, 216). Giữ nguyên kiểm tra kéo bằng chuột của Playwright. |
 | Kiểm thử M1 cũ dừng ở `.source-banner` sau khi sửa ghim | Cập nhật bộ hồi quy cho nhãn và điều khiển M1.1.1. Tách ảnh hồi quy mới khỏi ảnh lịch sử. Không đưa kết quả fixture vào số liệu AI. |
 | Bộ M1 phát hiện chuỗi thử nghiệm trong thông báo HTTP 401 hiển thị lên UI | Từ `f2108ea`, chỉ dùng mã HTTP và mã lỗi để chọn nội dung cục bộ. Đã thêm ba test 401, 403, 500 để bảo đảm không hiển thị tiêu đề hoặc chi tiết do máy chủ gửi. |
 | Kiểm tra model trên trình duyệt chưa bao phủ đủ giờ | Mở rộng lên 80 tổ hợp, kiểm tra ghim, đường, cảnh báo và từng ô kết quả. |
 
 ## 4. Kết quả thực thi
 
-Clone Git độc lập trên Linux, Python 3.12, Node 24, Chromium. Đã chạy `python scripts/demo.py setup` khi clone sạch ở `84f8a8b` bằng gói cài đặt đã lưu trong cache. Sau khi cập nhật code và build lại, xác nhận checkout sạch ở `7430d48`, chạy `python scripts/check_submission.py`, `python scripts/demo.py run --port 8024` và Playwright. Sau khi sửa thông báo lỗi ở `f2108ea`, đã build và chạy lại Vitest, M1 cùng Playwright model. Ba bộ hồi quy M1.1.1, synthetic_10 và gate01_proxy đã chạy trên bản `7430d48` sau sửa ghim, trước thay đổi thông báo. `92b7333` chỉ cập nhật kịch bản kiểm thử M1. Các bài dùng fixture và proxy cục bộ không gọi dịch vụ định tuyến thật. Không chạy PowerShell cục bộ. Kết quả Windows tự động xem tại Checks của PR. Chưa dùng điện thoại vật lý.
+Clone Git độc lập trên Linux, Python 3.12, Node 24, Chromium. Đã chạy `python scripts/demo.py setup` khi clone sạch ở `84f8a8b` bằng gói cài đặt đã lưu trong cache. Sau khi cập nhật code và build lại, xác nhận checkout sạch ở `7430d48`, chạy `python scripts/check_submission.py`, `python scripts/demo.py run --port 8024` và Playwright. Sau khi sửa thông báo lỗi ở `f2108ea`, đã build và chạy lại Vitest, M1 cùng Playwright model. Ba bộ hồi quy M1.1.1, synthetic_10 và gate01_proxy đã chạy trên bản `7430d48` sau sửa ghim, trước thay đổi thông báo. `92b7333` chỉ cập nhật kịch bản kiểm thử M1. Bản clone độc lập từ GitHub ở `b04f3c1` đã qua setup, run, 78 test Python, 36 Vitest, build và Playwright model trên Linux cục bộ. Cây huấn luyện ở commit này có SHA-256 `f733662cfa2501bbbc396270c3e974d562f48b868e0907ed4cb8a76ce151a84b`. Ngoại trừ `training_commit`, mọi trường đều trùng bản lưu Phase 02. Xem [Checks của PR #11](https://github.com/CanhLai/A20-HCMC-Traffic-Prediction/pull/11/checks) cho commit sửa zoom sau đó.
+
+Các bài dùng fixture và proxy cục bộ không gọi dịch vụ định tuyến thật. Không chạy PowerShell cục bộ. Kết quả Windows tự động xem tại Checks của PR. Chưa dùng điện thoại vật lý.
 
 | Bài chạy | Kết quả |
 |---|---|
