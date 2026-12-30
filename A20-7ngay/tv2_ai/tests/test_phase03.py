@@ -136,7 +136,7 @@ class HoldoutGovernance(unittest.TestCase):
                 "network_version": "a20-synthetic-10-v1",
                 "traversals_sha256": "a" * 64,
             }
-            receipt_path = tdir / "receipt.json"
+            receipt_path = tdir / "handoff_receipt.json"
             receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
             with self.assertRaises(ValueError):
                 p3.evaluate_official_holdout(
@@ -159,7 +159,7 @@ class FixtureEvaluationPipeline(unittest.TestCase):
             self.assertFalse(block["plus15_plus30_evaluated"])
             self.assertGreater(block["edge_rows"], 0)
             self.assertGreater(block["trip_count"], 0)
-            self.assertIn("drift_vs_phase02_val", block)
+            self.assertIn("drift_vs_fixture_val", block)
             self.assertIn("failure_cases", block)
             self.assertIn("motorcycle", block["edge_groups"])
             self.assertIn("passenger", block["edge_groups"])
@@ -254,8 +254,9 @@ class FixtureEvaluationPipeline(unittest.TestCase):
                 writer = csv.DictWriter(dst, fieldnames=fieldnames)
                 writer.writeheader()
                 writer.writerows(all_rows)
-            with self.assertRaises((AssertionError, ValueError)):
-                p3.load_holdout_splits(tdir, mode="fixture")
+            with self.assertRaisesRegex(ValueError, "run_id"):
+                p3._parse_splits(read_json(tdir / "manifest.json"), (tdir / "edges.csv").read_bytes(),
+                                 (tdir / "traversals.csv").read_bytes())
 
 
 class CalibrationAndContractInvariants(unittest.TestCase):
@@ -279,7 +280,7 @@ class CalibrationAndContractInvariants(unittest.TestCase):
             base = dk.when("2026-01-05T00:00:00+07:00")
             for d in range(n_days):
                 day = base + timedelta(days=start_day_offset + d)
-                for hour in (7, 12):
+                for hour in (7, 8, 12, 13):
                     for mode in dk.MODES:
                         dep = (day + timedelta(hours=hour)).isoformat()
                         f = dk.features(edges["S01:e0"], mode, dep)
@@ -309,7 +310,7 @@ class CalibrationAndContractInvariants(unittest.TestCase):
         )
         self.assertEqual(report["split"], "cal")
         self.assertFalse(report["is_holdout"])
-        self.assertEqual(report["cal_trip_count"], 28)
+        self.assertEqual(report["cal_trip_count"], 56)
         self.assertEqual(
             report["deployment_decision"]["decision"],
             "KEEP_NULL_PENDING_HOLDOUT_VERIFICATION",

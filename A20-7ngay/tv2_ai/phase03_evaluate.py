@@ -1,7 +1,7 @@
 """Phase 03 model lock, governance guard, and single-shot holdout evaluator.
 
 Strict governance rules:
-- ``lock`` reads ONLY ``manifest.json``, ``edges.csv``, and ``development.csv``.
+- ``lock`` checks the frozen export, release metadata and development data.
   It NEVER opens ``traversals.csv`` or any holdout split.
 - ``evaluate`` refuses to open ``traversals.csv`` unless BOTH a verified lock
   manifest AND a matching formal handoff receipt from TV1 (Thinh) are supplied.
@@ -12,7 +12,8 @@ Strict governance rules:
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
 import csv
 from contextlib import redirect_stdout
 from hashlib import sha256
@@ -21,7 +22,7 @@ from itertools import groupby
 import json
 from math import isfinite
 from pathlib import Path
-import subprocess
+import re
 import sys
 
 import numpy as np
@@ -41,8 +42,6 @@ DEFAULT_PHASE02_MANIFEST = A20_ROOT / "handoff" / "phase02_evidence" / "manifest
 
 LOCK_VERSION = "phase03-lock-v1"
 HOLDOUT_SPLITS = ("test_time", "test_area", "stress")
-PHASE02_TRAINING_COMMIT = "13c75d43e2440fadb6faa1cdef5fbbcc2ae055e3"
-PHASE02_INTEGRATION_COMMIT = "b19f620d5452d0e39f062874747652ebfa1c968b"
 PHASE02_REFERENCE_MANIFEST_SHA256 = (
     "9a8b15b46232ad74d9b01e7eb9b6442b9cb87737540cd69660e56ba49b321578"
 )
@@ -94,319 +93,231 @@ def make_tree_fn(nodes):
     return lambda f: estimate(nodes, f)
 
 
-def _git_head() -> str:
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=A20_ROOT, text=True
-        ).strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+# Trust anchors are reviewed with the code, never supplied by the lock being checked.
+LOCK_PATH = A20_ROOT / "handoff/phase03_evidence/model_lock.json"
+LOCK_SHA = "e05ec3f3b10b6fe3bec1a2673a24139c958cb2703fb59b7d37c85b3311c547d6"
+NODES_SHA = "e92f1666d6b3b4e8edfbc8044f42aea82f956293755ff7214cbec7f3eac3b6bb"
+B0_SHA = "acad46c1fd545c0448b39dc5d9137e829a194612cafd7373d7991edcb4eb3264"
+PHASE02_META_SHA = "d32164e0851c9be24ab30e00ac827326fd4b6568f1fe7bd553c66b1104ec2b88"
+PRIVATE = A20_ROOT / "reports/private/phase03"
+BLOCKED = "BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF"
+VN = timezone(timedelta(hours=7))
 
 
-def _file_sha256(path: Path) -> str:
-    return sha256(path.read_bytes()).hexdigest()
+def _regular(path: Path) -> Path:
+    """Do not follow aliases from a permitted input name to reserved labels."""
+    if (path.is_symlink() or path.resolve().name.casefold() != path.name.casefold()
+            or not path.is_file() or path.stat().st_nlink != 1):
+        raise ValueError(f"Expected a regular, unaliased file: {path.name}")
+    return path
 
 
-def _load_artifact_pair(artifacts_dir: Path):
-    meta_path = artifacts_dir / "metadata.json"
-    tree_path = artifacts_dir / "tree.json"
-    meta = read_json(meta_path)
-    tree_bytes = tree_path.read_bytes()
-    actual_sha = sha256(tree_bytes).hexdigest()
-    if actual_sha != meta.get("artifact_sha256"):
-        raise LockViolationError("Artifact tree.json SHA-256 mismatch against metadata.json")
-    tree_obj = json.loads(tree_bytes)
-    nodes = tree_obj["nodes"]
-    validate_tree(nodes)
-    expected_inner = {k: v for k, v in meta.items() if k != "artifact_sha256"}
-    if tree_obj.get("metadata") != expected_inner:
-        raise LockViolationError("Embedded tree.json metadata mismatch against metadata.json")
-    return nodes, meta, actual_sha, _file_sha256(meta_path)
+def read_control(path: Path) -> dict:
+    path = Path(path)
+    if path.suffix.lower() != ".json":
+        raise ValueError("Expected JSON control file")
+    value = read_json(_regular(path))
+    if not isinstance(value, dict):
+        raise ValueError("Expected JSON object")
+    return value
 
 
-def build_lock_manifest(
-    dev_dir: Path,
-    artifacts_dir: Path = ARTIFACTS,
-    *,
-    phase02_meta_path: Path = DEFAULT_PHASE02_META,
-    phase02_manifest_path: Path = DEFAULT_PHASE02_MANIFEST,
-) -> dict:
-    """Create a commit-invariant lock manifest using development data only."""
-    dev_dir = Path(dev_dir)
-    if (dev_dir / "traversals.csv").exists():
-        # Safety guardrail: still never opened, but log via metadata field.
-        traversals_present_note = "present_in_dir_but_never_opened"
-    else:
-        traversals_present_note = "not_present"
-
-    m, edges, parts = load_data(dev_dir)
-    nodes, meta, tree_sha, meta_sha = _load_artifact_pair(Path(artifacts_dir))
-    phase02_meta = read_json(Path(phase02_meta_path))
-    phase02_manifest = read_json(Path(phase02_manifest_path))
-
-    if m["sha256"]["development.csv"] != meta["development_sha256"]:
-        raise LockViolationError("development.csv SHA-256 does not match model metadata")
-    if m["sha256"]["edges.csv"] != meta["edges_sha256"]:
-        raise LockViolationError("edges.csv SHA-256 does not match model metadata")
-    if m["sha256"]["development.csv"] != phase02_meta["development_sha256"]:
-        raise LockViolationError("development.csv SHA-256 does not match Phase 02 reference")
-    if m["sha256"]["edges.csv"] != phase02_meta["edges_sha256"]:
-        raise LockViolationError("edges.csv SHA-256 does not match Phase 02 reference")
-
-    reproduced_val = evaluate_val_reference(edges, parts, nodes)
-    if reproduced_val != meta["validation"]:
-        raise LockViolationError("Validation metrics do not match artifact metadata.json")
-    if reproduced_val != phase02_meta["validation"]:
-        raise LockViolationError("Validation metrics do not match Phase 02 reference metadata")
-
-    b0 = fit_b0(*parts["train"][:2])
-    b0_rows = serialize_b0(b0)
-
-    expected_trav_sha = phase02_manifest["sha256"]["traversals.csv"]
-    lock = {
-        "lock_version": LOCK_VERSION,
-        "status": "LOCKED_AWAITING_THINH_HOLDOUT_HANDOFF",
-        "holdout_accessed_during_lock": False,
-        "traversals_check": traversals_present_note,
-        "git": {
-            "base_main_commit": _git_head(),
-            "phase02_training_commit": PHASE02_TRAINING_COMMIT,
-            "phase02_integration_commit": PHASE02_INTEGRATION_COMMIT,
-            "lock_training_commit": meta["training_commit"],
-        },
-        "dataset": {
-            "schema": m["schema"],
-            "feature_profile": m["feature_profile"],
-            "feature_order": list(ORDER),
-            "network_version": m["network_version"],
-            "simulator_version": m["simulator_version"],
-            "seed": m["seed"],
-            "development_sha256": m["sha256"]["development.csv"],
-            "edges_sha256": m["sha256"]["edges.csv"],
-            "config_sha256": m["sha256"]["config.json"],
-            "topology_sha256": m["sha256"]["topology.json"],
-            "geometry_sha256": m["geometry_sha256"],
-            "expected_holdout_traversals_sha256": expected_trav_sha,
-            "phase02_reference_manifest_sha256": PHASE02_REFERENCE_MANIFEST_SHA256,
-            "phase02_manifest_file_sha256": _file_sha256(Path(phase02_manifest_path)),
-            "expected_time_windows": phase02_manifest["time_windows"],
-            "expected_counts": phase02_manifest["counts"],
-        },
-        "model": {
-            "model_version": meta["model_version"],
-            "model_class": meta["model_class"],
-            "source": meta["source"],
-            "hyperparameters": meta["hyperparameters"],
-            "node_count": meta["node_count"],
-            "train_rows": meta["train_rows"],
-            "output": meta["output"],
-            "nodes_sha256": nodes_sha256(nodes),
-            "artifact_sha256": tree_sha,
-            "metadata_sha256": meta_sha,
-            "phase02_reference_artifact_sha256": phase02_meta["artifact_sha256"],
-            "python": meta["python"],
-            "sklearn": meta["sklearn"],
-            "numpy": meta["numpy"],
-            "eta_interval_policy": {
-                "eta_low_s": None,
-                "eta_high_s": None,
-                "advice": None,
-                "calibrated": False,
-            },
-            "note": (
-                "nodes_sha256 hashes the exact 1,009 numeric tree nodes and is invariant "
-                "across Git commits; artifact_sha256 embeds training_commit."
-            ),
-        },
-        "baseline_b0": {
-            "definition": (
-                "sum(travel_s)/sum(length_m) and sum(heavy_s)/sum(length_m) grouped by "
-                "(motorcycle, hour_of_day) on train only (48 buckets)."
-            ),
-            "train_rows": len(parts["train"][0]),
-            "buckets_count": len(b0_rows),
-            "b0_sha256": canonical_sha256(b0_rows),
-            "rates": b0_rows,
-        },
-        "phase02_validation_reference": reproduced_val,
-        "pre_registered_evaluation_plan": {
-            "splits": list(HOLDOUT_SPLITS),
-            "unit": "seconds",
-            "metrics": ["mae", "rmse", "bias"],
-            "targets": ["travel_s", "heavy_s"],
-            "levels": ["edge", "trip_plus0"],
-            "lead_min_evaluated": [0],
-            "plus15_plus30_policy": "EXCLUDED_UNLESS_INDEPENDENT_LABELS_EXIST",
-            "stratifications": [
-                "mode",
-                "time_slot",
-                "peak_regime",
-                "day_type",
-                "area",
-                "route_group",
-                "metres",
-                "all_optional_missing",
-            ],
-            "failure_analysis": {
-                "top_k": 10,
-                "report_tree_losses_vs_b0": True,
-            },
-            "drift_reference": "phase02_validation",
-            "governance_rule": (
-                "Single-shot evaluation only after lock verification and TV1 handoff "
-                "receipt. No hyperparameter selection, retraining, or model swap on holdout."
-            ),
-        },
-    }
-    lock["lock_sha256"] = canonical_sha256(lock)
-    return lock
+def _reference(path: Path, expected: str) -> dict:
+    # Git checkouts can convert JSON line endings. CSV digests are exact.
+    if sha256(_regular(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected:
+        raise LockViolationError(f"Phase 02 reference changed: {path.name}")
+    return read_control(path)
 
 
 def verify_lock_manifest_self(lock: dict) -> None:
     if not isinstance(lock, dict) or lock.get("lock_version") != LOCK_VERSION:
-        raise LockViolationError("Unsupported or invalid lock_version")
-    recorded = lock.get("lock_sha256")
+        raise LockViolationError("Invalid lock_version")
     payload = {k: v for k, v in lock.items() if k != "lock_sha256"}
-    if not recorded or canonical_sha256(payload) != recorded:
-        raise LockViolationError("lock_sha256 integrity check failed")
+    if lock.get("lock_sha256") != LOCK_SHA or canonical_sha256(payload) != LOCK_SHA:
+        raise LockViolationError("Lock does not match the reviewed Phase 03 snapshot")
+    if canonical_sha256(lock["baseline_b0"]["rates"]) != B0_SHA:
+        raise LockViolationError("B0 differs from the train-only baseline")
 
 
 def verify_lock_against_artifacts(lock: dict, artifacts_dir: Path = ARTIFACTS):
-    """Verify commit-invariant lock invariants against local model artifacts."""
+    """Bind the live pair to both the frozen lock and the original Phase 02 bytes."""
     verify_lock_manifest_self(lock)
-    nodes, meta, _tree_sha, _meta_sha = _load_artifact_pair(Path(artifacts_dir))
-    lm = lock["model"]
-    ld = lock["dataset"]
-    checks = [
-        (nodes_sha256(nodes), lm["nodes_sha256"], "nodes_sha256"),
-        (len(nodes), lm["node_count"], "node_count"),
-        (meta["node_count"], lm["node_count"], "metadata.node_count"),
-        (meta["model_version"], lm["model_version"], "model_version"),
-        (meta["model_class"], lm["model_class"], "model_class"),
-        (meta["source"], lm["source"], "source"),
-        (meta["hyperparameters"], lm["hyperparameters"], "hyperparameters"),
-        (meta["train_rows"], lm["train_rows"], "train_rows"),
-        (meta["schema"], ld["schema"], "schema"),
-        (meta["feature_profile"], ld["feature_profile"], "feature_profile"),
-        (meta["feature_order"], ld["feature_order"], "feature_order"),
-        (meta["network_version"], ld["network_version"], "network_version"),
-        (meta["simulator_version"], ld["simulator_version"], "simulator_version"),
-        (meta["seed"], ld["seed"], "seed"),
-        (meta["development_sha256"], ld["development_sha256"], "development_sha256"),
-        (meta["edges_sha256"], ld["edges_sha256"], "edges_sha256"),
-        (meta["validation"], lock["phase02_validation_reference"], "validation"),
-    ]
-    for actual, expected, field in checks:
-        if actual != expected:
-            raise LockViolationError(f"Lock mismatch for {field}: {actual!r} != {expected!r}")
-    b0_rows = lock["baseline_b0"]["rates"]
-    if canonical_sha256(b0_rows) != lock["baseline_b0"]["b0_sha256"]:
-        raise LockViolationError("Baseline B0 hash mismatch inside lock manifest")
+    ref = _reference(DEFAULT_PHASE02_META, PHASE02_META_SHA)
+    _reference(DEFAULT_PHASE02_MANIFEST, PHASE02_REFERENCE_MANIFEST_SHA256)
+    folder = Path(artifacts_dir)
+    meta = read_control(folder / "metadata.json")
+    tree = read_control(folder / "tree.json")
+    nodes = tree.get("nodes")
+    if (not isinstance(nodes, list) or len(nodes) != 1009 or nodes_sha256(nodes) != NODES_SHA
+            or VERSION != ref["model_version"] or list(ORDER) != ref["feature_order"]
+            or dk.VERSION != ref["schema"] or dk.FEATURE_PROFILE != ref["feature_profile"]):
+        raise LockViolationError("Frozen nodes or DK7.2 feature contract changed")
+    validate_tree(nodes)
+    # Reconstruct the original export with its original provenance. Only the
+    # revision and Python patch version may differ in a new setup.
+    original_sha = ref.pop("artifact_sha256")
+    if canonical_sha256({"metadata": ref, "nodes": nodes}) != original_sha:
+        raise LockViolationError("Cannot reproduce Phase 02 tree.json")
+    revision, python = meta.get("training_commit"), meta.get("python")
+    if (not text_id(revision) or not re.fullmatch("[0-9a-f]{40}", revision)
+            or not text_id(python) or not re.fullmatch(r"3\.12\.\d+", python)):
+        raise LockViolationError("Invalid training provenance")
+    inner = dict(ref, training_commit=revision, python=python)
+    expected = encode(dict(metadata=inner, nodes=nodes))
+    expected_meta = dict(inner, artifact_sha256=sha256(expected).hexdigest())
+    if ((folder / "tree.json").read_bytes() != expected
+            or encode(meta) != encode(expected_meta)):
+        raise LockViolationError("Tree or metadata differ from the locked export")
     return nodes, meta
 
 
-def load_holdout_splits(
-    folder: Path,
-    *,
-    mode: str,
-    expected_network_version: str | None = None,
-    expected_traversals_sha256: str | None = None,
-):
-    """Load and leakage-check holdout splits strictly separated by mode."""
-    if mode not in ("fixture", "official"):
-        raise ValueError("mode must be 'fixture' or 'official'")
-    folder = Path(folder)
-    manifest = read_json(folder / "manifest.json")
-    if (
-        manifest.get("schema") != dk.VERSION
-        or manifest.get("feature_profile") != dk.FEATURE_PROFILE
-        or manifest.get("source") != "synthetic"
-    ):
-        raise ValueError("Manifest does not match DK7.2 geometry_core synthetic schema")
+def check_development(root: Path) -> dict:
+    """Pin both CSV hashes and the release identity before reading any development rows."""
+    m = read_control(root / "manifest.json")
+    ref = _reference(DEFAULT_PHASE02_MANIFEST, PHASE02_REFERENCE_MANIFEST_SHA256)
+    lock = read_control(LOCK_PATH)
+    verify_lock_manifest_self(lock)
+    for key in ("schema", "source", "fixture", "feature_profile", "feature_order", "seed",
+                "network_version", "simulator_version", "time_windows", "config", "geometry_sha256"):
+        if encode(m.get(key)) != encode(ref[key]):
+            raise LockViolationError(f"Development manifest mismatch: {key}")
+    for name in ("edges.csv", "development.csv", "config.json", "topology.json"):
+        declared = m.get("sha256", {}).get(name)
+        expected = ref["sha256"][name]
+        path = root / name
+        if name.endswith(".json"):
+            # The original Windows lock recorded CRLF, TV1 recorded LF.
+            if declared not in (expected, lock["dataset"][path.stem + "_sha256"]):
+                raise LockViolationError(f"Unexpected release hash: {name}")
+            if path.exists() and sha256(_regular(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected:
+                raise LockViolationError(f"Changed release file: {name}")
+        elif declared != expected:
+            raise LockViolationError(f"Unexpected release hash: {name}")
+        else:
+            _regular(path)
+    for key in ("by_split", "trips", "days"):
+        for split in ("train", "val", "cal"):
+            if m.get("counts", {}).get(key, {}).get(split) != ref["counts"][key][split]:
+                raise LockViolationError(f"Unexpected {key} for {split}")
+    return m
 
-    if mode == "fixture":
-        if manifest.get("fixture") is not True:
-            raise ValueError("Refusing to run fixture mode on a non-fixture dataset")
-    else:
-        if manifest.get("fixture") is not False:
-            raise ValueError("Refusing to run official mode on a fixture dataset")
-        if expected_network_version and manifest.get("network_version") != expected_network_version:
-            raise ValueError("network_version does not match locked manifest")
-        sha_map = manifest.get("sha256", {})
-        for fname in ("edges.csv", "traversals.csv"):
-            if fname not in sha_map:
-                raise ValueError(f"Manifest missing SHA-256 for {fname}")
-            actual = _file_sha256(folder / fname)
-            if actual != sha_map[fname]:
-                raise ValueError(f"SHA-256 mismatch for {fname}")
-        if expected_traversals_sha256 and sha_map["traversals.csv"] != expected_traversals_sha256:
-            raise ValueError("traversals.csv SHA-256 does not match locked expectation")
 
-    # Verify structural invariants using DK7.2 verify.py (assertions required).
-    if not __debug__:
-        raise RuntimeError("Do not run with python -O; verify.py relies on assertions")
-    with redirect_stdout(StringIO()):
-        verify_dataset(folder)
+def build_lock_manifest(dev_dir: Path, artifacts_dir: Path = ARTIFACTS) -> dict:
+    """Reproduce the frozen snapshot, never mint a new lock for arbitrary inputs."""
+    lock = read_control(LOCK_PATH)
+    nodes, _ = verify_lock_against_artifacts(lock, artifacts_dir)
+    check_development(Path(dev_dir))
+    _, edges, parts = load_data(Path(dev_dir))
+    if b0_sha256(fit_b0(*parts["train"][:2])) != B0_SHA:
+        raise LockViolationError("B0 recomputed from train differs")
+    if evaluate_val_reference(edges, parts, nodes) != lock["phase02_validation_reference"]:
+        raise LockViolationError("Phase 02 validation does not reproduce")
+    return lock
 
-    # Extra strict cross-split leakage checks for runs, pairs, dates, and areas.
-    if mode == "official":
-        windows = manifest.get("time_windows", {})
-        all_dates = [d for s in dk.SPLITS for d in windows.get(s, [])]
-        if not all_dates or all_dates != sorted(set(all_dates)):
-            raise ValueError("Official holdout time_windows overlap or are unsorted")
-    else:
-        windows = None
 
-    with (folder / "edges.csv").open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames != dk.EDGE_COLS:
-            raise ValueError("Unexpected edges.csv columns")
-        edges = {row["edge_id"]: row for row in reader}
+def _parse_splits(manifest, edge_bytes, traversal_bytes):
+    """Parse the exact bytes checked by the caller. No path-based official loader."""
+    def rows(raw, columns):
+        reader = csv.DictReader(StringIO(raw.decode("utf-8-sig"), newline=""))
+        if reader.fieldnames != columns:
+            raise ValueError("Unexpected CSV columns")
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError("Malformed CSV row")
+            yield row
+
+    version = manifest["network_version"]
+    edges = {}
+    for edge in rows(edge_bytes, dk.EDGE_COLS):
+        key = edge["edge_id"]
+        if (not text_id(key) or key in edges or edge["area"] not in ("A", "B")
+                or edge["network_version"] != version):
+            raise ValueError("Invalid edge or network")
+        edges[key] = edge
 
     runs, pairs, dates = {}, {}, {}
-    by_split: dict[str, list[dict]] = defaultdict(list)
-    with (folder / "traversals.csv").open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames != dk.DATA_COLS:
-            raise ValueError("Unexpected traversals.csv columns")
-        for row in reader:
-            split = row["split"]
-            run_id = row["run_id"]
-            pair_id = row["pair_id"]
-            day = row["depart_at"][:10]
-            if split not in dk.SPLITS:
-                raise ValueError(f"Unknown split: {split}")
-            if not text_id(run_id) or not text_id(pair_id):
-                raise ValueError("Empty run_id or pair_id")
-            if runs.setdefault(run_id, split) != split:
-                raise ValueError(f"Cross-split run_id leakage: {run_id}")
-            if pairs.setdefault(pair_id, (split, run_id, row["mode"], row["depart_at"])) != (
-                split,
-                run_id,
-                row["mode"],
-                row["depart_at"],
-            ):
-                raise ValueError(f"Cross-split pair_id leakage: {pair_id}")
-            if windows is not None:
-                if day not in windows[split]:
-                    raise ValueError(f"Row day {day} outside declared window for {split}")
-                if dates.setdefault(day, split) != split:
-                    raise ValueError(f"Cross-split date leakage: {day}")
-            edge = edges.get(row["edge_id"])
-            if edge is None:
-                raise ValueError(f"Unknown edge_id: {row['edge_id']}")
-            if (edge["area"] == "B") != (split == "test_area"):
-                raise ValueError(f"Area/split mismatch on edge {row['edge_id']} in {split}")
-            if mode == "official" or split in HOLDOUT_SPLITS or split in ("train", "val"):
-                by_split[split].append(row)
+    seen, days, trips = set(), defaultdict(set), Counter()
+    modes, counts = Counter(), Counter()
+    prev = None
+    by_split = defaultdict(list)
+    windows = manifest.get("time_windows")
+    for row in rows(traversal_bytes, dk.DATA_COLS):
+        split, run, pair, route = (row[k] for k in ("split", "run_id", "pair_id", "route_id"))
+        if (split not in dk.SPLITS or row["mode"] not in dk.MODES
+                or not all(map(text_id, (run, pair, route))) or row["network_version"] != version):
+            raise ValueError("Invalid traversal identity")
+        dep, entry = timestamp(row["depart_at"]), timestamp(row["entered_at"])
+        day = dep.date().isoformat()
+        key = (split, run, row["mode"], dep)
+        if runs.setdefault(run, split) != split:
+            raise ValueError("Cross-split run_id leakage")
+        if pairs.setdefault(pair, key) != key:
+            raise ValueError("Cross-split or inconsistent pair_id")
+        if dates.setdefault(day, split) != split or (windows and day not in windows[split]):
+            raise ValueError("Cross-split date or wrong window")
+        edge = edges.get(row["edge_id"])
+        if not edge or (edge["area"] == "B") != (split == "test_area"):
+            raise ValueError("Area/split mismatch")
+        trip = (pair, route)
+        if trip != prev:
+            if trip in seen:
+                raise ValueError("Non-contiguous trip")
+            seen.add(trip)
+            trips[split] += 1
+            prev, seq, expected = trip, 0, dep
+        t, h = float(row["travel_s"]), float(row["heavy_s"])
+        if (int(row["seq"]) != seq or not (isfinite(t) and t > 0 and 0 <= h <= t)
+                or abs((entry - expected).total_seconds()) > (.11 if manifest["fixture"] else 0)):
+            raise ValueError("Invalid sequence, timestamp or label")
+        expected = entry + timedelta(seconds=t)
+        if entry.date() != dep.date() or expected.date() != dep.date():
+            raise ValueError("Traversal crosses day boundary")
+        seq += 1
+        counts[split] += 1
+        modes[row["mode"]] += 1
+        days[split].add(day)
+        if split in HOLDOUT_SPLITS or (manifest["fixture"] and split in ("train", "val")):
+            by_split[split].append(row)
 
-    selected = (
-        ("train", "val", *HOLDOUT_SPLITS) if mode == "fixture" else HOLDOUT_SPLITS
-    )
-    return manifest, edges, {s: by_split[s] for s in selected}
+    if set(counts) != set(dk.SPLITS):
+        raise ValueError("Missing split")
+    if not manifest["fixture"]:
+        observed = dict(edges=len(edges), trips=trips, by_split=counts, by_mode=modes,
+                        traversals=sum(counts.values()), days={s: len(v) for s, v in days.items()})
+        if observed != manifest["counts"] or any(sorted(days[s]) != windows[s] for s in dk.SPLITS):
+            raise ValueError("Counts or calendar differ from the locked manifest")
+        if max(float(e["mid_lon"]) for e in edges.values() if e["area"] == "A") >= min(
+                float(e["mid_lon"]) for e in edges.values() if e["area"] == "B"):
+            raise ValueError("Area B is not spatially separated")
+    return edges, by_split
+
+
+def load_holdout_splits(folder: Path, *, mode: str):
+    """Only the checked-in fixture is accessible without the official gate."""
+    if mode != "fixture":
+        raise HoldoutBlockedError("Use evaluate_official_holdout with a verified receipt")
+    sample = A20_ROOT / "sample"
+    if Path(folder).resolve() != sample.resolve() or sample.is_symlink():
+        raise ValueError("Fixture mode is limited to the repository sample")
+    manifest = read_control(sample / "manifest.json")
+    if manifest.get("fixture") is not True or manifest.get("network_version") != "fixture-1":
+        raise ValueError("Expected the DK7.2 sample fixture")
+    if not __debug__:
+        raise RuntimeError("Do not run with python -O")
+    edge_bytes = _regular(sample / "edges.csv").read_bytes()
+    data = _regular(sample / "traversals.csv").read_bytes()
+    if sha256(data.replace(b"\r\n", b"\n")).hexdigest() != (
+            "687887274000e293759c898e37bcb2006625737db4d356a6ce5a9776f617cc0a"):
+        raise ValueError("Fixture traversal file changed")
+    with redirect_stdout(StringIO()):
+        verify_dataset(sample)
+    edges, splits = _parse_splits(manifest, edge_bytes, data)
+    return manifest, edges, splits
 
 
 def _metric_block(truth: np.ndarray, preds: np.ndarray) -> dict:
+    if np.shape(preds) != np.shape(truth):
+        raise ValueError("Unmatched truth/prediction arrays")
     err = np.asarray(preds, dtype=float) - np.asarray(truth, dtype=float)
     if err.ndim != 2 or err.shape[1] != 2 or len(err) == 0 or not np.isfinite(err).all():
         raise ValueError("Invalid or non-finite error array")
@@ -536,6 +447,8 @@ def score_split(
     edge_records = []
 
     for i, row in enumerate(rows):
+        if row["split"] != split_name:
+            raise ValueError("Mixed evaluation splits")
         edge = edges[row["edge_id"]]
         entry_dt = timestamp(row["entered_at"])
         f = dk.features(edge, row["mode"], entry_dt, profile=dk.FEATURE_PROFILE)
@@ -719,121 +632,120 @@ def score_split(
     return result
 
 
+def _check_receipt(path: Path, lock: dict) -> dict:
+    receipt = read_control(path)
+    sender = receipt.get("sender")
+    if not text_id(sender) or sender.strip().casefold() not in (
+            "thịnh", "thinh", "lê hướng tiến thịnh", "le huong tien thinh"):
+        raise ValueError("Invalid TV1 sender")
+    day = receipt.get("handoff_date")
+    try:
+        when = date.fromisoformat(day)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Invalid handoff_date") from exc
+    if day != when.isoformat() or not date(2026, 12, 30) <= when <= datetime.now(VN).date():
+        raise ValueError("Invalid handoff_date for the frozen release")
+    ds = lock["dataset"]
+    for field, expected in (("schema", ds["schema"]), ("network_version", ds["network_version"]),
+                            ("traversals_sha256", ds["expected_holdout_traversals_sha256"])):
+        if receipt.get(field) != expected:
+            raise ValueError(f"Handoff receipt mismatch: {field}")
+    return receipt
+
+
 def evaluate_official_holdout(
     data_dir: Path,
     lock_path: Path,
     *,
     handoff_receipt_path: Path | None = None,
+    receipt_sha256: str | None = None,
     artifacts_dir: Path = ARTIFACTS,
     strict: bool = False,
 ) -> dict:
-    """Gate-protected single-shot evaluation on official TV1 holdouts."""
-    lock = read_json(Path(lock_path))
-    nodes, _meta = verify_lock_against_artifacts(lock, Path(artifacts_dir))
-    before_nodes_sha = nodes_sha256(nodes)
-
-    data_dir = Path(data_dir)
-    traversals_path = data_dir / "traversals.csv"
-    required = [
-        "Thịnh xác nhận hoàn tất Phase 02 (dữ liệu, tách A/B, quản lý holdout).",
-        "Gói bàn giao chính thức từ Thịnh gồm edges.csv, manifest.json, traversals.csv cho a20-synthetic-10-v1 (seed 120).",
-        "Biên bản bàn giao (handoff_receipt.json) ghi sender, handoff_date, schema=DK7.2, network_version, và traversals_sha256 khớp manifest.",
-    ]
-
-    if (
-        handoff_receipt_path is None
-        or not Path(handoff_receipt_path).is_file()
-        or not traversals_path.is_file()
-    ):
-        missing = []
-        if handoff_receipt_path is None or not Path(handoff_receipt_path).is_file():
-            missing.append("handoff_receipt.json")
-        if not traversals_path.is_file():
-            missing.append("traversals.csv")
-        payload = {
-            "status": "BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF",
-            "model_locked": True,
-            "model_version": lock["model"]["model_version"],
-            "nodes_sha256": before_nodes_sha,
-            "b0_sha256": lock["baseline_b0"]["b0_sha256"],
-            "network_version": lock["dataset"]["network_version"],
-            "expected_traversals_sha256": lock["dataset"]["expected_holdout_traversals_sha256"],
-            "expected_splits": list(HOLDOUT_SPLITS),
-            "holdout_files_opened": False,
-            "missing": missing,
-            "required_from_thinh": required,
-            "command_when_ready": (
-                "python -m tv2_ai.phase03_evaluate evaluate "
-                "--data <thinh_holdout_dir> "
-                "--lock handoff/phase03_evidence/model_lock.json "
-                "--handoff-receipt <thinh_handoff_receipt.json> "
-                "--out handoff/phase03_evidence/holdout_evaluation.json"
-            ),
-        }
+    """The sole official reader. The receipt digest must be confirmed separately with TV1."""
+    lock = read_control(lock_path)
+    nodes, meta = verify_lock_against_artifacts(lock, artifacts_dir)
+    folder = Path(data_dir)
+    path = Path(handoff_receipt_path) if handoff_receipt_path else None
+    missing = [name for name in ("manifest.json", "edges.csv", "traversals.csv")
+               if not (folder / name).is_file()]
+    if path is None or not path.is_file():
+        missing.append("handoff_receipt.json")
+    else:
+        if path.name != "handoff_receipt.json":
+            raise ValueError("Expected handoff_receipt.json from TV1")
+        if receipt_sha256 and sha256(_regular(path).read_bytes()).hexdigest() != receipt_sha256:
+            raise ValueError("TV1 receipt SHA-256 mismatch")
+        receipt = _check_receipt(path, lock)
+        if (folder / "manifest.json").is_file():
+            manifest = _reference(_regular(folder / "manifest.json"), PHASE02_REFERENCE_MANIFEST_SHA256)
+            if receipt["traversals_sha256"] != manifest["sha256"]["traversals.csv"]:
+                raise ValueError("Receipt and manifest disagree")
+        if receipt_sha256 and sha256(path.read_bytes()).hexdigest() != receipt_sha256:
+            raise ValueError("TV1 receipt SHA-256 mismatch")
+    if not receipt_sha256:
+        missing.append("independently confirmed receipt SHA-256")
+    if missing:
         if strict:
-            raise HoldoutBlockedError(
-                "Holdout evaluation is BLOCKED awaiting formal TV1 handoff: "
-                + ", ".join(missing)
-            )
-        return payload
+            raise HoldoutBlockedError(BLOCKED + " " + ", ".join(missing))
+        return dict(status=BLOCKED, model_locked=True, model_version=meta["model_version"],
+                    nodes_sha256=NODES_SHA, b0_sha256=B0_SHA, network_version=meta["network_version"],
+                    expected_traversals_sha256=lock["dataset"]["expected_holdout_traversals_sha256"],
+                    expected_splits=list(HOLDOUT_SPLITS), holdout_files_opened=False, missing=missing)
 
-    receipt = read_json(Path(handoff_receipt_path))
-    for field in ("sender", "handoff_date", "schema", "network_version", "traversals_sha256"):
-        if not text_id(str(receipt.get(field, ""))):
-            raise ValueError(f"Handoff receipt missing required field: {field}")
-    if receipt["schema"] != dk.VERSION:
-        raise ValueError("Handoff receipt schema mismatch")
-    if receipt["network_version"] != lock["dataset"]["network_version"]:
-        raise ValueError("Handoff receipt network_version mismatch")
-    if receipt["traversals_sha256"] != lock["dataset"]["expected_holdout_traversals_sha256"]:
-        raise ValueError("Handoff receipt traversals_sha256 does not match locked expectation")
+    edge_bytes = _regular(folder / "edges.csv").read_bytes()
+    if sha256(edge_bytes).hexdigest() != manifest["sha256"]["edges.csv"]:
+        raise ValueError("Wrong edges.csv for the locked release")
+    labels = _regular(folder / "traversals.csv")
+    PRIVATE.mkdir(parents=True, exist_ok=True)
+    log = PRIVATE / "official.jsonl"
+    result_path = PRIVATE / "holdout_evaluation.json"
+    if result_path.exists():
+        raise HoldoutBlockedError("Official results already exist")
+    # Reserve atomically before the first label read. A failure stays recorded,
+    # including on process interruption. A second attempt needs manual review.
+    try:
+        journal = log.open("x", encoding="utf-8")
+    except FileExistsError as exc:
+        raise HoldoutBlockedError("Official evaluation already started in this checkout") from exc
+    with journal:
+        def record(event, **details):
+            journal.write(json.dumps(dict(event=event, at=datetime.now(VN).isoformat(), **details)) + "\n")
+            journal.flush()
 
-    manifest, edges, by_split = load_holdout_splits(
-        data_dir,
-        mode="official",
-        expected_network_version=lock["dataset"]["network_version"],
-        expected_traversals_sha256=lock["dataset"]["expected_holdout_traversals_sha256"],
-    )
-    b0 = deserialize_b0(lock["baseline_b0"]["rates"])
-    tree_fn = make_tree_fn(nodes)
-    b0_fn = make_b0_fn(b0)
-    val_ref = lock["phase02_validation_reference"]
-    splits_report = {}
-    for split_name in HOLDOUT_SPLITS:
-        splits_report[split_name] = score_split(
-            split_name,
-            edges,
-            by_split[split_name],
-            tree_fn,
-            b0_fn,
-            model_version=lock["model"]["model_version"],
-            val_ref=val_ref,
-            top_k=lock["pre_registered_evaluation_plan"]["failure_analysis"]["top_k"],
-        )
-
-    after_nodes, _ = verify_lock_against_artifacts(lock, Path(artifacts_dir))
-    after_nodes_sha = nodes_sha256(after_nodes)
-    if after_nodes_sha != before_nodes_sha:
-        raise LockViolationError("Model artifact changed during holdout evaluation")
-
-    return {
-        "status": "EVALUATED_SINGLE_SHOT_OFFICIAL_HOLDOUT",
-        "model_locked": True,
-        "model_frozen_verified": True,
-        "model_version": lock["model"]["model_version"],
-        "nodes_sha256": after_nodes_sha,
-        "b0_sha256": lock["baseline_b0"]["b0_sha256"],
-        "network_version": manifest["network_version"],
-        "simulator_version": manifest["simulator_version"],
-        "seed": manifest["seed"],
-        "traversals_sha256": manifest["sha256"]["traversals.csv"],
-        "handoff_receipt": receipt,
-        "splits": splits_report,
-        "scope_note": (
-            "Synthetic simulation evaluation only; stress split tests simulator robustness, "
-            "not real-world HCMC traffic accuracy."
-        ),
-    }
+        record("started", lock_sha256=LOCK_SHA, receipt_sha256=receipt_sha256,
+               artifact_sha256=meta["artifact_sha256"], training_commit=meta["training_commit"],
+               traversals_sha256=receipt["traversals_sha256"])
+        try:
+            data = labels.read_bytes()
+            if sha256(data).hexdigest() != receipt["traversals_sha256"]:
+                raise ValueError("Wrong traversals.csv SHA-256")
+            edges, splits = _parse_splits(manifest, edge_bytes, data)
+            b0 = make_b0_fn(deserialize_b0(lock["baseline_b0"]["rates"]))
+            reports = {}
+            for name in HOLDOUT_SPLITS:
+                reports[name] = score_split(
+                    name, edges, splits[name], make_tree_fn(nodes), b0,
+                    model_version=meta["model_version"], val_ref=lock["phase02_validation_reference"],
+                    top_k=lock["pre_registered_evaluation_plan"]["failure_analysis"]["top_k"],
+                )
+            _, after = verify_lock_against_artifacts(read_control(lock_path), artifacts_dir)
+            if after != meta or sha256(path.read_bytes()).hexdigest() != receipt_sha256:
+                raise LockViolationError("Artifact or receipt changed during evaluation")
+            report = dict(status="EVALUATED_SINGLE_SHOT_OFFICIAL_HOLDOUT", model_locked=True,
+                          model_frozen_verified=True, lock_sha256=LOCK_SHA, nodes_sha256=NODES_SHA,
+                          b0_sha256=B0_SHA, model_version=meta["model_version"],
+                          network_version=meta["network_version"], simulator_version=meta["simulator_version"],
+                          seed=meta["seed"], receipt_sha256=receipt_sha256,
+                          traversals_sha256=receipt["traversals_sha256"], splits=reports,
+                          scope_note="Synthetic only. Area B also changes dates. Stress is a separate load test.")
+            with result_path.open("x", encoding="utf-8") as out:
+                json.dump(report, out, indent=2, allow_nan=False)
+            record("completed", report_sha256=sha256(result_path.read_bytes()).hexdigest())
+            return report
+        except Exception as exc:
+            record("failed", error=type(exc).__name__)
+            raise
 
 
 def _fit_fixture_models(edges: dict[str, dict], train_rows: list[dict]):
@@ -898,6 +810,8 @@ def run_fixture_dry_run(sample_dir: Path = A20_ROOT / "sample") -> dict:
             val_ref=val_ref,
             top_k=5,
         )
+        report = splits_report[split_name]
+        report["drift_vs_fixture_val"] = report.pop("drift_vs_phase02_val")
     return {
         "status": "PASS_FIXTURE_DRY_RUN_ONLY",
         "is_fixture_dry_run": True,
@@ -921,12 +835,36 @@ def run_fixture_dry_run(sample_dir: Path = A20_ROOT / "sample") -> dict:
     }
 
 
+def aggregate_report(report):
+    """Whitelist aggregate fields. Keep label-level diagnostics local."""
+    keys = ("split", "model_version", "unit", "days_count", "days", "edge_rows",
+            "trip_count", "lead_min_evaluated", "plus15_plus30_evaluated",
+            "plus15_plus30_note", "edge", "edge_groups", "trip_plus0", "trip_plus0_groups",
+            "tree_losses_vs_b0", "drift_vs_phase02_val", "drift_vs_fixture_val")
+    return dict(report, splits={name: {k: block[k] for k in keys if k in block}
+                                for name, block in report["splits"].items()})
+
+
+def fixture_summary(report):
+    """Keep the checked-in fixture proof small, with no individual labels."""
+    return {
+        **{k: v for k, v in report.items() if k not in ("splits", "val_reference")},
+        "splits": {name: dict(edge_rows=r["edge_rows"], trip_count=r["trip_count"],
+                              lead_min_evaluated=r["lead_min_evaluated"],
+                              losses=len(r["tree_losses_vs_b0"]))
+                   for name, r in report["splits"].items()},
+    }
+
+
 def _write_json(path: Path, payload: dict) -> None:
     path = Path(path)
+    if (path.suffix.lower() != ".json" or path.is_symlink()
+            or (path.exists() and path.stat().st_nlink != 1)):
+        raise ValueError("Expected JSON output")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
 
@@ -934,7 +872,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_lock = sub.add_parser("lock", help="Generate commit-invariant model/B0 lock manifest")
+    p_lock = sub.add_parser("lock", help="Reproduce the reviewed lock using train and validation")
     p_lock.add_argument("--data", type=Path, required=True)
     p_lock.add_argument("--artifacts", type=Path, default=ARTIFACTS)
     p_lock.add_argument("--out", type=Path, required=True)
@@ -948,13 +886,14 @@ def main(argv=None) -> int:
     p_eval.add_argument("--lock", type=Path, required=True)
     p_eval.add_argument("--handoff-receipt", type=Path, default=None)
     p_eval.add_argument("--artifacts", type=Path, default=ARTIFACTS)
-    p_eval.add_argument("--allow-blocked", action="store_true")
+    p_eval.add_argument("--receipt-sha256", help="Digest confirmed directly with TV1")
     p_eval.add_argument("--out", type=Path, default=None)
 
     p_dry = sub.add_parser("dry-run-fixture", help="Test evaluation pipeline on fixture=true")
     p_dry.add_argument("--data", type=Path, default=A20_ROOT / "sample")
     p_dry.add_argument("--out", type=Path, required=True)
 
+    p_dry.add_argument("--summary", action="store_true")
     args = parser.parse_args(argv)
     if args.cmd == "lock":
         lock = build_lock_manifest(args.data, args.artifacts)
@@ -973,7 +912,7 @@ def main(argv=None) -> int:
         )
         return 0
     if args.cmd == "verify-lock":
-        lock = read_json(args.lock)
+        lock = read_control(args.lock)
         nodes, meta = verify_lock_against_artifacts(lock, args.artifacts)
         print(
             json.dumps(
@@ -981,6 +920,8 @@ def main(argv=None) -> int:
                     "status": "LOCK_VERIFIED",
                     "model_version": meta["model_version"],
                     "node_count": len(nodes),
+                    "b0_sha256": B0_SHA,
+                    "lock_sha256": LOCK_SHA,
                     "nodes_sha256": nodes_sha256(nodes),
                     "artifact_sha256": meta["artifact_sha256"],
                 },
@@ -989,22 +930,31 @@ def main(argv=None) -> int:
         )
         return 0
     if args.cmd == "evaluate":
+        if args.out and (args.out.suffix.lower() != ".json" or args.out.is_symlink()
+                         or args.out.resolve() == (PRIVATE / "holdout_evaluation.json").resolve()):
+            parser.error("Choose a separate JSON path for the aggregate export")
+        if args.out and args.out.exists() and args.handoff_receipt and args.receipt_sha256:
+            parser.error("Refusing to overwrite a previous export")
         report = evaluate_official_holdout(
             args.data,
             args.lock,
             handoff_receipt_path=args.handoff_receipt,
+            receipt_sha256=args.receipt_sha256,
             artifacts_dir=args.artifacts,
             strict=False,
         )
+        if report["status"] == BLOCKED:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 2
+        # Keep the detailed failure cases in ignored storage. Only aggregate
+        # metrics may be exported, never the receipt or ground-truth rows.
         if args.out:
-            _write_json(args.out, report)
-        print(json.dumps(report, indent=2, ensure_ascii=False))
-        if report["status"] == "BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF":
-            return 0 if args.allow_blocked else 2
+            _write_json(args.out, aggregate_report(report))
+        print(json.dumps({"status": report["status"], "lock_sha256": LOCK_SHA}))
         return 0
     if args.cmd == "dry-run-fixture":
         report = run_fixture_dry_run(args.data)
-        _write_json(args.out, report)
+        _write_json(args.out, fixture_summary(report) if args.summary else report)
         print(
             json.dumps(
                 {

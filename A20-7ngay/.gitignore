@@ -17,3 +17,8 @@ tv1_data/release/
 tv2_ai/artifacts/
 reports/private/
 tv1_data/demo_release/
+# Private TV1 transfer and detailed Phase 03 outputs
+handoff_receipt.json
+traversals.csv
+!sample/traversals.csv
+holdout_evaluation.json

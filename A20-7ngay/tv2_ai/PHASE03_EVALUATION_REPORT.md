@@ -1,6 +1,6 @@
 # Phase 03 · Báo cáo Khóa mô hình, Đánh giá & Tài liệu Bảo vệ (TV2 / Lai)
 
-**Ngày thực hiện:** 30/12/2026 (GMT+7)
+**Cập nhật sau kiểm toán ngày 31/12/2026 (GMT+7)**
 **Người thực hiện:** Liêu Đường Cảnh Lai (24520925) — Trưởng nhóm, AI/ML & Đánh giá
 **Nhánh làm việc:** `phase03/lai-ai-final-evaluation` (tạo từ `main` tại `ed6da62b25bdb87e221314a897346dc7602b10b9`)
 
@@ -8,7 +8,7 @@
 
 | Hạng mục | Trạng thái | Tóm tắt |
 |---|---|---|
-| **D5.A — Khóa phiên bản mô hình & Baseline B0** | `LOCKED` | Đã khóa `dk72-demo-tree-v1` (1.009 nút) và baseline B0 (48 nhóm xe × giờ) tại [model_lock.json](../handoff/phase03_evidence/model_lock.json). Không huấn luyện lại. |
+| **D5.A — Khóa phiên bản mô hình & Baseline B0** | `LOCKED` | Đã khóa `dk72-demo-tree-v1` (1.009 nút) và baseline B0 (48 nhóm xe × giờ) tại [model_lock.json](../handoff/phase03_evidence/model_lock.json). Giữ nguyên cây và B0. Bản dựng sạch tái tạo cây từ train để đối chiếu. |
 | **D5.B — Đánh giá độc lập (`test_time`, `test_area`, `stress`)** | `BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF` | Chưa có bàn giao holdout chính thức từ Thịnh. Pipeline đã kiểm thử trên fixture [fixture_evaluation_dryrun.json](../handoff/phase03_evidence/fixture_evaluation_dryrun.json). **Không tự mở hay báo kết quả holdout.** |
 | **D5.C — Kiểm tra hiệu chuẩn khoảng ETA trên `cal`** | `AUDITED_KEEP_NULL` | Đã chạy Leave-One-Day-Out (LODO) CV 7 ngày trên `cal` ([calibration_audit.json](../handoff/phase03_evidence/calibration_audit.json)). Giữ `eta_low_s=null`, `eta_high_s=null`, `advice=null`. |
 | **D6 — Tài liệu bảo vệ & phản biện** | `READY_FOR_REVIEW` | Đầy đủ giải thích kỹ thuật, nhóm yếu, Q&A phản biện, khung slide và kịch bản thuyết trình. |
@@ -19,7 +19,7 @@
 
 ## 1. D5.A — Khóa phiên bản mô hình và kế hoạch đánh giá
 
-Trước khi mở bất kỳ tập holdout nào, toàn bộ mã, dữ liệu phát triển, siêu tham số, cây quyết định, baseline B0 và tiêu chí đánh giá đã được khóa bằng [phase03_evaluate.py](phase03_evaluate.py) → [model_lock.json](../handoff/phase03_evidence/model_lock.json). Quá trình khóa chỉ đọc `manifest.json`, `edges.csv`, `development.csv`; **không mở `traversals.csv`**.
+Lệnh `lock` tái lập khóa đã duyệt từ mô hình, metadata, `train` và `val`. Lệnh `verify-lock` kiểm tra tệp cây và metadata cục bộ, đối chiếu giá trị băm của khóa, 1.009 nút và 48 cặp tỷ lệ B0 với các giá trị cố định trong [mã đánh giá](phase03_evaluate.py). Cả hai lệnh đều giữ kín nhãn holdout.
 
 | Thành phần | Giá trị đã khóa |
 |---|---|
@@ -44,12 +44,14 @@ Trước khi mở bất kỳ tập holdout nào, toàn bộ mã, dữ liệu ph�
 
 ### Tại sao tách `nodes_sha256` khỏi `artifact_sha256`?
 
-Tệp `tree.json` nhúng `training_commit` và phiên bản Python vào metadata bên trong, nên `artifact_sha256` thay đổi theo commit và bản vá Python ngay cả khi 1.009 nút cây hoàn toàn giống hệt nhau. `nodes_sha256` băm duy nhất mảng nút JSON chuẩn hóa (`sort_keys=True, separators=(",", ":")`), cho phép kiểm chứng **cùng một mô hình toán học đã khóa** trên mọi máy và commit.
+Tệp `tree.json` nhúng `training_commit` và phiên bản Python vào metadata bên trong, nên `artifact_sha256` thay đổi theo commit và bản vá Python ngay cả khi 1.009 nút cây hoàn toàn giống hệt nhau. `nodes_sha256` băm duy nhất mảng nút JSON chuẩn hóa (`sort_keys=True, separators=(",", ":")`, kết thúc bằng LF), cho phép kiểm chứng **cùng một mô hình toán học đã khóa** trên các bản dựng tái lập được. Ghép các nút hiện tại với metadata gốc tái tạo đúng SHA của cây Phase 02. Khi dựng lại, chỉ phiên bản vá Python 3.12 và SHA commit huấn luyện được phép khác. SHA của khóa bao phủ cả kế hoạch chấm và các tỷ lệ B0. Quyền sửa mã kiểm tra vẫn thuộc quy trình review Git.
+
+SHA `config.json` và `topology.json` của lần khóa trên Windows dùng CRLF. Sau khi đổi về LF, cả hai khớp manifest Phase 02. SHA của hai CSV phát triển được kiểm trên từng byte. Kiểm toán độc lập đã đối chiếu giá trị và thứ tự tám biến trên 218.960 dòng với công thức hình học, xe và lịch, đồng thời tính lại B0 bằng giờ vào đoạn trực tiếp từ CSV.
 
 ### Kế hoạch đánh giá đã đăng ký trước (pre-registered)
 
 - **Các tập đánh giá:** `test_time` (tổng quát qua thời gian), `test_area` (tổng quát qua vùng/hình học mới B1–B3), `stress` (độ bền mô phỏng tải `+0,65`, không coi là độ chính xác thực tế).
-- **Đơn vị & chỉ số:** giây (`s`). Tính `MAE`, `RMSE`, `bias` (`pred - truth`) cho cả `travel_s` và `heavy_s`.
+- **Chỉ số theo giây.** Với `e = dự báo − nhãn`, MAE là trung bình của trị tuyệt đối sai số, RMSE là căn bậc hai của trung bình `e²`, bias là trung bình `e`. Bias dương nghĩa là dự báo cao. Cả hai mô hình dùng cùng các dòng, cùng khóa chuyến và cùng hai mục tiêu `travel_s`, `heavy_s`.
 - **Cấp đánh giá:** cấp đoạn (giờ vào cạnh quan sát từ mô phỏng) và cấp chuyến **`+0` duy nhất** (cuốn thời gian tự hồi quy bằng `shared.contract.rollout`).
 - **Quy tắc `+15/+30`:** **Không đánh giá** `+15/+30` trừ khi có nhãn độc lập hợp lệ cho các chuyến xuất phát lệch giờ tương ứng; không tự tạo nhãn từ chính dự báo.
 - **Phân nhóm bắt buộc:** phương tiện (`motorcycle`/`passenger`), khung giờ (`06-08`/`16-18`/`other`), cao điểm/thấp điểm (`peak`/`off_peak`), ngày thường/cuối tuần (`weekday`/`weekend`), vùng (`area:A`/`area:B`), kịch bản/nhóm tuyến (`S01`–`S10`, `B1`–`B3`), độ dài đoạn (`<150`/`150-299`/`>=300` m), `all_optional_missing`.
@@ -60,11 +62,28 @@ Tệp `tree.json` nhúng `training_commit` và phiên bản Python vào metadata
 
 ## 2. Cơ sở kỹ thuật AI (tài liệu bảo vệ)
 
+```mermaid
+flowchart TD
+    A["Hình học giả định và lịch xuất phát"] --> S["demo-flow-1 · seed 120"]
+    S --> D["Dữ liệu phát triển vùng A"]
+    S --> H["Thịnh giữ riêng nhãn test_time, test_area, stress"]
+    D --> T["Train · 14 ngày · 8 biến geometry_core"]
+    T --> M["B0 theo xe và giờ · Cây hồi quy hai đầu ra"]
+    M --> V["Val · 7 ngày · so sánh cùng mẫu"]
+    V --> L["Khóa cây, B0 và kế hoạch đánh giá"]
+    L --> C["Cal · 7 ngày · kiểm tra khoảng ETA"]
+    L --> G{"Khóa và bàn giao hợp lệ?"}
+    H --> G
+    G -->|Chưa| B["Chặn đánh giá"]
+    G -->|Đủ| E["Chấm một lượt · báo riêng từng tập"]
+    L --> P["API và giao diện · đồng hồ cập nhật bằng dự báo"]
+```
+
 ### 2.1. Tại sao chọn `DecisionTreeRegressor` đa đầu ra?
 
 1. **Đảm bảo bất biến vật lý và miền giá trị:** Cây hồi quy đồng thời `y = (travel_s/m, heavy_s/m)` với mỗi lá lấy trung bình có cùng trọng số trên các mẫu lá. Vì mọi mẫu huấn luyện đều thỏa `travel_s > 0` và `0 ≤ heavy_s ≤ travel_s`, trung bình ở mỗi lá cũng tự động giữ đúng ràng buộc này trước khi nhân `length_m`. Không cần kẹp số âm/vô lý thủ công.
 2. **Học phi tuyến theo giờ, phương tiện và hình học:** Khác B0 chỉ chia trung bình theo 48 ô `(xe, giờ)`, cây tách thêm theo `time_sin`/`time_cos` liên tục, `is_weekend`, `length_m` và tọa độ trung điểm để bắt đường cong hai đỉnh 07:30/17:30.
-3. **An toàn triển khai (data-only JSON, không dùng `pickle`/`joblib`):** Toàn bộ 1.009 nút cây được xuất thành JSON thuần số (`tree.json`), xác minh cấu trúc DAG, độ sâu, số nút, miền lá và SHA-256 trước khi nạp. Tránh hoàn toàn rủi ro thực thi mã tùy ý khi nạp mô hình.
+3. **An toàn triển khai (data-only JSON, không dùng `pickle`/`joblib`):** Toàn bộ 1.009 nút cây được xuất thành JSON thuần số (`tree.json`), xác minh cấu trúc DAG, độ sâu, số nút, miền lá và SHA-256 trước khi nạp. Chỉ nạp artifact do nhóm tạo từ nguồn tin cậy.
 4. **Khớp số học với scikit-learn:** Hàm `rates()` trong `predictor.py` ép đầu vào về `float32` để so với ngưỡng `float64`, tái tạo khớp tuyệt đối đầu ra `sklearn.tree.DecisionTreeRegressor.predict()`.
 5. **Giải thích được:** Có thể truy vết trực tiếp đường quyết định cho từng dự báo, rất phù hợp để kiểm toán và phản biện học thuật ở môn NT120.
 
@@ -109,7 +128,7 @@ Các dịch vụ định tuyến thực tế thường chỉ trả về hình h�
 | `test_area` | 2026-02-09 → 2026-02-15 | 7 | B (B1–B3) | 1.428 | 14.280 | **Holdout** — vùng/hình học mới |
 | `stress` | 2026-02-16 → 2026-02-17 | 2 | A (S01–S10) | 1.360 | 15.640 | **Holdout** — kiểm thử độ bền (`+0,65`) |
 
-Mọi `run_id`, `pair_id` và ngày lịch được tách rời hoàn toàn giữa 6 split. Khi thiết lập ứng dụng (`scripts/demo.py setup`), chỉ 218.960 dòng `development.csv` (`train`/`val`/`cal`) được sinh ra; không tạo `traversals.csv`.
+Các số liệu holdout trong bảng là **quy mô dự kiến từ manifest TV1**. Đã đối chiếu 28 ngày và 19.040 chuyến phát triển, không thấy `run_id`, `pair_id` hay ngày lặp giữa ba tập. Việc xác minh sáu tập trên tệp đầy đủ còn chờ bàn giao. Khi thiết lập ứng dụng (`scripts/demo.py setup`), chỉ 218.960 dòng `development.csv` (`train`/`val`/`cal`) được sinh ra; không tạo `traversals.csv`.
 
 ### 2.5. So sánh Baseline B0 và Decision Tree
 
@@ -130,34 +149,48 @@ Khi người dùng hỏi xuất phát lúc `t₀` cho tuyến `e₀, e₁, ..., 
 
 ### 3.1. Trạng thái Holdout chính thức: `BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF`
 
-Theo đúng quy trình quản trị dữ liệu trong [PHASE02_HANDOFF.md](../tv1_data/PHASE02_HANDOFF.md) và yêu cầu Phase 03, **tập holdout chính thức (`test_time`, `test_area`, `stress`) chưa được mở** do:
-1. Chưa có xác nhận hoàn tất Phase 02 từ Thịnh (`AWAITING_TEAM_SIGNOFF`).
-2. Chưa có gói bàn giao `traversals.csv` + biên bản `handoff_receipt.json` từ Thịnh (đã kiểm tra toàn bộ repo, nhánh, PR, issue và thư mục cục bộ ngày 30/12/2026).
+Chưa có xác nhận bàn giao chính thức và receipt từ Thịnh. [Trạng thái chặn](../handoff/phase03_evidence/holdout_status.json) ghi nhận lần kiểm tra với thư mục chỉ có dữ liệu phát triển. Chưa có điểm kiểm tra cuối. Xem [bàn giao TV1](../tv1_data/PHASE02_HANDOFF.md).
 
-Bằng chứng khóa và trạng thái chặn: [holdout_status.json](../handoff/phase03_evidence/holdout_status.json) (`holdout_files_opened: false`).
-
-**Dữ liệu cần Thịnh bàn giao trước khi chạy 1 lần:**
-- Xác nhận Phase 02 (phiên bản dữ liệu `a20-synthetic-10-v1`, tách A/B, seed `120`).
-- Bộ tệp `edges.csv`, `manifest.json`, `traversals.csv` (`sha256`: `2a6324ab3768139732b37d454fe532afc7141072516c5434b482bbef30ad84c5`).
-- `handoff_receipt.json` gồm `sender`, `handoff_date`, `schema="DK7.2"`, `network_version="a20-synthetic-10-v1"`, `traversals_sha256`.
-
-**Lệnh đánh giá 1 lần khi nhận đủ bàn giao:**
+**Tái lập phần công khai bằng PowerShell.** Bắt đầu tại gốc checkout, dùng Python 3.12. Chọn một thư mục trống mới mỗi lần sinh dữ liệu phát triển.
 
 ```powershell
-python -m tv2_ai.phase03_evaluate evaluate --data <thinh_holdout_dir> --lock handoff/phase03_evidence/model_lock.json --handoff-receipt <thinh_handoff_receipt.json> --out handoff/phase03_evidence/holdout_evaluation.json
+python scripts/demo.py setup
+python scripts/check_submission.py
+Set-Location A20-7ngay
+$py = "../.venv/Scripts/python.exe"
+$lock = "handoff/phase03_evidence/model_lock.json"
+$work = "reports/private/replay-" + [guid]::NewGuid()
+& $py -m tv1_data.demo_release --development-only --seed 120 --out "$work/dev"
+& $py -m tv2_ai.phase03_evaluate verify-lock --lock $lock
+& $py -m tv2_ai.phase03_evaluate lock --data "$work/dev" --out "$work/lock.json"
+& $py -m tv2_ai.phase03_calibration --data "$work/dev" --lock $lock --out "$work/cal.json"
+& $py -m tv2_ai.phase03_evaluate dry-run-fixture --out "$work/fixture.json"
+& $py -m tv2_ai.phase03_evaluate evaluate --data "$work/dev" --lock $lock
 ```
+
+Lệnh cuối phải trả **mã 2** và trạng thái `BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF`. Lệnh này không ghi tệp kết quả. Đã bỏ `--allow-blocked`. Hai lệnh cho `cal` và fixture xuất báo cáo đầy đủ cục bộ. Thêm `--summary` để tái tạo các bản rút gọn lưu trong Git. Trên Linux dùng `../.venv/bin/python` từ thư mục `A20-7ngay`.
+
+**Chỉ sau bàn giao riêng.** Thịnh xác nhận quản lý holdout và chuyển `edges.csv`, bản gốc `manifest.json` Phase 02 và `traversals.csv`. Biên bản `handoff_receipt.json` phải ghi `sender` là Thịnh, `handoff_date` dạng YYYY-MM-DD theo GMT+7, `schema=DK7.2`, `network_version=a20-synthetic-10-v1`, `traversals_sha256` đúng bảng khóa. Lai xác minh danh tính và SHA-256 của biên bản trực tiếp với Thịnh qua kênh riêng. Hash tự tính từ tệp nhận được không chứng minh người gửi.
+
+Sau khi kiểm chứng, đặt `$package` là thư mục gói riêng ngoài Git, `$receiptSha` là SHA-256 biên bản do Thịnh xác nhận. Dùng cùng `$py`, `$lock`, `$work` như trên.
+
+```powershell
+& $py -m tv2_ai.phase03_evaluate evaluate --data $package --lock $lock --handoff-receipt "$package/handoff_receipt.json" --receipt-sha256 $receiptSha --out "$work/aggregates.json"
+```
+
+Script kiểm tra khóa và manifest gốc, đối chiếu hash cạnh, ghi `reports/private/phase03/official.jsonl` trước lần đọc nhãn duy nhất, rồi kiểm SHA trên chính các byte đưa vào bộ chấm. Chi tiết ca lỗi chỉ lưu tại `reports/private/phase03/holdout_evaluation.json`. Chỉ chia sẻ số liệu tổng hợp sau khi rà soát. Nhật ký chặn chạy lại trong cùng checkout, kể cả khi bị gián đoạn. Lai và Thịnh cần kiểm tra nhật ký nếu có lỗi và quản lý số lượt giữa các máy. Không dùng kết quả để chỉnh mô hình.
 
 ### 3.2. Kiểm thử pipeline trên Fixture (`FIXTURE_ONLY` — không phải kết quả model)
 
 Script `phase03_evaluate.py dry-run-fixture` đã chạy trọn vẹn luồng đánh giá trên `A20-7ngay/sample` (`fixture=true`, mạng `fixture-1`) bằng mô hình fixture trong RAM (không chạm artifact thật). Kết quả lưu tại [fixture_evaluation_dryrun.json](../handoff/phase03_evidence/fixture_evaluation_dryrun.json):
 
-| Split fixture | Lượt đoạn | Chuyến `+0` | Đánh giá `+15/+30` | Nhóm ghi nhận cây thua B0 |
+| Split fixture | Lượt đoạn | Chuyến `+0` | Đánh giá `+15/+30` | Số mục thua B0 (cấp, nhóm, đích, chỉ số) |
 |---|---:|---:|---|---:|
 | `test_time` | 720 | 96 | `False` | 0 |
 | `test_area` | 720 | 96 | `False` | 0 |
 | `stress` | 360 | 48 | `False` | 21 |
 
-Mục đích duy nhất của dry-run là xác nhận script tách split, kiểm leakage, tính MAE/RMSE/bias, phân nhóm, phát hiện nhóm thua B0 và xuất top-K ca lỗi hoạt động chính xác. **Không trích dẫn các con số fixture như hiệu năng dự báo.**
+Mục đích duy nhất của dry-run là xác nhận script tách split, kiểm leakage, tính MAE/RMSE/bias, phân nhóm, phát hiện nhóm thua B0 và xuất top-K ca lỗi trên dữ liệu mẫu. **Không trích dẫn các con số fixture như hiệu năng dự báo.**
 
 ### 3.3. Kết quả hiện có trên dữ liệu phát triển (`val` và `cal`, `+0`, `dk72-demo-tree-v1`)
 
@@ -167,12 +200,12 @@ Dưới đây là tổng hợp **chỉ trên `development.csv`** (KHÔNG phải 
 
 | Split | Cấp | N | B0 đi MAE | Cây đi MAE | B0 đi RMSE | Cây đi RMSE | B0 ùn MAE | Cây ùn MAE | B0 ùn RMSE | Cây ùn RMSE | Bias đi (Cây) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `val` *(2026-01-19→25)* | Đoạn | 54.740 | 17,71873 | **10,92237** | 35,12012 | **23,93598** | 23,82484 | **13,62014** | 53,53580 | **37,85681** | — |
+| `val` *(2026-01-19→25)* | Đoạn | 54.740 | 17,71873 | **10,92237** | 35,12012 | **23,93598** | 23,82484 | **13,62014** | 53,53580 | **37,85681** | +3,93540 |
 | `val` *(2026-01-19→25)* | Chuyến `+0` | 4.760 | 165,47314 | **103,20290** | 328,82439 | **227,34369** | 213,79185 | **123,18932** | 483,58299 | **336,86001** | +37,88524 |
 | `cal` *(2026-01-26→02-01)* | Đoạn | 54.740 | 16,09587 | **9,59488** | 31,67572 | **25,46735** | 20,60961 | **13,05086** | 46,91801 | **38,74165** | +1,00882 |
 | `cal` *(2026-01-26→02-01)* | Chuyến `+0` | 4.760 | 147,20101 | **83,08731** | 284,19732 | **211,59825** | 176,19197 | **107,59132** | 383,76898 | **312,75310** | +6,07376 |
 
-*Độ lệch `cal` so với `val` (`dk72-demo-tree-v1`):* MAE đi cấp chuyến giảm từ `103,20` xuống `83,09` s (`-19,49%`), RMSE đi cấp đoạn tăng nhẹ từ `23,94` lên `25,47` s (`+6,40%`), RMSE ùn cấp đoạn tăng từ `37,86` lên `38,74` s (`+2,34%`). Chênh lệch này chủ yếu do dao động tải ngẫu nhiên giữa các tuần (`common`).
+*Độ lệch `cal` so với `val` (`dk72-demo-tree-v1`):* MAE đi cấp chuyến giảm từ `103,20` xuống `83,09` s (`-19,49%`), RMSE đi cấp đoạn tăng nhẹ từ `23,94` lên `25,47` s (`+6,40%`), RMSE ùn cấp đoạn tăng từ `37,86` lên `38,74` s (`+2,34%`). Tải ngày và thời điểm cùng thay đổi giữa hai tuần nên chưa thể quy chênh lệch cho một nguyên nhân.
 
 #### Phân nhóm cấp chuyến `+0` trên `val` và `cal` (`dk72-demo-tree-v1`, đơn vị: giây)
 
@@ -201,37 +234,38 @@ Dưới đây là tổng hợp **chỉ trên `development.csv`** (KHÔNG phải 
 | S09 | 228,00 / 408,70 | **124,31 / 277,59** | 253,93 / 524,45 | **157,26 / 415,83** |
 | S10 | 224,91 / 399,12 | **121,96 / 275,52** | 243,27 / 506,00 | **152,92 / 402,85** |
 
-### 3.4. Các nhóm yếu và phát hiện overfitting quan trọng (báo cáo trung thực)
+### 3.4. Nhóm yếu và giới hạn của bằng chứng
 
-1. **Overfitting theo `weekday` do chỉ có 14 ngày train (2 mẫu cho mỗi thứ trong tuần):**
-   Simulator vẽ biến ngẫu nhiên `common = noise(seed, area, day)` dùng chung cho cả ngày. Vì `weekday` nằm trong 8 đặc trưng và cây có `max_depth=10`, cây đã **ghi nhớ mức tải ngẫu nhiên của 2 ngày Thứ Hai / Thứ Năm trong `train`**, dẫn đến sai số lớn khi ngày mới có tải trái ngược:
-   - **`cal` ngày `2026-01-29` (Thứ Năm, N = 680):** Cây **thua nặng B0 ở cả 4 chỉ số** (`travel_s` MAE `168,51` vs `116,80` s, `+51,71` s; RMSE `398,84` vs `209,64` s, `+189,20` s; `heavy_s` MAE `215,22` vs `137,03` s; RMSE `548,56` vs `281,87` s). Sai số tuyệt đối lớn nhất trên `cal` đều xảy ra sáng 29/01/2026 lúc 07:00 (`S06 passenger`: dự báo `3.872,06` s so với thực tế `1.822,35` s, lệch **2.049,71 s ≈ 34,2 phút**; `S03 passenger`: lệch `heavy_s` **3.315,40 s**).
+1. **Sai số thay đổi theo ngày.** Cây dùng `weekday` ở 157 trong 504 nút chia. Tập train chỉ có hai ngày cho mỗi thứ và nhiều chuyến cùng chịu tải ngày. Đây là lý do để kiểm tra nguy cơ quá khớp. Hai ngày thua B0 dưới đây chưa xác định được tác động riêng của `weekday`.
+   - **`cal` ngày `2026-01-29` (Thứ Năm, N = 680):** Cây **thua nặng B0 ở cả 4 chỉ số** (`travel_s` MAE `168,51` vs `116,80` s, `+51,71` s; RMSE `398,84` vs `209,64` s, `+189,20` s; `heavy_s` MAE `215,22` vs `137,03` s; RMSE `548,56` vs `281,87` s). Sai số tuyệt đối lớn nhất trên `cal` đều xảy ra sáng 29/01/2026 lúc 07:00 (`S06 passenger`: dự báo `3.872,06` s so với nhãn mô phỏng `1.822,35` s, lệch **2.049,71 s ≈ 34,2 phút**; `S03 passenger`: lệch `heavy_s` **3.315,40 s**).
    - **`val` ngày `2026-01-19` (Thứ Hai, N = 680):** Cây **thua B0 ở cả 4 chỉ số** (`travel_s` MAE `141,57` vs `136,64` s; RMSE `300,93` vs `255,71` s; `heavy_s` MAE `185,51` vs `182,19` s; RMSE `456,75` vs `416,11` s).
    - **`val` ngày `2026-01-20` & `2026-01-21`:** Cây thua B0 về RMSE (ngày 20: `travel_s` `226,05` vs `216,91` s; ngày 21: `travel_s` `231,08` vs `213,22` s, `heavy_s` `307,77` vs `265,56` s).
-   - **Không huấn luyện lại** ở bước này vì mô hình đã khóa trước holdout. Đây là bằng chứng khoa học để đề xuất bỏ hoặc regularize `weekday` (hoặc tăng số tuần train) ở phiên bản sau Phase 03.
-2. **Cao điểm sáng `hour:06-08` trên `cal` (N = 1.120):** Cây thua B0 về RMSE của `heavy_s` (`545,39` vs `510,19` s, `+35,20` s). Trên `val`, các chuyến sai nặng nhất (`S10`/`S09`, `06:30–07:00`) đều lệch `1.746–1.817` s (`travel_s`) và `2.369–2.477` s (`heavy_s`).
-3. **Thấp điểm `hour:other` trên `val` (N = 2.520):** Cây hơi kém B0 (`travel_s` MAE `14,53` vs `14,48` s; RMSE `20,86` vs `20,01` s; cấp đoạn `1,30994` vs `1,28965` s). Do hầu hết nhãn `heavy_s` bằng 0 (`83,4%` ở train, `85,5%` ở val), mô hình thêm phân chia theo tọa độ gây nhiễu nhẹ ở giờ thoáng.
-4. **Rủi ro dự báo trước khi mở `test_area` và `stress`:** Cây sử dụng `mid_lat`/`mid_lon` có thể ghi nhớ tọa độ vùng A; khi sang vùng B (`mid_lon ≥ 107,0512`), cây sẽ rơi vào nhánh biên ngoài vùng huấn luyện. Ở `stress` (`+0,65` tải), mô hình không có đặc trưng tải thời gian thực nên chắc chắn đánh giá thấp nghiêm trọng thời gian đi và ùn nặng.
+   - Muốn kiểm tra giả thuyết này cần thêm nhiều tuần và so sánh có kiểm soát khi bỏ biến. Không thay đổi mô hình Phase 03.
+2. **Cao điểm sáng `hour:06-08` trên `cal` (N = 1.120):** Cây thua B0 về RMSE của `heavy_s` (`545,39` vs `510,19` s, `+35,20` s). Trên `val`, các chuyến sai nặng nhất (`S10`/`S09`, `06:30–07:00`) có sai số `1.746–1.817` s (`travel_s`) và `2.369–2.477` s (`heavy_s`).
+3. **Thấp điểm `hour:other` trên `val` (N = 2.520):** Cây hơi kém B0 (`travel_s` MAE `14,53` vs `14,48` s; RMSE `20,86` vs `20,01` s; cấp đoạn `1,30994` vs `1,28965` s). Nhãn `heavy_s` bằng 0 ở 83,4% lượt đoạn train và 85,5% lượt đoạn val. Chưa có bằng chứng để quy sai số cho tọa độ.
+4. **Vùng mới và tải cao.** 115 cạnh A có kinh độ trung điểm 106,6511–106,7262. Cả 30 cạnh B thuộc khoảng 107,0512–107,0752. Bộ chấm kiểm tra tách vùng. `test_area` cũng đổi ngày và hình học, nên không thể tách riêng tác động của địa lý. `stress` tăng tải 0,65 và được báo riêng. Chưa biết độ lớn hay chiều sai số trên hai tập này.
 
 ---
 
 ## 4. D5.C — Kiểm tra hiệu chuẩn khoảng ETA trên `cal`
 
-Thử nghiệm được thực hiện bởi [phase03_calibration.py](phase03_calibration.py) strictly trên `cal` (4.760 chuyến `+0`, 7 ngày `2026-01-26 → 2026-02-01`) với mô hình đã khóa. Kết quả đầy đủ tại [calibration_audit.json](../handoff/phase03_evidence/calibration_audit.json).
+Thử nghiệm được thực hiện bởi [phase03_calibration.py](phase03_calibration.py) trên `cal` (4.760 chuyến `+0`, 7 ngày `2026-01-26 → 2026-02-01`) với mô hình đã khóa. Kết quả rút gọn tại [calibration_audit.json](../handoff/phase03_evidence/calibration_audit.json).
 
 ### Phân phối sai số chuyến `+0` trên `cal` (`N = 4.760`, giây)
 
-| Nhóm | N | Mean `|e|` | P50 `|e|` | P90 `|e|` | P95 `|e|` | Max `|e|` | Mean `|e|/ŷ` | P90 `|e|/ŷ` | Bias (`y - ŷ`) |
+| Nhóm | N | MAE | P50 tuyệt đối | P90 tuyệt đối | P95 tuyệt đối | Max tuyệt đối | TB tương đối | P90 tương đối | Bias (ŷ − y) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Toàn tập `cal` | 4.760 | 83,09 | 17,32 | 222,21 | 408,43 | 2.049,71 | 7,30% | 18,58% | -6,07 |
-| `motorcycle:peak` | 1.120 | 165,37 | 71,18 | 421,63 | 645,49 | 2.008,19 | 12,22% | 30,11% | -4,90 |
-| `motorcycle:off_peak` | 1.260 | 12,38 | 9,11 | 26,96 | 33,68 | 149,30 | 2,80% | 4,73% | -0,92 |
-| `passenger:peak` | 1.120 | 161,53 | 63,47 | 424,54 | 657,47 | 2.049,71 | 12,56% | 32,30% | -18,99 |
-| `passenger:off_peak` | 1.260 | 10,93 | 8,03 | 24,02 | 29,57 | 133,55 | 2,77% | 4,68% | -0,79 |
+| Toàn tập `cal` | 4.760 | 83,09 | 17,32 | 222,21 | 408,43 | 2.049,71 | 7,30% | 18,58% | +6,07 |
+| `motorcycle:peak` | 1.120 | 165,37 | 71,18 | 421,63 | 645,49 | 2.008,19 | 12,22% | 30,11% | +4,90 |
+| `motorcycle:off_peak` | 1.260 | 12,38 | 9,11 | 26,96 | 33,68 | 149,30 | 2,80% | 4,73% | +0,92 |
+| `passenger:peak` | 1.120 | 161,53 | 63,47 | 424,54 | 657,47 | 2.049,71 | 12,56% | 32,30% | +18,99 |
+| `passenger:off_peak` | 1.260 | 10,93 | 8,03 | 24,02 | 29,57 | 133,55 | 2,77% | 4,68% | +0,79 |
 
 ### Kết quả Leave-One-Day-Out (LODO) CV cho 2 phương pháp Split Conformal
 
-Mỗi fold dùng 6 ngày tính quantile hiệu chuẩn hữu hạn mẫu `⌈(n+1)(1-α)⌉ / n` và kiểm độ phủ trên ngày thứ 7 bị giữ lại:
+Mỗi lượt giữ nguyên cây, dùng 4.080 chuyến của sáu ngày khác để ước lượng khoảng rồi chấm 680 chuyến của ngày giữ lại. Với `n` điểm hiệu chuẩn, lấy phần tử thứ `ceil((n+1)(1−α))` tính từ 1 sau khi sắp tăng. Từ chối nhóm quá nhỏ nếu thứ hạng vượt `n`. Phương pháp chung dùng sai số tuyệt đối theo giây làm bán kính. Phương pháp phân tầng dùng sai số tuyệt đối chia dự báo trong từng nhóm xe × cao điểm, rồi nhân phân vị với dự báo của chuyến cần chấm. Cận dưới tối thiểu bằng 0.
+
+Mỗi chuyến được chấm đúng một lần. Độ phủ là tỷ lệ nhãn thuộc đoạn đóng giữa hai cận. Độ rộng tương đối là trung bình của `100 × (cận trên − cận dưới) / dự báo` trên từng chuyến. Các lượt có thể dùng ngày muộn hơn ngày giữ lại. LODO đo độ ổn định trong tuần `cal`, chưa đo hiệu năng dự báo tuần tương lai.
 
 | Mục tiêu | Phương pháp | Phủ tổng thể | Min ngày | Max ngày | Phủ `off_peak` | Phủ `peak` | Phủ `weekday` | Phủ `weekend` | Độ rộng TB (s) | Độ rộng TB (% ETA) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -242,13 +276,11 @@ Mỗi fold dùng 6 ngày tính quantile hiệu chuẩn hữu hạn mẫu `⌈(n+
 
 ### Quyết định triển khai: `KEEP_NULL_PENDING_HOLDOUT_VERIFICATION`
 
-Giữ nguyên **`eta_low_s = null`**, **`eta_high_s = null`**, **`advice = null`** trong sản phẩm vì 6 lý do có bằng chứng định lượng:
-1. Chưa kiểm chứng độ phủ ngoài mẫu trên `test_time`, `test_area` và `stress` (đang `BLOCKED` chờ Thịnh).
-2. Tải chung theo ngày phá vỡ giả thiết hoán đổi (exchangeability) của conformal prediction: ở mục tiêu 90%, ngày xấu nhất (`2026-01-29`) chỉ đạt **75,44%** với phương pháp phân tầng (`-14,56` điểm %) và **82,79%** với global. Ở mục tiêu 80% phân tầng, ngày cuối tuần `2026-02-01` tụt xuống **66,03%**.
-3. Phương pháp global symmetric cho khoảng quá rộng vô nghĩa ở giờ thấp điểm (phủ 100%, độ rộng trung bình **123,68% ETA**) nhưng phủ thiếu nghiêm trọng ở cao điểm (**78,97%** / **58,21%**).
-4. Phương pháp phân tầng chỉ ước lượng từ 7 ngày lịch nên quá nhạy với 1–2 ngày tải bất thường.
-5. Dịch chuyển không gian (`test_area`) và tải (`stress`) làm mất bảo chứng hiệu chuẩn khi triển khai ngoài miền.
-6. Chưa có nhãn độc lập cho `+15/+30` và chưa có khảo sát người dùng thực tế để biện minh cho khuyến nghị tự động (`advice`).
+Giữ nguyên **`eta_low_s = null`**, **`eta_high_s = null`**, **`advice = null`** trong sản phẩm.
+
+- Ở mức 90%, phương pháp phân tầng phủ 4.269/4.760 chuyến. Ngày 29/01 chỉ đạt 513/680 (75,44%). Phương pháp chung đạt 4.289/4.760 và 563/680 (82,79%) cùng ngày.
+- Độ rộng 123,68% ETA là **trung bình toàn bộ chuyến** của phương pháp chung ở mức 90%. Độ phủ thấp điểm đạt 100% nhưng cao điểm chỉ đạt 78,97%.
+- Tải chung trong ngày khiến các chuyến phụ thuộc nhau. Bảy ngày chưa đủ cơ sở để bảo đảm độ phủ cho ngày mới, vùng B hay tải cao. Chưa có đánh giá độc lập cho `+15/+30` hoặc bằng chứng về sở thích người dùng để đưa ra lời khuyên.
 
 ---
 
@@ -266,17 +298,17 @@ Giữ nguyên **`eta_low_s = null`**, **`eta_high_s = null`**, **`advice = null`
 ## 6. Bộ câu hỏi phản biện của giảng viên & trả lời chuẩn
 
 1. **Có data leakage giữa train và validation/test không?**
-   *Trả lời:* Không. `run_id`, `pair_id` và ngày lịch tách rời hoàn toàn giữa 6 split (`development.py` và `phase03_evaluate.py` kiểm chặn lặp). Không đưa ID đoạn/tuyến/lượt, `split`, `seed` hay biến ẩn `common` vào vector `X`. Khi suy luận nhiều đoạn, `shared.contract.rollout` cập nhật `entered_at` bằng thời gian **dự báo** chứ không đọc nhãn tương lai. Khi khóa model Phase 03, script không hề mở `traversals.csv`.
+   *Trả lời:* Đã kiểm tra tách ngày, run và pair trên dữ liệu phát triển. Cần gói của Thịnh để kiểm chứng toàn bộ sáu tập. Không đưa ID đoạn/tuyến/lượt, `split`, `seed` hay biến ẩn `common` vào vector `X`. Khi suy luận nhiều đoạn, `shared.contract.rollout` cập nhật `entered_at` bằng thời gian **dự báo** chứ không đọc nhãn tương lai. Khi khóa model Phase 03, script không hề mở `traversals.csv`.
 2. **Tại sao chỉ dùng 8 đặc trưng `geometry_core` thay vì thêm `lanes`, `maxspeed_kmh`, `road_class`?**
    *Trả lời:* Để loại bỏ train-serve skew. Dịch vụ bản đồ/routing thực tế thường chỉ trả về Polyline GeoJSON, và cả 3 thuộc tính này thiếu 100% trong dữ liệu bàn giao. Theo hợp đồng `DK7.2`, cả train lẫn inference đều gọi chung `shared.contract.features()` với đúng thứ tự 8 đặc trưng.
 3. **Mô hình có bị overfitting không?**
-   *Trả lời:* **Có dấu hiệu overfitting theo `weekday` và cần báo trung thực.** `train` chỉ có 14 ngày (2 mẫu cho mỗi thứ), nên cây sâu 10 ghi nhớ tải ngẫu nhiên `common` của 2 ngày Thứ Hai/Thứ Năm đó. Bằng chứng là ngày `2026-01-29` trên `cal` cây thua B0 `+51,71` s MAE (`+189,20` s RMSE), và ngày `2026-01-19` trên `val` cây thua B0 cả 4 chỉ số. Nhóm **không sửa/train lại** sau khi khóa model để giữ tính khoa học; hướng khắc phục ở V4 là loại bỏ hoặc điều chuẩn `weekday` và mở rộng chuỗi ngày train.
+   *Trả lời:* Cây thua B0 ở cả bốn chỉ số ngày 19/01 trên val và 29/01 trên cal. Mỗi thứ chỉ có hai ngày train nên có nguy cơ quá khớp, nhưng chưa chứng minh được nguyên nhân. Cần thêm tuần và thử nghiệm kiểm soát ở phiên bản sau.
 4. **Tại sao chưa báo điểm `test_time`, `test_area`, `stress`?**
    *Trả lời:* Vì theo quy trình phân tách dữ liệu, Thịnh là người giữ holdout và chưa bàn giao chính thức cùng chữ ký Phase 02. Lai đã khóa model (`model_lock.json`), kiểm thử pipeline trên fixture (`sample/`), và chặn code không mở `traversals.csv` khi thiếu biên bản bàn giao. Nhóm thà báo `BLOCKED` trung thực còn hơn tự sinh/tự mở holdout trái quy trình.
 5. **Khả năng tổng quát hóa sang vùng mới (`test_area`) sẽ ra sao?**
    *Trả lời:* Rủi ro suy giảm cao vì cây dùng `mid_lat`, `mid_lon` có thể ghi nhớ vị trí vùng `A` (`lon 106,65–106,73`), trong khi vùng `B` nằm ở `lon ≥ 107,0512`. Cần mở `test_area` chính thức sau khi Thịnh bàn giao để đo độ suy giảm thực tế.
 6. **Tại sao không đưa luôn khoảng ETA 90% cho người dùng?**
-   *Trả lời:* Vì LODO CV 7 ngày trên `cal` cho thấy ngày tải bất thường (`2026-01-29`) làm độ phủ phân tầng tụt từ `90%` xuống `75,44%`, còn global symmetric đẩy độ rộng lên `123,68%` ETA ở thấp điểm mà vẫn thiếu ở cao điểm (`78,97%`). Chưa kiểm chứng holdout nên nhóm giữ `eta_low_s=null`, `eta_high_s=null` thay vì hiển thị khoảng giả.
+   *Trả lời:* Vì LODO CV 7 ngày trên `cal` cho thấy ngày tải bất thường (`2026-01-29`) làm độ phủ phân tầng tụt từ `90%` xuống `75,44%`, còn global symmetric có độ rộng trung bình bằng `123,68%` ETA trên cả tập mà vẫn thiếu ở cao điểm (`78,97%`). Chưa kiểm chứng holdout nên nhóm giữ `eta_low_s=null`, `eta_high_s=null` thay vì hiển thị khoảng giả.
 7. **Có đo sai số cho hai mốc `+15` và `+30` phút không?**
    *Trả lời:* Không. API có tính 3 mốc (`+0/+15/+30`) và test parity 240/240 xác nhận giao tiếp/cộng dồn đúng, nhưng chỉ có nhãn mô phỏng tại `+0` tương ứng. Nhóm không lấy chính dự báo làm nhãn giả để chấm `+15/+30`.
 8. **Nếu người dùng không dùng dữ liệu thật thì đề tài chứng minh được gì?**
@@ -284,20 +316,20 @@ Giữ nguyên **`eta_low_s = null`**, **`eta_high_s = null`**, **`advice = null`
 9. **Về mặt an toàn thông tin (liên hệ môn NT120), nhóm đã làm gì?**
    *Trả lời:* Thay `pickle`/`joblib` bằng cây JSON thuần số có kiểm SHA-256 và cấu trúc DAG; chặn path traversal/injection qua allowlist `S01`–`S10`; không lộ API key hay nội bộ máy chủ qua HTTP error; không commit CSV holdout hay secrets lên Git; và chạy kiểm tra parity + fail-closed (lỗi model trả 503, không âm thầm trả mock).
 10. **Tại sao ở ví dụ S06 lúc 17:15 thời gian đi ngắn hơn 17:00 nhưng app không tự khuyên đi lúc 17:15?**
-    *Trả lời:* Vì đi lúc 17:15 rút ngắn thời gian chạy khoảng 4 phút nhưng **giờ đến thực tế lại muộn hơn khoảng 11 phút** (18:05 so với 17:54). Hơn nữa chưa có khảo sát người dùng thực tế về đánh đổi giữa thời gian chạy và phút ùn nặng, nên `advice=null` để người dùng tự quyết.
+    *Trả lời:* Vì đi lúc 17:15 rút ngắn thời gian chạy khoảng 4 phút nhưng **giờ đến dự báo lại muộn hơn khoảng 11 phút** (18:05 so với 17:54). Hơn nữa chưa có khảo sát người dùng thực tế về đánh đổi giữa thời gian chạy và phút ùn nặng, nên `advice=null` để người dùng tự quyết.
 
 ---
 
 ## 7. Nội dung AI cho slide bảo vệ & kịch bản nói (2–3 phút)
 
-### Khung 6 slide phần AI (có thể đưa thẳng vào PowerShell/PowerPoint/Canva)
+### Khung 6 slide phần AI (có thể đưa thẳng vào PowerPoint/Canva)
 
 1. **Slide 1 — Bài toán & Phạm vi trung thực:**
    - Câu hỏi: *"Đợi thêm 15 phút có đến sớm hơn không?"*
    - Đầu ra: ETA, giờ đến, số phút ùn nặng cho 3 mốc `+0/+15/+30`.
    - Nhãn đỏ: **100% dữ liệu mô phỏng `a20-synthetic-10-v1` (seed 120), không dùng dẫn đường thật.**
 2. **Slide 2 — Hợp đồng `DK7.2` & 8 đặc trưng `geometry_core`:**
-   - Vấn đề: routing thực tế thiếu `lanes`, `maxspeed_kmh`, `road_class` (100% missing).
+   - Vấn đề: dữ liệu mô phỏng thiếu `lanes`, `maxspeed_kmh`, `road_class` (100% missing).
    - Giải pháp: một hàm `shared.contract.features()` dùng chung train + inference, đúng 8 biến hình học/xe/giờ.
 3. **Slide 3 — Kiến trúc AI & Bảo mật mô hình:**
    - B0 baseline (48 nhóm xe × giờ) vs `DecisionTreeRegressor` đa đầu ra `(travel_s/m, heavy_s/m)` (1.009 nút).
@@ -307,19 +339,19 @@ Giữ nguyên **`eta_low_s = null`**, **`eta_high_s = null`**, **`advice = null`
    - `cal` (4.760 chuyến `+0`): đi MAE **83,09 s** vs B0 `147,20 s` (`-43,6%`); ùn MAE **107,59 s** vs B0 `176,19 s` (`-38,9%`).
    - Ghi chú bắt buộc: **Holdout (`test_time`, `test_area`, `stress`) đang `BLOCKED` chờ bàn giao TV1.**
 5. **Slide 5 — Phân tích lỗi trung thực & Kiểm định hiệu chuẩn `cal`:**
-   - Overfitting `weekday`: ngày `2026-01-29` (cal) cây thua B0 `+51,71 s` MAE (`+189,20 s` RMSE).
+   - Rủi ro quá khớp theo thứ chưa được xác nhận, ngày `2026-01-29` (cal) cây thua B0 `+51,71 s` MAE (`+189,20 s` RMSE).
    - LODO CV 90%: phân tầng tụt còn `75,44%` ở ngày xấu nhất; global rộng `123,68%` ETA → giữ `eta_low_s=null`, `eta_high_s=null`, `advice=null`.
 6. **Slide 6 — Hướng phát triển sau Phase 03:**
    - Mở holdout 1 lần khi Thịnh bàn giao.
-   - Bỏ/điều chuẩn `weekday`, thêm dữ liệu đa tuần và dữ liệu quan sát thực tế được cấp phép.
+   - Thử nghiệm có và không có `weekday` trên phiên bản sau, thêm dữ liệu đa tuần và dữ liệu quan sát thực tế được cấp phép.
    - Thực hiện khảo sát 20–30 người dùng trước khi bật `advice`.
 
 ### Kịch bản thuyết trình gợi ý (khoảng 2 phút 30 giây)
 
 > "Em trình bày phần AI và đánh giá của nhóm A20. Trọng tâm kỹ thuật đầu tiên là hợp đồng **DK7.2 với đúng 8 đặc trưng `geometry_core`**, dùng chung một hàm trích xuất cho cả dữ liệu huấn luyện lẫn ứng dụng, giúp không bị lệch schema dù thiếu hoàn toàn thông tin số làn hay tốc độ giới hạn.
 >
-> Nhóm dùng **Decision Tree đa đầu ra** dự báo đồng thời tốc độ thời gian đi và tỷ lệ ùn nặng trên mỗi mét, bảo toàn tự nhiên bất biến `0 ≤ heavy_s ≤ travel_s`, và xuất ra tệp **JSON thuần số 1.009 nút** thay cho pickle để đảm bảo an toàn khi nạp mô hình ở góc độ NT120.
+> Nhóm dùng **Decision Tree đa đầu ra** dự báo đồng thời số giây đi và tỷ lệ ùn nặng trên mỗi mét, bảo toàn tự nhiên bất biến `0 ≤ heavy_s ≤ travel_s`, và xuất ra tệp **JSON thuần số 1.009 nút** thay cho pickle để đảm bảo an toàn khi nạp mô hình ở góc độ NT120.
 >
-> Trên 4.760 chuyến validation `+0` của dữ liệu mô phỏng, cây giảm **37,6% MAE thời gian đi** (từ 165,47 xuống 103,20 giây) và **42,4% MAE ùn nặng** so với baseline B0. Tuy nhiên nhóm cũng báo cáo trung thực điểm yếu: do chỉ có 14 ngày train và simulator có tải ngẫu nhiên chung theo ngày, cây có dấu hiệu học vẹt theo thứ trong tuần—minh chứng rõ nhất là ngày 29/01/2026 trên tập `cal`, cây thua B0 tới 51,71 giây MAE. Đồng thời khi kiểm thử hiệu chuẩn Leave-One-Day-Out trên `cal`, độ phủ ở ngày xấu nhất tụt xuống 75,44% so với mục tiêu 90%, nên nhóm quyết định giữ `eta_low_s`, `eta_high_s` và `advice` bằng `null` thay vì đưa khoảng dự báo thiếu tin cậy.
+> Trên 4.760 chuyến validation `+0` của dữ liệu mô phỏng, cây giảm **37,6% MAE thời gian đi** (từ 165,47 xuống 103,20 giây) và **42,4% MAE ùn nặng** so với baseline B0. Tuy nhiên nhóm cũng báo cáo trung thực điểm yếu: ngày 29/01/2026 trên tập `cal`, MAE thời gian đi của cây cao hơn B0 51,71 giây. Mười bốn ngày train chưa đủ để kết luận thay đổi này do biến thứ trong tuần. Đồng thời khi kiểm thử hiệu chuẩn Leave-One-Day-Out trên `cal`, độ phủ ở ngày xấu nhất tụt xuống 75,44% so với mục tiêu 90%, nên nhóm quyết định giữ `eta_low_s`, `eta_high_s` và `advice` bằng `null` thay vì đưa khoảng dự báo thiếu tin cậy.
 >
 > Về quản trị dữ liệu, em đã khóa phiên bản mô hình bằng `nodes_sha256` trước khi mở holdout. Do chưa có biên bản bàn giao chính thức `traversals.csv` từ Thịnh, kết quả `test_time`, `test_area` và `stress` hiện được ghi nhận trung thực là **BLOCKED** và pipeline đã sẵn sàng chạy một lần duy nhất ngay khi nhận bàn giao."

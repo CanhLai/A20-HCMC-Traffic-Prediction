@@ -13,13 +13,8 @@
   ],
   "holdout_files_opened": false,
   "missing": [
+    "traversals.csv",
     "handoff_receipt.json",
-    "traversals.csv"
-  ],
-  "required_from_thinh": [
-    "Thịnh xác nhận hoàn tất Phase 02 (dữ liệu, tách A/B, quản lý holdout).",
-    "Gói bàn giao chính thức từ Thịnh gồm edges.csv, manifest.json, traversals.csv cho a20-synthetic-10-v1 (seed 120).",
-    "Biên bản bàn giao (handoff_receipt.json) ghi sender, handoff_date, schema=DK7.2, network_version, và traversals_sha256 khớp manifest."
-  ],
-  "command_when_ready": "python -m tv2_ai.phase03_evaluate evaluate --data <thinh_holdout_dir> --lock handoff/phase03_evidence/model_lock.json --handoff-receipt <thinh_handoff_receipt.json> --out handoff/phase03_evidence/holdout_evaluation.json"
+    "independently confirmed receipt SHA-256"
+  ]
 }

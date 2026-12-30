@@ -21,13 +21,16 @@ import numpy as np
 from shared import contract as dk
 from tv2_ai.development import check_groups, read_rows
 from tv2_ai.evaluate import fit_b0
-from tv2_ai.guards import read_json, timestamp
+from tv2_ai.guards import timestamp
 from tv2_ai.phase03_evaluate import (
     _compare_pair,
     _collect_losses,
     _drift_against_val,
     _time_slot,
     _top_failures,
+    _write_json,
+    check_development,
+    read_control,
     deserialize_b0,
     make_b0_fn,
     make_tree_fn,
@@ -40,17 +43,7 @@ from itertools import groupby
 def load_dev_with_cal(root: Path):
     """Load train, val, and cal strictly from development.csv with group/hash checks."""
     root = Path(root)
-    m = read_json(root / "manifest.json")
-    if (
-        m["schema"] != dk.VERSION
-        or m["feature_profile"] != dk.FEATURE_PROFILE
-        or m["feature_order"] != list(ORDER)
-        or m["network_version"] != "a20-synthetic-10-v1"
-        or m["fixture"] is not False
-        or m["source"] != "synthetic"
-        or m["simulator_version"] != "demo-flow-1"
-    ):
-        raise ValueError("Expected demo-flow-1 development release")
+    m = check_development(root)
     for name in ("edges.csv", "development.csv"):
         if sha256((root / name).read_bytes()).hexdigest() != m["sha256"][name]:
             raise ValueError(f"Development file changed: {name}")
@@ -61,7 +54,6 @@ def load_dev_with_cal(root: Path):
         raise ValueError("Overlapping split windows")
 
     parts = {s: ([], [], []) for s in ("train", "val", "cal")}
-    raw_rows = {"val": [], "cal": []}
     seen = set()
     prev = None
     for row in check_groups(read_rows(root / "development.csv", dk.DATA_COLS), windows):
@@ -73,6 +65,8 @@ def load_dev_with_cal(root: Path):
             or row["network_version"] != m["network_version"]
         ):
             raise ValueError("Foreign network")
+        if row["route_id"] != "R0":
+            raise ValueError("Expected a single R0 per pair for this release")
         group = (row["pair_id"], row["route_id"])
         if group != prev:
             if group in seen:
@@ -89,8 +83,6 @@ def load_dev_with_cal(root: Path):
         x.append(vector(f))
         y.append((t, h))
         info.append((row["pair_id"], row["mode"], row["depart_at"], edge["edge_id"]))
-        if split in raw_rows:
-            raw_rows[split].append(row)
         entry += timedelta(seconds=t)
         if str(entry.date()) != row["depart_at"][:10]:
             raise ValueError("Target crosses date boundary")
@@ -104,15 +96,16 @@ def load_dev_with_cal(root: Path):
         m,
         edges,
         {s: (np.asarray(x), np.asarray(y), info) for s, (x, y, info) in parts.items()},
-        raw_rows,
     )
 
 
 def _conformal_quantile(scores: np.ndarray, alpha: float) -> float:
     n = len(scores)
-    if n == 0:
-        raise ValueError("Empty conformal score array")
-    k = min(n, ceil((n + 1) * (1.0 - alpha)))
+    if scores.ndim != 1 or not 0 < alpha < 1 or not np.isfinite(scores).all() or (scores < 0).any():
+        raise ValueError("Invalid conformal scores or alpha")
+    k = ceil((n + 1) * (1.0 - alpha))
+    if not 1 <= k <= n:
+        raise ValueError("Too few calibration scores for a finite interval")
     return float(np.sort(scores)[k - 1])
 
 
@@ -168,7 +161,7 @@ def _collect_trip_predictions(edges: dict, part: tuple, tree_fn, b0_fn) -> list[
                 "pred_tree_travel_s": pred_t,
                 "pred_b0_travel_s": b0_t,
                 "abs_err_travel_s": round(abs(pred_t - true_t), 3),
-                "signed_err_travel_s": true_t - pred_t,
+                "signed_err_travel_s": pred_t - true_t,
                 "rel_abs_err_travel_s": abs(pred_t - true_t) / pred_t,
                 "true_heavy_s": true_h,
                 "pred_tree_heavy_s": pred_h,
@@ -256,6 +249,7 @@ def _evaluate_lodo_conformal(records: list[dict], alphas=(0.20, 0.10)) -> dict:
                         }
                     )
 
+                q_per_fold[-1].update(n_fit=len(cal_fold), n_eval=len(eval_fold))
                 for r in eval_fold:
                     y_hat = r["pred_tree_travel_s"]
                     y_true = r["true_travel_s"]
@@ -281,6 +275,8 @@ def _evaluate_lodo_conformal(records: list[dict], alphas=(0.20, 0.10)) -> dict:
                 "nominal_coverage": nominal,
                 "alpha": alpha,
                 "n_trips": len(covered_all),
+                "hits": sum(covered_all),
+                "by_day_hits": {d: sum(v) for d, v in sorted(by_day.items())},
                 "empirical_coverage": round(float(np.mean(covered_all)), 4),
                 "min_day_coverage": round(min(day_cov.values()), 4),
                 "max_day_coverage": round(max(day_cov.values()), 4),
@@ -316,19 +312,26 @@ def audit_calibration(
     tree_fn = make_tree_fn(nodes)
     b0_fn = make_b0_fn(b0)
 
+    if b0_dict is not None and model_version == "dk72-demo-tree-v1":
+        if b0 != fit_b0(*train_part[:2]):
+            raise ValueError("B0 does not reproduce from train")
     # Edge-level summary on cal for drift comparison against val.
     cal_x, cal_y, _cal_info = cal_part
     cal_b0_edge = np.asarray([b0_fn(dict(zip(ORDER, row))) for row in cal_x], dtype=float)
     cal_tr_edge = np.asarray([tree_fn(dict(zip(ORDER, row))) for row in cal_x], dtype=float)
     cal_edge_overall = _compare_pair(cal_y, cal_b0_edge, cal_tr_edge)
 
+    val_x, val_y, _ = val_part
+    val_edge_overall = _compare_pair(
+        val_y, np.asarray([b0_fn(dict(zip(ORDER, row))) for row in val_x]),
+        np.asarray([tree_fn(dict(zip(ORDER, row))) for row in val_x]))
     val_trip_records = _collect_trip_predictions(edges, val_part, tree_fn, b0_fn)
     cal_trip_records = _collect_trip_predictions(edges, cal_part, tree_fn, b0_fn)
 
     val_trip_summary = _summarize_trip_groups(val_trip_records, "val_trip_plus0", top_k=10)
     cal_trip_summary = _summarize_trip_groups(cal_trip_records, "cal_trip_plus0", top_k=10)
 
-    # Residual diagnostics on cal trips (tree error = true - pred).
+    # Residual diagnostics on cal trips (tree error = pred - true).
     signed_err = np.asarray([r["signed_err_travel_s"] for r in cal_trip_records], dtype=float)
     abs_err = np.abs(signed_err)
     rel_abs_err = np.asarray([r["rel_abs_err_travel_s"] for r in cal_trip_records], dtype=float)
@@ -345,7 +348,7 @@ def audit_calibration(
                 "rel_abs_err_travel_s": _residual_stats(
                     np.asarray([r["rel_abs_err_travel_s"] for r in sub], dtype=float)
                 ),
-                "bias_true_minus_pred_s": round(
+                "bias_pred_minus_true_s": round(
                     float(np.mean([r["signed_err_travel_s"] for r in sub])), 5
                 ),
             }
@@ -358,7 +361,7 @@ def audit_calibration(
             "day_type": sub[0]["day_type"],
             "mean_true_travel_s": round(float(np.mean([r["true_travel_s"] for r in sub])), 3),
             "mean_pred_travel_s": round(float(np.mean([r["pred_tree_travel_s"] for r in sub])), 3),
-            "bias_true_minus_pred_s": round(
+            "bias_pred_minus_true_s": round(
                 float(np.mean([r["signed_err_travel_s"] for r in sub])), 3
             ),
             "mae_travel_s": round(float(np.mean([abs(r["signed_err_travel_s"]) for r in sub])), 3),
@@ -374,7 +377,7 @@ def audit_calibration(
     cov_90_glob = lodo["nominal_90"]["global_symmetric_abs"]
 
     report = {
-        "audit_version": "phase03-cal-audit-v1",
+        "audit_version": "phase03-cal-audit-v2",
         "split": "cal",
         "is_holdout": False,
         "note": (
@@ -387,11 +390,12 @@ def audit_calibration(
         "cal_edge_rows": int(len(cal_x)),
         "cal_trip_count": len(cal_trip_records),
         "cal_days": sorted({r["day"] for r in cal_trip_records}),
+        "val_edge_overall": val_edge_overall,
         "cal_edge_overall": cal_edge_overall,
         "val_trip_plus0_detailed": val_trip_summary,
         "cal_trip_plus0_detailed": cal_trip_summary,
         "residual_diagnostics_cal_trip_plus0": {
-            "signed_err_true_minus_pred_s": {
+            "signed_err_pred_minus_true_s": {
                 "mean_bias": round(float(np.mean(signed_err)), 5),
                 "std": round(float(np.std(signed_err)), 5),
                 "p05": round(float(np.quantile(signed_err, 0.05)), 5),
@@ -412,20 +416,39 @@ def audit_calibration(
             "calibrated_interval_shipped": False,
             "reasons": [
                 "Holdout splits (test_time, test_area, stress) have not yet been formally handed off by TV1, so out-of-sample interval coverage cannot be verified.",
-                f"Day-level shared congestion load causes exchangeability violations across days: under 7-day LODO CV at 90% nominal target, min-day coverage drops to {cov_90_glob['min_day_coverage']*100:.2f}% (global symmetric) and {cov_90_strat['min_day_coverage']*100:.2f}% (stratified mode×peak relative).",
+                f"Shared day-level load makes trip exchangeability uncertain. under 7-day LODO CV at 90% nominal target, min-day coverage drops to {cov_90_glob['min_day_coverage']*100:.2f}% (global symmetric) and {cov_90_strat['min_day_coverage']*100:.2f}% (stratified mode×peak relative).",
                 "Global symmetric absolute conformal intervals over-cover off-peak trips with very wide relative bands, while stratified intervals still depend on only 7 calendar days.",
-                "Spatial shift (Area A → Area B in test_area) and heavy-load shift (+0.65 in stress) break stationarity assumptions required for finite-sample conformal guarantees.",
+                "Spatial shift (Area A → Area B in test_area) and heavy-load shift (+0.65 in stress) are outside the calibration design. No coverage guarantee is claimed.",
                 "No independent ground-truth labels exist for +15/+30 shifted departures, so calibrated intervals cannot be validated for those lead times.",
-                "No user preference survey exists to justify automated departure advice; advice remains null.",
+                "No user survey evidence has been provided to justify automated departure advice; advice remains null.",
             ],
         },
     }
     if val_edge_ref is not None and val_trip_ref is not None:
+        for measured, ref in ((val_edge_overall, val_edge_ref), (val_trip_summary["overall"], val_trip_ref)):
+            for name in ("B0", "tree"):
+                if measured[name]["n"] != ref[name]["n"] or any(
+                    measured[name][target][metric] != ref[name][target][metric]
+                    for target in ("travel_s", "heavy_s") for metric in ("mae", "rmse")
+                ):
+                    raise ValueError("Validation does not match the frozen Phase 02 results")
         report["cal_drift_vs_phase02_val"] = {
             "edge": _drift_against_val(cal_edge_overall, val_edge_ref),
             "trip_plus0": _drift_against_val(cal_trip_summary["overall"], val_trip_ref),
         }
     return report
+
+
+def calibration_summary(report):
+    """Retain aggregates, fold evidence and losses. Full diagnostics are reproducible locally."""
+    out = {k: v for k, v in report.items()
+           if k not in ("residual_diagnostics_cal_trip_plus0", "cal_drift_vs_phase02_val")}
+    for split in ("val", "cal"):
+        key = split + "_trip_plus0_detailed"
+        block = out.pop(key)
+        out[split + "_trip_plus0"] = {
+            "overall": block["overall"], "tree_losses_vs_b0": block["tree_losses_vs_b0"]}
+    return out
 
 
 def main(argv=None) -> int:
@@ -434,11 +457,12 @@ def main(argv=None) -> int:
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--artifacts", type=Path, default=ARTIFACTS)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--summary", action="store_true")
     args = parser.parse_args(argv)
 
-    lock = read_json(args.lock)
+    lock = read_control(args.lock)
     nodes, meta = verify_lock_against_artifacts(lock, args.artifacts)
-    m, edges, parts, _raw = load_dev_with_cal(args.data)
+    m, edges, parts = load_dev_with_cal(args.data)
     if m["sha256"]["development.csv"] != lock["dataset"]["development_sha256"]:
         raise ValueError("development.csv SHA-256 does not match locked manifest")
     b0 = deserialize_b0(lock["baseline_b0"]["rates"])
@@ -454,11 +478,7 @@ def main(argv=None) -> int:
         val_edge_ref=lock["phase02_validation_reference"]["edge"],
         val_trip_ref=lock["phase02_validation_reference"]["trip"],
     )
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
+    _write_json(args.out, calibration_summary(report) if args.summary else report)
     print(
         json.dumps(
             {
