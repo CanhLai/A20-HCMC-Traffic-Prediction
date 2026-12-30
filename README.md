@@ -29,7 +29,7 @@ Dùng Git, **Python 3.12**, **Node.js 24 và npm 11**. Kiểm tra bằng `python
 Dùng terminal có lệnh `python` trỏ đến Python 3.12. Mở tại một thư mục mới. Giữ thư mục Git để ghi nhận phiên bản mã khi huấn luyện.
 
 ```powershell
-git clone --branch release/nt120-hcmc-v3-submission https://github.com/CanhLai/A20-HCMC-Traffic-Prediction.git A20-V3
+git clone https://github.com/CanhLai/A20-HCMC-Traffic-Prediction.git A20-V3
 cd A20-V3
 python scripts/demo.py start
 ```
@@ -80,7 +80,7 @@ Mạng `a20-synthetic-10-v1`, mô phỏng `demo-flow-1`, seed 120. Bản đầy 
 
 Ngoài hai khung cao điểm, MAE thời gian đi của cây cao hơn B0 khoảng 0,02 giây mỗi đoạn. [Kết quả theo nhóm](A20-7ngay/tv2_ai/PHASE02_MODEL_REPORT.md) và [metadata gốc](A20-7ngay/handoff/phase02_evidence/metadata.json) nêu chi tiết.
 
-Kiểm thử Phase 02 bao phủ 10 kịch bản, hai phương tiện và ba mốc đi. 240/240 hàng API khớp kết quả dự báo trước khi làm tròn. Màn hình đã được kiểm ở chiều rộng 360, 390, 430 và 1366 px. [Nhật ký kiểm thử](A20-7ngay/handoff/PHASE02_TESTS.md).
+Kiểm thử Phase 02 bao phủ 10 kịch bản, hai phương tiện và ba mốc đi. 240/240 hàng API khớp kết quả dự báo trước khi làm tròn. Màn hình đã được kiểm ở chiều rộng 360, 390, 430 và 1366 px. [Bằng chứng Gate 02](A20-7ngay/handoff/GATE02_STATUS.md).
 
 ## Giới hạn
 

@@ -1,5 +1,40 @@
 # Gate 02 · Bảng nghiệm thu kỹ thuật
 
+**PHASE02_SIMULATION_SCOPE_PASS** · **AWAITING_TEAM_SIGNOFF** · 30/12/2026 UTC
+
+## Nghiệm thu kỹ thuật V3 sau PR #11
+
+Mốc tích hợp chính thức là [`b19f620d5452d0e39f062874747652ebfa1c968b`](https://github.com/CanhLai/A20-HCMC-Traffic-Prediction/commit/b19f620d5452d0e39f062874747652ebfa1c968b). [PR #10](https://github.com/CanhLai/A20-HCMC-Traffic-Prediction/pull/10) ghi nhận commit đưa V3 vào main. Phần bên dưới mục lịch sử giữ nguyên số liệu và SHA lần chạy cũ.
+
+| Phần | Kết quả đã xác minh |
+|---|---|
+| Thịnh · Data | Giữ [mạng A/B](../tv1_data/PHASE02_HANDOFF_AB.md) riêng. Ứng dụng dùng [S01–S10](../tv1_data/PHASE02_HANDOFF.md), `a20-synthetic-10-v1`, `demo-flow-1`, seed 120. Chỉ sinh 218.960 dòng phát triển khi cài đặt. |
+| Lai · AI | Tái tạo `dk72-demo-tree-v1` trên 8 biến geometry_core. Trên 4.760 chuyến validation, MAE thời gian đi là 103,20 giây và MAE ùn nặng là 123,19 giây. B0 tương ứng 165,47 và 213,79 giây. |
+| TV3 · Lai hoàn thiện với Codex | [React, TypeScript và Leaflet](TV3_PHASE02_FINAL_REPORT.md) dùng DK_BACKEND=model. Đã thử kéo ghim, đổi xe, đổi tuyến, hạn giờ qua đêm, hủy, phản hồi trễ và lỗi model. Không fallback sang mock. |
+
+SHA-256 của `tree.json` tại bản tích hợp là `8b3f6c1f68fd482f701e3d3e418873dd0eb51d121051e1ad8025518951ef5606`. Đối chiếu với `artifact_sha256` trong `tv2_ai/artifacts/metadata.json` cùng lần chạy. So với gói Phase 02 gốc, toàn bộ 1.009 nút và validation trùng khớp. Chỉ `training_commit` khác nên SHA tệp phụ thuộc commit.
+
+### Kiểm thử từ clone sạch
+
+- `python scripts/demo.py start` cài thư viện, tái tạo model, build Vite và mở máy chủ. Đã kiểm HTTP 20 cặp tuyến/xe và [S06, ô tô lúc 17:00](gate02_release/S06.png) trên trình duyệt.
+- Python 78/78, Vitest 36/36. API và predictor khớp JSON trước làm tròn 240/240 hàng (10 tuyến × 2 xe × 4 giờ × 3 mốc).
+- [Playwright model](gate02_release/model-e2e.json) qua 80 tổ hợp, 117 phản hồi hợp lệ gồm cả lượt chuyển trạng thái. [Mobile](gate02_release/model-390.png) và [desktop](gate02_release/model-1366.png) hiển thị cảnh báo synthetic và đủ ba hàng.
+- [GitHub Actions sau PR #11](https://github.com/CanhLai/A20-HCMC-Traffic-Prediction/actions/runs/52789130031) qua Windows PowerShell và Ubuntu. Chrome E2E chạy trên Ubuntu.
+
+Chưa kiểm điện thoại vật lý, tuyến thật hoặc độ chính xác trên giao thông thực tế. Nền OSM có thể không tải được. Chưa sử dụng nhãn giữ lại để chọn model. Chưa triển khai Phase 03.
+
+### Xác nhận cá nhân còn chờ
+
+- [ ] Thịnh xác nhận phiên bản dữ liệu, cách tách A/B và quản lý tập giữ lại.
+- [ ] Lai xác nhận artifact, chỉ số validation và phạm vi mô phỏng.
+- [ ] Khoa xác nhận đã xem luồng ứng dụng và giới hạn bản đồ.
+
+Chưa có chữ ký nghiệm thu. Việc chờ thành viên xác nhận không phải lỗi kỹ thuật.
+
+---
+
+## Lịch sử kiểm tra trước tích hợp
+
 **PHASE02_SIMULATION_SCOPE_PASS** · 29/12/2026 UTC · `29c57f68e1da4441014602c390dd5738ecb5ea35`
 
 Chỉ áp dụng mô phỏng, chưa xác nhận định tuyến thật hay nghiệm thu của thành viên. Dấu chọn dưới đây là kết quả kiểm tra do Codex thực hiện.
