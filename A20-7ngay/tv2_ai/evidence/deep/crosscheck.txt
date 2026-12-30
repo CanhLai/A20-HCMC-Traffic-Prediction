@@ -1,0 +1,9 @@
+train/val common edges: 13 of 13
+B0 travel_s MAE 184.6202777777778 RMSE 307.5632964058871
+B0 heavy_s MAE 274.7243194444444 RMSE 484.4928804564911
+B0 spread > 5%: 2 of 36
+tree travel_s MAE 107.21158333333334 RMSE 186.38207490264156
+tree heavy_s MAE 150.28383333333332 RMSE 272.8002493381783
+tree spread > 5%: 12 of 36
+Original files in first handoff 37 changed ['A20-7ngay/tv2_ai/check_phase01.py', 'A20-7ngay/tv2_ai/phase01.py']
+Old report SHA-256 11f0baa3b2c6683e9e8db7f20373536e57d997f6e76bf448ee9e6738505c52b8

@@ -1,0 +1,25 @@
+{
+  "scope": "OFFLINE_MOCKED_PROXY_E2E_NOT_LIVE_VIETMAP",
+  "checks": {
+    "no_key_custom_no_fallback": {
+      "status": "PASS",
+      "title": "Chưa thể kết nối dịch vụ tìm đường"
+    },
+    "live_probe_ui_p01_overnight": {
+      "status": "PASS",
+      "pill": "Tuyến thật (probe) · Giờ thử",
+      "disclaimer": "Chế độ LIVE_ROUTE_PROBE: tuyến thật lấy từ VIETMAP (probe, chưa xác minh quyền đi). Thời gian chỉ là mô phỏng thử (mock), chưa phải AI đã huấn luyện."
+    },
+    "proxy_error_cards_no_fallback": {
+      "status": "PASS",
+      "scenarios": [
+        "AUTH_ERROR",
+        "RATE_LIMITED",
+        "UPSTREAM_ERROR",
+        "NO_ROUTE_FOR_MODE",
+        "INVALID_ROUTE_GEOMETRY"
+      ]
+    }
+  },
+  "all_passed": true
+}

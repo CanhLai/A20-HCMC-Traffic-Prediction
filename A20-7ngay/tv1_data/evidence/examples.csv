@@ -1,0 +1,11 @@
+network_version,run_id,split,pair_id,mode,depart_at,route_id,seq,edge_id,entered_at,travel_s,heavy_s
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R0,0,A:s>j,2026-01-05T06:30:00+07:00,43.734317,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R0,1,A:j>u,2026-01-05T06:30:43.734317+07:00,43.410223,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R0,2,A:u>t,2026-01-05T06:31:27.144540+07:00,43.328681,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R1,0,A:s>j,2026-01-05T06:30:00+07:00,43.734317,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R1,1,A:j>v,2026-01-05T06:30:43.734317+07:00,47.984531,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R1,2,A:v>u,2026-01-05T06:31:31.718848+07:00,48.026666,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:motorcycle,motorcycle,2026-01-05T06:30:00+07:00,R1,3,A:u>t,2026-01-05T06:32:19.745514+07:00,43.328681,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:passenger,passenger,2026-01-05T06:30:00+07:00,R0,0,A:s>j,2026-01-05T06:30:00+07:00,38.874948,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:passenger,passenger,2026-01-05T06:30:00+07:00,R0,1,A:j>u,2026-01-05T06:30:38.874948+07:00,38.586865,0.0
+thinh-pilot-1,seed120:A:2026-01-05:train,train,seed120:A:2026-01-05:train:390:passenger,passenger,2026-01-05T06:30:00+07:00,R0,2,A:u>t,2026-01-05T06:31:17.461813+07:00,38.514383,0.0

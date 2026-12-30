@@ -1,0 +1,4 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python verify.py
+OK sample fixture= True edges= 26 rows= 8640 pairs= 576
+{'train': 5040, 'val': 1080, 'cal': 720, 'test_time': 720, 'test_area': 720, 'stress': 360}
+Exit: 0

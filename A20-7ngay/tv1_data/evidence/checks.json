@@ -1,0 +1,76 @@
+{
+  "checked_at": "2026-12-22T11:56:13.654272+07:00",
+  "base_commit": "885ffd93401d84f9a35e0ac73ff56bb10eccd26b",
+  "working_tree": "Uncommitted DK7.2 starter + TV1 changes; hashes below identify tested source",
+  "python": "3.13.17",
+  "checks": [
+    {
+      "command": "python verify.py",
+      "exit_code": 0,
+      "log": "check_01.txt"
+    },
+    {
+      "command": "python check_api.py",
+      "exit_code": 0,
+      "log": "check_02.txt"
+    },
+    {
+      "command": "python check_handoff.py",
+      "exit_code": 0,
+      "log": "check_03.txt"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "log": "check_04.txt"
+    },
+    {
+      "command": "python -m tv1_data.generate --seed 120 --out tv1_data/pilot",
+      "exit_code": 0,
+      "log": "check_05.txt"
+    },
+    {
+      "command": "python verify.py tv1_data/pilot",
+      "exit_code": 0,
+      "log": "check_06.txt"
+    },
+    {
+      "command": "python -m tv1_data.qa tv1_data/pilot --out tv1_data/evidence/pilot_qa.json",
+      "exit_code": 0,
+      "log": "check_07.txt"
+    },
+    {
+      "command": "python -m unittest discover -s tv1_data/tests -v",
+      "exit_code": 0,
+      "log": "check_08.txt"
+    },
+    {
+      "command": "python -m tv1_data.audit_probe --route sample/route_geometry_fixture.json --out tv1_data/evidence/fixture_optional_coverage.json",
+      "exit_code": 0,
+      "log": "check_09.txt"
+    }
+  ],
+  "optional_fixture_model": "SKIPPED: sklearn not installed in this interpreter",
+  "data_checks": "PASS",
+  "gate01": "BLOCKED_PENDING_REAL_PROBES_AND_TEAM_SIGNOFF",
+  "code_sha256": {
+    "check_api.py": "0079ad179675d2c46c9f70dbec1981709e7184447ab1cc455c1c9169a0462a0e",
+    "check_handoff.py": "f77c4f4873a1471347c0f51eb7b867d3d50b10261c5d0e7199aae5011c05584a",
+    "check_train.py": "345056ff984dcdeeb7282f1e4204bd1189dced807d1a879bf6408247c2c47345",
+    "make_sample.py": "7889823b1bff5e68065fd985f10e9ee39e853df189c138d172dbfae40faa16bc",
+    "shared/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "shared/contract.py": "63f6da4f8a1ad74e55d90599d8fcb8bed855c99bfc258ac6e85b63cb58be319a",
+    "shared/route_adapter.py": "fb48b8b0e3e9b7384f26b932f5bfba0e4033cf13fe6990621f509b307f44c8fd",
+    "tests/test_dk72.py": "426e1f56177baf1796dff4a9e94b998928dda79b707e15ee604aa1e392e63f76",
+    "tv1_data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tv1_data/audit_probe.py": "b0280426aecb36f2f7c6c66d8ccb93632dff76fb9963ae504cbc6d1301f9073c",
+    "tv1_data/check_phase1.py": "9769647b7a0c4f2ef71df8de18c832c54618b604fed2a7b14c403de22c603238",
+    "tv1_data/generate.py": "397faccf434abb98a29cc497753dca5d551b7ee2a53ebd063d4b06d4e04d4160",
+    "tv1_data/qa.py": "2e68b85b2fc5c6f2737750234870eecb93f8eadb7b17b589f5f51150d7c117e5",
+    "tv1_data/tests/test_data.py": "34269b50bd18e8e4a734dd876dc1d2f92ef46ca36440052041230f003879e7c9",
+    "tv2_ai/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tv3_web/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tv3_web/quickstart.py": "21669ca50078fb8d4f9da54f23478307a678ecd873c43d2730d54e20a6c0f4f0",
+    "verify.py": "fc675d9f39af4eb3ad40d49335cc328231f174e38ef42cf4a9dbe0a21ab35654"
+  }
+}

@@ -1,0 +1,61 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay python check_handoff.py --route sample/generated_10/S01.json --mode motorcycle --backend model
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "AI-assisted generated illustrative geometry; NOT actual streets",
+  "routing_legality_verified": false,
+  "backend": "synthetic",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 72.56648,
+    "mid_lat": 10.77275655,
+    "mid_lon": 106.69779475,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9659258262890683,
+    "time_cos": -0.25881904510252063
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 8
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 8
+    },
+    "road_class": {
+      "present": 0,
+      "total": 8
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 1,
+  "edge_count": 8,
+  "results_count": 3,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-28T17:00:00+07:00",
+    "arrive_at": "2026-12-28T17:04:50.739679+07:00",
+    "length_m": 600.594,
+    "travel_s": 290.74,
+    "heavy_s": 197.13,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+Exit: 0

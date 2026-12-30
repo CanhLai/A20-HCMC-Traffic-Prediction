@@ -1,0 +1,71 @@
+{
+  "schema": "DK7.2",
+  "source_kind": "fixture",
+  "source_name": "AI-assisted generated illustrative geometry; NOT actual streets",
+  "network_version": "a20-synthetic-10-v1",
+  "as_of": "2026-12-28T17:00:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "routes": [
+    {
+      "route_id": "R0",
+      "allowed_modes": [
+        "motorcycle",
+        "passenger"
+      ],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6992,
+            10.7797
+          ],
+          [
+            106.7026524,
+            10.7821694
+          ],
+          [
+            106.7052533,
+            10.7858806
+          ],
+          [
+            106.707758,
+            10.7897321
+          ],
+          [
+            106.7110433,
+            10.7924452
+          ],
+          [
+            106.7153285,
+            10.7937001
+          ],
+          [
+            106.7199795,
+            10.7944216
+          ],
+          [
+            106.7240696,
+            10.795961
+          ],
+          [
+            106.7272,
+            10.7989
+          ]
+        ]
+      }
+    }
+  ],
+  "demo_metadata": {
+    "scenario_id": "S05",
+    "origin_name": "Nhà thờ Đức Bà",
+    "destination_name": "Cầu Sài Gòn",
+    "method": "interpolated hypothetical path with sinusoidal deviation",
+    "synthetic_polyline_length_m": 3898.6,
+    "not_actual_road": true,
+    "not_verified_for_any_vehicle": true,
+    "not_real_traffic": true,
+    "not_training_labels": true
+  }
+}

@@ -1,0 +1,191 @@
+[4304a1781fd27637605c247c499e5d1fb46d8127] /workspace/phase02/A20-7ngay python -m unittest discover -s mobile_demo/tests -v
+test_all_10_scenarios_x_2_modes_x_3_leads_match_python_contract (test_demo_routes_10.DemoRoutes10Tests.test_all_10_scenarios_x_2_modes_x_3_leads_match_python_contract) ... [A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+ok
+test_get_demo_routes_safe_and_complete (test_demo_routes_10.DemoRoutes10Tests.test_get_demo_routes_safe_and_complete) ... [A20] GET /api/demo-routes -> 200
+ok
+test_invalid_scenario_ids_and_forbidden_fields_rejected (test_demo_routes_10.DemoRoutes10Tests.test_invalid_scenario_ids_and_forbidden_fields_rejected) ... [A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+ok
+test_no_mode_mixing_and_no_fallback_from_live_failure (test_demo_routes_10.DemoRoutes10Tests.test_no_mode_mixing_and_no_fallback_from_live_failure) ... [A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 502
+ok
+test_no_secret_leak_in_demo_routes_or_compare (test_demo_routes_10.DemoRoutes10Tests.test_no_secret_leak_in_demo_routes_or_compare) ... ok
+test_capabilities_reflect_configured_key_without_leaking (test_live_route_proxy.LiveRouteProxyTests.test_capabilities_reflect_configured_key_without_leaking) ... ok
+test_live_route_probe_motorcycle_passenger_and_overnight (test_live_route_proxy.LiveRouteProxyTests.test_live_route_probe_motorcycle_passenger_and_overnight) ... [A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+ok
+test_model_backend_failure_never_falls_back_to_mock (test_live_route_proxy.LiveRouteProxyTests.test_model_backend_failure_never_falls_back_to_mock) ... [A20] POST /api/compare -> 503
+ok
+test_points_too_close_rejected_with_400 (test_live_route_proxy.LiveRouteProxyTests.test_points_too_close_rejected_with_400) ... [A20] POST /api/compare -> 400
+ok
+test_rejects_fixture_spoofing_disallowed_mode_and_bad_geojson (test_live_route_proxy.LiveRouteProxyTests.test_rejects_fixture_spoofing_disallowed_mode_and_bad_geojson) ... [A20] POST /api/compare -> 502
+[A20] POST /api/compare -> 502
+[A20] POST /api/compare -> 422
+[A20] POST /api/compare -> 502
+ok
+test_upstream_errors_never_fallback_to_sample_and_redact_secret (test_live_route_proxy.LiveRouteProxyTests.test_upstream_errors_never_fallback_to_sample_and_redact_secret) ... ok
+test_capabilities_safe_and_honest (test_m1_fixture_server.M1FixtureServerTests.test_capabilities_safe_and_honest) ... [A20] GET /api/capabilities -> 200
+ok
+test_custom_returns_503_without_sample_fallback (test_m1_fixture_server.M1FixtureServerTests.test_custom_returns_503_without_sample_fallback) ... [A20] POST /api/compare -> 503
+ok
+test_direct_service_call (test_m1_fixture_server.M1FixtureServerTests.test_direct_service_call) ... ok
+test_invalid_inputs_rejected_with_400_before_branching (test_m1_fixture_server.M1FixtureServerTests.test_invalid_inputs_rejected_with_400_before_branching) ... [A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+ok
+test_sample_compare_matches_python_contract_exactly (test_m1_fixture_server.M1FixtureServerTests.test_sample_compare_matches_python_contract_exactly) ... [A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+ok
+test_expected_failures (test_model.ModelIntegration.test_expected_failures) ... [A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 400
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 503
+[A20] POST /api/compare -> 500
+ok
+test_json_parity (test_model.ModelIntegration.test_json_parity) ... [A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+[A20] POST /api/compare -> 200
+ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 20.492s
+
+OK
+Parity: 240 rows, all JSON values before UI formatting.
+Exit: 0

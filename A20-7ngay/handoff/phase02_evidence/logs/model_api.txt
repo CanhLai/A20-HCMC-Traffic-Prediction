@@ -1,0 +1,3 @@
+[13c75d43e2440fadb6faa1cdef5fbbcc2ae055e3] /workspace/phase02/A20-7ngay python check_api.py --model
+OK model 8 ca gồm đổi ngày, 2 phương tiện, 0–3 tuyến. Đây chỉ là kiểm tra giao tiếp.
+Exit: 0

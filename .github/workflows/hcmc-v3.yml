@@ -1,0 +1,46 @@
+name: HCMC V3
+on:
+  pull_request:
+    branches: [main, release/nt120-hcmc-v3-submission]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submission:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: A20-7ngay/mobile_demo/web/package-lock.json
+      - name: Train from development data and build React
+        run: python scripts/demo.py setup
+      - name: Check README, DK7.2, model parity, Python and Vitest
+        run: python scripts/check_submission.py
+      - name: Check the trained model in Chrome
+        if: runner.os == 'Linux'
+        env:
+          DK_BACKEND: model
+        run: |
+          .venv/bin/python -m pip install -r scripts/browser-tests.txt
+          .venv/bin/python A20-7ngay/mobile_demo/tests/e2e_model.py

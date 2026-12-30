@@ -1,0 +1,20 @@
+$ python -m tv1_data.generate --seed 120 --out tv1_data/pilot
+exit_code=0
+
+{
+  "edges": 20,
+  "traversals": 1092,
+  "pairs": 156,
+  "by_split": {
+    "train": 336,
+    "val": 168,
+    "cal": 168,
+    "test_time": 168,
+    "test_area": 168,
+    "stress": 84
+  },
+  "by_mode": {
+    "motorcycle": 546,
+    "passenger": 546
+  }
+}

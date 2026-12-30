@@ -1,0 +1,15 @@
+[fcea48b1227870e1aeb30f9700915bf79d4c7f17] /workspace/p2reg/A20-7ngay python mobile_demo/tests/e2e_gate01_proxy_verify.py
+Traceback (most recent call last):
+  File "/workspace/p2reg/A20-7ngay/mobile_demo/tests/e2e_gate01_proxy_verify.py", line 23, in <module>
+    from mobile_demo.api.m1_server import create_handler  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/p2reg/A20-7ngay/mobile_demo/api/m1_server.py", line 26, in <module>
+    from mobile_demo.api.m1_fixture_service import (  # noqa: E402
+  File "/workspace/p2reg/A20-7ngay/mobile_demo/api/m1_fixture_service.py", line 21, in <module>
+    from tv3_web.vietmap_adapter import get_vietmap_payload
+  File "/workspace/p2reg/A20-7ngay/tv3_web/vietmap_adapter.py", line 12, in <module>
+    from tv3_web.vietmap_client import get_route
+  File "/workspace/p2reg/A20-7ngay/tv3_web/vietmap_client.py", line 10, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'
+Exit: 1

@@ -1,0 +1,63 @@
+$ python -m tv1_data.qa tv1_data/pilot --out tv1_data/evidence/pilot_qa.json
+exit_code=0
+
+OK tv1_data\pilot fixture= False edges= 20 rows= 1092 pairs= 156
+{'train': 336, 'val': 168, 'cal': 168, 'test_time': 168, 'test_area': 168, 'stress': 84}
+{
+  "status": "PASS_SYNTHETIC_PILOT",
+  "counts": {
+    "edges": 20,
+    "traversals": 1092,
+    "pairs": 156,
+    "by_split": {
+      "train": 336,
+      "val": 168,
+      "cal": 168,
+      "test_time": 168,
+      "test_area": 168,
+      "stress": 84
+    },
+    "by_mode": {
+      "motorcycle": 546,
+      "passenger": 546
+    }
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 20
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 20
+    },
+    "road_class": {
+      "present": 0,
+      "total": 20
+    }
+  },
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "checks": [
+    "shared verifier",
+    "file hashes",
+    "counts",
+    "connected directed routes",
+    "disjoint dates/runs/pairs",
+    "held-out B edges",
+    "label replay",
+    "shared traffic state",
+    "both modes per split",
+    "optional masking",
+    "development excludes holdouts"
+  ],
+  "limitation": "No real-route or real-world accuracy evidence"
+}

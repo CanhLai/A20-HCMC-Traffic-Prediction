@@ -1,0 +1,4 @@
+[2481b85b20242f119dd51121b421ee6b34274d76] /workspace/phase02/A20-7ngay python sample/generated_10/verify_catalog.py
+PASS: 10 invented scenarios × 2 vehicle modes = 20 fixtures checked.
+WARNING: PASS does not establish any real road or legal vehicle access.
+Exit: 0

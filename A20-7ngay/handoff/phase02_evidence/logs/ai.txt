@@ -1,0 +1,13 @@
+[8f05ac53cdba55adf0cd81d856e8ab1cc426bb4a] /workspace/phase02/A20-7ngay python -m unittest discover -s tv2_ai/tests -v
+test_artifact_errors (test_phase02.Inference.test_artifact_errors) ... ok
+test_bad_input_or_output (test_phase02.Inference.test_bad_input_or_output) ... ok
+test_no_labels_and_clock_rollout (test_phase02.Inference.test_no_labels_and_clock_rollout) ... ok
+test_feature_boundary (test_phase02.Isolation.test_feature_boundary) ... ok
+test_fit_independent_of_validation (test_phase02.Isolation.test_fit_independent_of_validation) ... ok
+test_no_cross_split_groups (test_phase02.Isolation.test_no_cross_split_groups) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.217s
+
+OK
+Exit: 0

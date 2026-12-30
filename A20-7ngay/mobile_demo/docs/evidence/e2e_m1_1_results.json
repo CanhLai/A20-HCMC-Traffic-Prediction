@@ -1,0 +1,82 @@
+{
+  "base_url": "http://127.0.0.1:60768",
+  "checks": {
+    "P0.1": {
+      "status": "PASS",
+      "b0": "Xe máy\n· Chạy 2 phút\n· Ùn 0 phút",
+      "b1": "Xe máy\n· Chạy 2 phút\n· Ùn 0 phút",
+      "b2": "Ô tô\n· Chạy 3 phút\n· Ùn 0 phút",
+      "r0_1700_car": "Đến 17:03"
+    },
+    "P0.2": {
+      "status": "PASS",
+      "snap_back_delta_px": [
+        0.0,
+        0.0
+      ]
+    },
+    "Vòng2": {
+      "status": "PASS",
+      "metrics": {
+        "360x800": {
+          "gapPx": 271,
+          "gapRatio": 0.339,
+          "allRowsVisible": true
+        },
+        "390x844": {
+          "gapPx": 286,
+          "gapRatio": 0.339,
+          "allRowsVisible": true
+        },
+        "430x932": {
+          "gapPx": 316,
+          "gapRatio": 0.339,
+          "allRowsVisible": true
+        },
+        "1366x768": {
+          "gapPx": null,
+          "gapRatio": null,
+          "allRowsVisible": true
+        }
+      }
+    },
+    "Vòng3": {
+      "status": "PASS",
+      "hero15": "Kịp giờ hẹn 17:25, còn khoảng 7 phút.",
+      "hero30": "Trễ khoảng 8 phút so với hẹn 17:25.",
+      "extra_api_calls": 0
+    },
+    "Vòng3_M1_1_1": {
+      "status": "PASS",
+      "applied_iso": "2026-12-30T17:28:00+07:00",
+      "past_hero": "Giờ hẹn 10:03 ngày 28/12 đã qua trước giờ xuất phát (trễ khoảng 7 giờ).",
+      "extra_api_calls": 0
+    },
+    "TileFallback": {
+      "status": "PASS"
+    }
+  },
+  "screenshots": [
+    "m1_1_p01_b0_moto.png",
+    "m1_1_p01_loading_bar.png",
+    "m1_1_p01_b1_after_cancel.png",
+    "m1_1_p01_b2_real_car.png",
+    "m1_1_p02_drag_rejected_390x844.png",
+    "m1_1_results_half_360x800.png",
+    "m1_1_open_390x844.png",
+    "m1_1_results_half_390x844.png",
+    "m1_1_results_plus15_390x844.png",
+    "m1_1_results_half_430x932.png",
+    "m1_1_results_half_1366x768.png",
+    "m1_1_large_font_360x800.png",
+    "m1_1_deadline_1725_plus15_390x844.png",
+    "m1_1_deadline_expanded_timeline_390x844.png",
+    "m1_1_deadline_desktop_1366x768.png",
+    "m1_1_1_deadline_dialog_clean_390x844.png",
+    "m1_1_1_deadline_custom_date_preserved_390x844.png",
+    "m1_1_1_deadline_past_clear_390x844.png",
+    "m1_1_1_deadline_custom_date_360x800.png",
+    "m1_1_tile_error_fallback_390x844.png"
+  ],
+  "video": "m1_1_walkthrough_390x844.mp4"
+}

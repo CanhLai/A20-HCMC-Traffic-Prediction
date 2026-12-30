@@ -1,0 +1,689 @@
+
+$ python --version
+Python 3.12.14
+[exit 0]
+
+$ python verify.py tv1_data/pilot
+OK tv1_data/pilot fixture= False edges= 20 rows= 1092 pairs= 156
+{'train': 336, 'val': 168, 'cal': 168, 'test_time': 168, 'test_area': 168, 'stress': 84}
+[exit 0]
+
+$ python -m tv1_data.qa tv1_data/pilot
+OK tv1_data/pilot fixture= False edges= 20 rows= 1092 pairs= 156
+{'train': 336, 'val': 168, 'cal': 168, 'test_time': 168, 'test_area': 168, 'stress': 84}
+{
+  "status": "PASS_SYNTHETIC_PILOT",
+  "counts": {
+    "edges": 20,
+    "traversals": 1092,
+    "pairs": 156,
+    "by_split": {
+      "train": 336,
+      "val": 168,
+      "cal": 168,
+      "test_time": 168,
+      "test_area": 168,
+      "stress": 84
+    },
+    "by_mode": {
+      "motorcycle": 546,
+      "passenger": 546
+    }
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 20
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 20
+    },
+    "road_class": {
+      "present": 0,
+      "total": 20
+    }
+  },
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "checks": [
+    "shared verifier",
+    "file hashes",
+    "counts",
+    "connected directed routes",
+    "disjoint dates/runs/pairs",
+    "held-out B edges",
+    "label replay",
+    "shared traffic state",
+    "both modes per split",
+    "optional masking",
+    "development excludes holdouts"
+  ],
+  "limitation": "No real-route or real-world accuracy evidence"
+}
+[exit 0]
+
+$ python -m unittest discover -s tv1_data/tests -v
+test_boundary_integration_and_heavy_seconds (test_data.DataTests.test_boundary_integration_and_heavy_seconds) ... ok
+test_constant_speed_has_hand_calculable_labels (test_data.DataTests.test_constant_speed_has_hand_calculable_labels) ... ok
+test_date_leakage_rejected (test_data.DataTests.test_date_leakage_rejected) ... ok
+test_hash_tampering_rejected (test_data.DataTests.test_hash_tampering_rejected) ... ok
+test_invalid_config_rejected (test_data.DataTests.test_invalid_config_rejected) ... ok
+test_pilot_schema_and_reproducibility (test_data.DataTests.test_pilot_schema_and_reproducibility) ... ok
+test_probe_fixture_is_not_verified_and_mode_cannot_be_relabelled (test_data.DataTests.test_probe_fixture_is_not_verified_and_mode_cannot_be_relabelled) ... ok
+test_shared_edge_state_is_independent_of_call_order (test_data.DataTests.test_shared_edge_state_is_independent_of_call_order) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.311s
+
+OK
+[exit 0]
+
+$ python verify.py
+OK sample fixture= True edges= 26 rows= 8640 pairs= 576
+{'train': 5040, 'val': 1080, 'cal': 720, 'test_time': 720, 'test_area': 720, 'stress': 360}
+[exit 0]
+
+$ python check_api.py
+OK mock 8 ca gồm đổi ngày, 2 phương tiện, 0–3 tuyến. Đây chỉ là kiểm tra giao tiếp.
+[exit 0]
+
+$ python check_train.py
+OK 5.040 dòng train fixture -> 6 kết quả. Chỉ test ghép, không báo cáo sai số thực tế.
+[exit 0]
+
+$ python check_handoff.py
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "mock",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:47:50.328259+07:00",
+    "length_m": 1039.932,
+    "travel_s": 170.328,
+    "heavy_s": 40.376,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python check_handoff.py --backend fixture_model
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "fixture_model",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 1,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "motorcycle",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:49:40.527358+07:00",
+    "length_m": 1039.932,
+    "travel_s": 280.527,
+    "heavy_s": 0.0,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python check_handoff.py --mode passenger --backend fixture_model
+{
+  "schema": "DK7.2",
+  "status": "PASS_CONTRACT_ONLY",
+  "route_source": "fixture",
+  "source_name": "synthetic_geojson_for_contract_test_only",
+  "routing_legality_verified": false,
+  "backend": "fixture_model",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "feature_example": {
+    "length_m": 490.243653,
+    "mid_lat": 10.801,
+    "mid_lon": 106.682,
+    "motorcycle": 0,
+    "weekday": 0,
+    "is_weekend": 0,
+    "time_sin": -0.9469301294951056,
+    "time_cos": -0.3214394653031618
+  },
+  "optional_coverage": {
+    "lanes": {
+      "present": 0,
+      "total": 6
+    },
+    "maxspeed_kmh": {
+      "present": 0,
+      "total": 6
+    },
+    "road_class": {
+      "present": 0,
+      "total": 6
+    }
+  },
+  "mode": "passenger",
+  "route_count": 2,
+  "edge_count": 6,
+  "results_count": 6,
+  "sample_result": {
+    "route_id": "R0",
+    "lead_min": 0,
+    "depart_at": "2026-12-21T16:45:00+07:00",
+    "arrive_at": "2026-12-21T16:49:40.527358+07:00",
+    "length_m": 1039.932,
+    "travel_s": 280.527,
+    "heavy_s": 0.0,
+    "eta_low_s": null,
+    "eta_high_s": null
+  },
+  "limitation": "PASS proves schema/plumbing, NOT ETA or congestion accuracy"
+}
+[exit 0]
+
+$ python -m unittest discover -s tests -v
+test_core_works_when_all_optional_tags_absent (test_dk72.ContractTests.test_core_works_when_all_optional_tags_absent) ... ok
+test_empty_or_flat_geometry_rejected (test_dk72.ContractTests.test_empty_or_flat_geometry_rejected) ... ok
+test_geojson_lon_lat_swap_rejected (test_dk72.ContractTests.test_geojson_lon_lat_swap_rejected) ... ok
+test_geojson_to_response_for_two_modes (test_dk72.ContractTests.test_geojson_to_response_for_two_modes) ... ok
+test_mismatched_route_distance_rejected (test_dk72.ContractTests.test_mismatched_route_distance_rejected) ... ok
+test_next_segment_uses_predicted_clock (test_dk72.ContractTests.test_next_segment_uses_predicted_clock) ... ok
+test_optional_masking_does_not_change_core (test_dk72.ContractTests.test_optional_masking_does_not_change_core) ... ok
+test_profiles_not_allowed_to_silently_mismatch (test_dk72.ContractTests.test_profiles_not_allowed_to_silently_mismatch) ... ok
+test_time_offset_is_required (test_dk72.ContractTests.test_time_offset_is_required) ... ok
+test_verified_route_requires_evidence (test_dk72.ContractTests.test_verified_route_requires_evidence) ... ok
+test_version (test_dk72.ContractTests.test_version) ... ok
+test_wrong_vehicle_rejected (test_dk72.ContractTests.test_wrong_vehicle_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.002s
+
+OK
+[exit 0]
+
+$ python -m unittest -v tv2_ai.test_phase01
+test_b0_weighting_vehicle_hour_and_unseen_hour (tv2_ai.test_phase01.Phase01Tests.test_b0_weighting_vehicle_hour_and_unseen_hour) ... ok
+test_bad_request_rejected (tv2_ai.test_phase01.Phase01Tests.test_bad_request_rejected) ... ok
+test_dates_runs_pairs_and_area_are_separate (tv2_ai.test_phase01.Phase01Tests.test_dates_runs_pairs_and_area_are_separate) ... ok
+test_fit_equals_rollout_on_same_first_edge (tv2_ai.test_phase01.Phase01Tests.test_fit_equals_rollout_on_same_first_edge) ... ok
+test_holdout_rows_and_bad_targets_refused (tv2_ai.test_phase01.Phase01Tests.test_holdout_rows_and_bad_targets_refused) ... ok
+test_ids_labels_future_and_optional_tags_cannot_change_x (tv2_ai.test_phase01.Phase01Tests.test_ids_labels_future_and_optional_tags_cannot_change_x) ... ok
+test_missing_tags_both_modes_both_models (tv2_ai.test_phase01.Phase01Tests.test_missing_tags_both_modes_both_models) ... ok
+test_new_pair_and_ids_without_tags (tv2_ai.test_phase01.Phase01Tests.test_new_pair_and_ids_without_tags) ... ok
+test_probe_preflight_rejects_fixture_and_inconsistent_metadata (tv2_ai.test_phase01.Phase01Tests.test_probe_preflight_rejects_fixture_and_inconsistent_metadata) ... ok
+test_rollout_predicted_clock_across_midnight (tv2_ai.test_phase01.Phase01Tests.test_rollout_predicted_clock_across_midnight) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.427s
+
+OK
+[exit 0]
+
+$ python -m unittest -v tv2_ai.test_deep
+test_bad_response_even_after_valid_rollout (tv2_ai.test_deep.Boundaries.test_bad_response_even_after_valid_rollout) ... ok
+test_csv_geojson_same_segment_and_frozen_order (tv2_ai.test_deep.Boundaries.test_csv_geojson_same_segment_and_frozen_order) ... ok
+test_geometry_rejects_malformed_points_and_distance (tv2_ai.test_deep.Boundaries.test_geometry_rejects_malformed_points_and_distance) ... ok
+test_invalid_time_or_vehicle (tv2_ai.test_deep.Boundaries.test_invalid_time_or_vehicle) ... ok
+test_many_close_and_repeated_midpoints (tv2_ai.test_deep.Boundaries.test_many_close_and_repeated_midpoints) ... ok
+test_missing_official_model_does_not_fall_back_to_mock (tv2_ai.test_deep.Boundaries.test_missing_official_model_does_not_fall_back_to_mock) ... ok
+test_probe_source_override_and_substring (tv2_ai.test_deep.Boundaries.test_probe_source_override_and_substring) ... ok
+test_seconds_rounding_and_extreme_lengths (tv2_ai.test_deep.Boundaries.test_seconds_rounding_and_extreme_lengths) ... ok
+test_time_leads_across_week_month_year (tv2_ai.test_deep.Boundaries.test_time_leads_across_week_month_year) ... ok
+test_wrong_ids_versions_types_and_empty_routes (tv2_ai.test_deep.Boundaries.test_wrong_ids_versions_types_and_empty_routes) ... ok
+test_failures_are_independent_and_no_fixture_substitution (tv2_ai.test_deep.HandoffTests.test_failures_are_independent_and_no_fixture_substitution) ... ok
+test_global_mode_coverage_does_not_prove_train_coverage (tv2_ai.test_deep.HandoffTests.test_global_mode_coverage_does_not_prove_train_coverage) ... ok
+test_label_overlaps_next_split_despite_valid_departure (tv2_ai.test_deep.HandoffTests.test_label_overlaps_next_split_despite_valid_departure) ... ok
+test_technical_success_never_approves_gate (tv2_ai.test_deep.HandoffTests.test_technical_success_never_approves_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.998s
+
+OK
+[exit 0]
+
+$ python -m unittest -v tv2_ai.test_pilot_smoke
+test_fit_with_only_development_handoff (tv2_ai.test_pilot_smoke.PilotSmokeTests.test_fit_with_only_development_handoff) ... ok
+test_holdout_in_export_refused_even_with_updated_hash (tv2_ai.test_pilot_smoke.PilotSmokeTests.test_holdout_in_export_refused_even_with_updated_hash) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.247s
+
+OK
+[exit 0]
+
+$ python -m tv2_ai.check_phase01
+{
+  "schema": "DK7.2",
+  "feature_profile": "geometry_core",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "train_rows": 5040,
+  "fit_source": "fixture",
+  "train_length_range_m": [
+    526.0,
+    850.0
+  ],
+  "train_unchanged_without_tags": true,
+  "routing_legality_checked": false,
+  "status": "PASS_CONTRACT_ONLY",
+  "checks": {
+    "geojson_motorcycle": {
+      "mode": "motorcycle",
+      "routes": 2,
+      "edges": 6,
+      "length_range_m": [
+        274.843713,
+        490.243653
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 0,
+          "total": 6
+        },
+        "maxspeed_kmh": {
+          "present": 0,
+          "total": 6
+        },
+        "road_class": {
+          "present": 0,
+          "total": 6
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:47:45.214663+07:00",
+            "length_m": 1039.932,
+            "travel_s": 165.215,
+            "heavy_s": 1.848,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:48:10.257184+07:00",
+            "length_m": 1039.932,
+            "travel_s": 190.257,
+            "heavy_s": 5.634,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        }
+      }
+    },
+    "tagged_motorcycle": {
+      "mode": "motorcycle",
+      "routes": 2,
+      "edges": 13,
+      "length_range_m": [
+        526.0,
+        850.0
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 11,
+          "total": 13
+        },
+        "maxspeed_kmh": {
+          "present": 11,
+          "total": 13
+        },
+        "road_class": {
+          "present": 13,
+          "total": 13
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        }
+      }
+    },
+    "geojson_passenger": {
+      "mode": "passenger",
+      "routes": 2,
+      "edges": 6,
+      "length_range_m": [
+        274.843713,
+        490.243653
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 0,
+          "total": 6
+        },
+        "maxspeed_kmh": {
+          "present": 0,
+          "total": 6
+        },
+        "road_class": {
+          "present": 0,
+          "total": 6
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:47:33.288218+07:00",
+            "length_m": 1039.932,
+            "travel_s": 153.288,
+            "heavy_s": 2.687,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model",
+          "example": {
+            "route_id": "R0",
+            "lead_min": 0,
+            "depart_at": "2026-12-21T16:45:00+07:00",
+            "arrive_at": "2026-12-21T16:48:10.257184+07:00",
+            "length_m": 1039.932,
+            "travel_s": 190.257,
+            "heavy_s": 5.634,
+            "eta_low_s": null,
+            "eta_high_s": null
+          }
+        }
+      }
+    },
+    "tagged_passenger": {
+      "mode": "passenger",
+      "routes": 2,
+      "edges": 13,
+      "length_range_m": [
+        526.0,
+        850.0
+      ],
+      "optional_coverage": {
+        "lanes": {
+          "present": 11,
+          "total": 13
+        },
+        "maxspeed_kmh": {
+          "present": 11,
+          "total": 13
+        },
+        "road_class": {
+          "present": 13,
+          "total": 13
+        }
+      },
+      "models": {
+        "B0": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        },
+        "tree": {
+          "results": 6,
+          "unchanged_without_tags": true,
+          "source": "fixture_model"
+        }
+      }
+    }
+  },
+  "route_source": "fixture"
+}
+[exit 0]
+
+$ python -m tv2_ai.smoke_pilot tv1_data/pilot
+{
+  "status": "PASS_SYNTHETIC_PILOT_SMOKE",
+  "scope": "Phase 01, RAM only",
+  "network_version": "thinh-pilot-1",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "train_shape": [
+    336,
+    8
+  ],
+  "label_shape": [
+    336,
+    2
+  ],
+  "train_edges": 5,
+  "train_length_m": [
+    222.389853,
+    222.389853,
+    248.639415
+  ],
+  "development_counts": {
+    "train": 336,
+    "val": 168,
+    "cal": 168
+  },
+  "val_requests": {
+    "motorcycle": 12,
+    "passenger": 12
+  },
+  "models": {
+    "B0": {
+      "rows": 144,
+      "response_sha256": "cb2bb03322c8ca7967003625a34d075c18f6e43700c7457cfee6c42a7ca854c6"
+    },
+    "tree": {
+      "rows": 144,
+      "response_sha256": "a6f1efba42084a974b2e95cfc5c6437d38c99374cebb15a39d05ee190621b2ab"
+    }
+  },
+  "id_label_invariance": true,
+  "repeated_fit_without_tags_equal": true,
+  "test_labels_used": false,
+  "real_routes_checked": false
+}
+[exit 0]
+
+$ python -m tv2_ai.gate01
+{
+  "scope": "TECHNICAL_CHECKS_ONLY",
+  "fit_source": "fixture",
+  "schema": "DK7.2",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "checks": {
+    "pilot": {
+      "status": "PASS",
+      "train_rows": 336,
+      "edges": 20,
+      "train_modes": [
+        "motorcycle",
+        "passenger"
+      ],
+      "coverage": {
+        "lanes": {
+          "present": 0,
+          "total": 20
+        },
+        "maxspeed_kmh": {
+          "present": 0,
+          "total": 20
+        },
+        "road_class": {
+          "present": 0,
+          "total": 20
+        }
+      },
+      "train_length_m": [
+        222.389853,
+        248.639415
+      ],
+      "sha256": {
+        "manifest.json": "09cc38bf16b05dd1f64a616d4b5e266ccd4b53d01c45c84beab56dbb3c1fd7a1",
+        "edges.csv": "0be76d07a4a2457fa1055d91490545ca511e1bcc40cadd54e703e90ca17a3629",
+        "traversals.csv": "3a2640f4463543aef6b56f6286ed811f273936c7a3918a4df1baa849b0f1ed1b"
+      },
+      "review": "Đối chiếu nguồn, cấu hình, quy tắc heavy_s và đơn vị với TV1."
+    },
+    "motorcycle": {
+      "status": "FAIL",
+      "reason": "FileNotFoundError [Errno 2] No such file or directory: 'tv3_web/route_probe_motorcycle.json'"
+    },
+    "passenger": {
+      "status": "FAIL",
+      "reason": "FileNotFoundError [Errno 2] No such file or directory: 'tv3_web/route_probe_passenger.json'"
+    }
+  },
+  "gate": "GATE01_BLOCKED",
+  "reason": "Thiếu minh chứng hoặc chưa có người duyệt nguồn, UI và quyền đi.",
+  "status": "FAIL"
+}
+[exit 1]

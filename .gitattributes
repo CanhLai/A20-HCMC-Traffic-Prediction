@@ -1,0 +1,2 @@
+# These hashes in the demo manifest depend on exact GeoJSON bytes.
+A20-7ngay/sample/generated_10/*.json text eol=lf

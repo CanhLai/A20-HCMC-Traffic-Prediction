@@ -1,0 +1,71 @@
+{
+  "schema": "DK7.2",
+  "source_kind": "fixture",
+  "source_name": "AI-assisted generated illustrative geometry; NOT actual streets",
+  "network_version": "a20-synthetic-10-v1",
+  "as_of": "2026-12-28T17:00:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "routes": [
+    {
+      "route_id": "R0",
+      "allowed_modes": [
+        "motorcycle",
+        "passenger"
+      ],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.698,
+            10.7725
+          ],
+          [
+            106.6929528,
+            10.7746844
+          ],
+          [
+            106.6879114,
+            10.7762819
+          ],
+          [
+            106.6828948,
+            10.77539
+          ],
+          [
+            106.6779002,
+            10.7722821
+          ],
+          [
+            106.6729055,
+            10.7691825
+          ],
+          [
+            106.6678887,
+            10.7683084
+          ],
+          [
+            106.6628472,
+            10.7699183
+          ],
+          [
+            106.6578,
+            10.7721
+          ]
+        ]
+      }
+    }
+  ],
+  "demo_metadata": {
+    "scenario_id": "S03",
+    "origin_name": "Chợ Bến Thành",
+    "destination_name": "ĐH Bách Khoa TP.HCM",
+    "method": "interpolated hypothetical path with sinusoidal deviation",
+    "synthetic_polyline_length_m": 4767.2,
+    "not_actual_road": true,
+    "not_verified_for_any_vehicle": true,
+    "not_real_traffic": true,
+    "not_training_labels": true
+  }
+}

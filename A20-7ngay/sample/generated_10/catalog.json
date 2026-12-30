@@ -1,0 +1,102 @@
+{
+  "schema": "DK7.2",
+  "catalog_id": "A20-SYNTHETIC-10-v1",
+  "seed": 120,
+  "generated_by": "deterministic geometry generator, AI-assisted design",
+  "route_source_kind": "fixture",
+  "access_verified": false,
+  "navigation_safe": false,
+  "limitations": "Fictitious connecting lines, not road-network routing or observed traffic.",
+  "scenarios": [
+    {
+      "id": "S01",
+      "file": "S01.json",
+      "origin": "Chợ Bến Thành",
+      "destination": "Dinh Độc Lập",
+      "label": "Chợ Bến Thành → Dinh Độc Lập",
+      "synthetic_polyline_length_m": 600.6,
+      "not_actual_road": true
+    },
+    {
+      "id": "S02",
+      "file": "S02.json",
+      "origin": "Chợ Bến Thành",
+      "destination": "Nhà thờ Đức Bà",
+      "label": "Chợ Bến Thành → Nhà thờ Đức Bà",
+      "synthetic_polyline_length_m": 858.7,
+      "not_actual_road": true
+    },
+    {
+      "id": "S03",
+      "file": "S03.json",
+      "origin": "Chợ Bến Thành",
+      "destination": "ĐH Bách Khoa TP.HCM",
+      "label": "Chợ Bến Thành → ĐH Bách Khoa TP.HCM",
+      "synthetic_polyline_length_m": 4767.2,
+      "not_actual_road": true
+    },
+    {
+      "id": "S04",
+      "file": "S04.json",
+      "origin": "Dinh Độc Lập",
+      "destination": "Ngã tư Hàng Xanh",
+      "label": "Dinh Độc Lập → Ngã tư Hàng Xanh",
+      "synthetic_polyline_length_m": 3321.3,
+      "not_actual_road": true
+    },
+    {
+      "id": "S05",
+      "file": "S05.json",
+      "origin": "Nhà thờ Đức Bà",
+      "destination": "Cầu Sài Gòn",
+      "label": "Nhà thờ Đức Bà → Cầu Sài Gòn",
+      "synthetic_polyline_length_m": 3898.6,
+      "not_actual_road": true
+    },
+    {
+      "id": "S06",
+      "file": "S06.json",
+      "origin": "ĐH Bách Khoa TP.HCM",
+      "destination": "Sân bay Tân Sơn Nhất",
+      "label": "ĐH Bách Khoa TP.HCM → Sân bay Tân Sơn Nhất",
+      "synthetic_polyline_length_m": 5573.3,
+      "not_actual_road": true
+    },
+    {
+      "id": "S07",
+      "file": "S07.json",
+      "origin": "Ngã tư Hàng Xanh",
+      "destination": "Bến xe Miền Đông cũ",
+      "label": "Ngã tư Hàng Xanh → Bến xe Miền Đông cũ",
+      "synthetic_polyline_length_m": 1617.3,
+      "not_actual_road": true
+    },
+    {
+      "id": "S08",
+      "file": "S08.json",
+      "origin": "Bến xe Miền Đông cũ",
+      "destination": "Cầu Sài Gòn",
+      "label": "Bến xe Miền Đông cũ → Cầu Sài Gòn",
+      "synthetic_polyline_length_m": 2568.9,
+      "not_actual_road": true
+    },
+    {
+      "id": "S09",
+      "file": "S09.json",
+      "origin": "ĐH Bách Khoa TP.HCM",
+      "destination": "Ngã tư Hàng Xanh",
+      "label": "ĐH Bách Khoa TP.HCM → Ngã tư Hàng Xanh",
+      "synthetic_polyline_length_m": 6995.9,
+      "not_actual_road": true
+    },
+    {
+      "id": "S10",
+      "file": "S10.json",
+      "origin": "Sân bay Tân Sơn Nhất",
+      "destination": "Bến xe Miền Đông cũ",
+      "label": "Sân bay Tân Sơn Nhất → Bến xe Miền Đông cũ",
+      "synthetic_polyline_length_m": 6950.1,
+      "not_actual_road": true
+    }
+  ]
+}

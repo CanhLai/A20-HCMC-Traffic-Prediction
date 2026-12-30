@@ -1,0 +1,17 @@
+[29c57f68e1da4441014602c390dd5738ecb5ea35] /workspace/phase02/A20-7ngay python -m unittest discover -s tv3_web/tests -v
+test_http_errors_and_secret_redaction (test_vietmap_integration.VietmapClientAndAdapterTests.test_http_errors_and_secret_redaction) ... ok
+test_invalid_inputs_and_geometries_rejected (test_vietmap_integration.VietmapClientAndAdapterTests.test_invalid_inputs_and_geometries_rejected) ... ok
+test_long_route_segmented_under_500m_and_dk72_handoff_passes (test_vietmap_integration.VietmapClientAndAdapterTests.test_long_route_segmented_under_500m_and_dk72_handoff_passes) ... ok
+test_missing_api_key_blocked (test_vietmap_integration.VietmapClientAndAdapterTests.test_missing_api_key_blocked) ... BLOCKED: Missing VIETMAP_API_KEY in environment or A20-7ngay/.env.
+No API request was sent and no probe file was created.
+BLOCKED: Missing VIETMAP_API_KEY in environment or A20-7ngay/.env.
+No probe file was written.
+ok
+test_mode_mapping_is_strict (test_vietmap_integration.VietmapClientAndAdapterTests.test_mode_mapping_is_strict) ... ok
+test_vehicle_passed_exactly_and_never_substituted (test_vietmap_integration.VietmapClientAndAdapterTests.test_vehicle_passed_exactly_and_never_substituted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.048s
+
+OK
+Exit: 0

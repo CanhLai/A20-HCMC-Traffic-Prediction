@@ -1,0 +1,4 @@
+$ python check_api.py
+exit_code=0
+
+OK mock 8 ca gồm đổi ngày, 2 phương tiện, 0–3 tuyến. Đây chỉ là kiểm tra giao tiếp.

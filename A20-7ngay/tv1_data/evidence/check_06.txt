@@ -1,0 +1,5 @@
+$ python verify.py tv1_data/pilot
+exit_code=0
+
+OK tv1_data\pilot fixture= False edges= 20 rows= 1092 pairs= 156
+{'train': 336, 'val': 168, 'cal': 168, 'test_time': 168, 'test_area': 168, 'stress': 84}

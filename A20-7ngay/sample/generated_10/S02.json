@@ -1,0 +1,71 @@
+{
+  "schema": "DK7.2",
+  "source_kind": "fixture",
+  "source_name": "AI-assisted generated illustrative geometry; NOT actual streets",
+  "network_version": "a20-synthetic-10-v1",
+  "as_of": "2026-12-28T17:00:00+07:00",
+  "mode": "motorcycle",
+  "reference": "R0",
+  "routes": [
+    {
+      "route_id": "R0",
+      "allowed_modes": [
+        "motorcycle",
+        "passenger"
+      ],
+      "access_verified": false,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.698,
+            10.7725
+          ],
+          [
+            106.6983139,
+            10.7733727
+          ],
+          [
+            106.6988851,
+            10.7742025
+          ],
+          [
+            106.6993256,
+            10.7750541
+          ],
+          [
+            106.6993486,
+            10.7759752
+          ],
+          [
+            106.6990245,
+            10.7769543
+          ],
+          [
+            106.69872,
+            10.77793
+          ],
+          [
+            106.6987743,
+            10.7788459
+          ],
+          [
+            106.6992,
+            10.7797
+          ]
+        ]
+      }
+    }
+  ],
+  "demo_metadata": {
+    "scenario_id": "S02",
+    "origin_name": "Chợ Bến Thành",
+    "destination_name": "Nhà thờ Đức Bà",
+    "method": "interpolated hypothetical path with sinusoidal deviation",
+    "synthetic_polyline_length_m": 858.7,
+    "not_actual_road": true,
+    "not_verified_for_any_vehicle": true,
+    "not_real_traffic": true,
+    "not_training_labels": true
+  }
+}

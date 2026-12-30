@@ -1,0 +1,32 @@
+{
+  "scope": "TECHNICAL_CHECKS_ONLY",
+  "fit_source": "fixture",
+  "schema": "DK7.2",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "checks": {
+    "pilot": {
+      "status": "FAIL",
+      "reason": "ValueError Thiếu manifest.json, edges.csv, traversals.csv"
+    },
+    "motorcycle": {
+      "status": "FAIL",
+      "reason": "FileNotFoundError [Errno 2] No such file or directory: 'tv3_web/route_probe_motorcycle.json'"
+    },
+    "passenger": {
+      "status": "FAIL",
+      "reason": "FileNotFoundError [Errno 2] No such file or directory: 'tv3_web/route_probe_passenger.json'"
+    }
+  },
+  "gate": "GATE01_BLOCKED",
+  "reason": "Thiếu minh chứng hoặc chưa có người duyệt nguồn, UI và quyền đi.",
+  "status": "FAIL"
+}
