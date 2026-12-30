@@ -35,6 +35,8 @@ button {
   cursor: pointer;
 }
 
+select:focus-visible,
+summary:focus-visible,
 button:focus-visible,
 input:focus-visible,
 [role='button']:focus-visible,
@@ -119,7 +121,7 @@ input:focus-visible,
 
 .map-tile-notice {
   position: fixed;
-  top: calc(70px + var(--safe-top));
+  top: calc(var(--dock-bottom, 160px) + 8px);
   left: calc(12px + var(--safe-left));
   right: calc(12px + var(--safe-right));
   z-index: 1000;
@@ -977,6 +979,11 @@ input:focus-visible,
   color: var(--brand-ink);
 }
 
+.toolbar-date {
+  display: block;
+  font-size: 0.7rem;
+}
+
 .toolbar-deadline-group {
   display: inline-flex;
   align-items: stretch;
@@ -1288,11 +1295,20 @@ input:focus-visible,
 }
 
 .timeline-body {
+  --lead-width: 46px;
+  --status-width: 56px;
+  --track-inset: 15px; /* border + inline padding + gap */
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-top: 14px;
+}
+
+.timeline-guide {
+  position: absolute;
+  inset: 0 calc(var(--status-width) + var(--track-inset)) 0 calc(var(--lead-width) + var(--track-inset));
+  pointer-events: none;
 }
 
 .timeline-deadline-line {
@@ -1320,7 +1336,7 @@ input:focus-visible,
 
 .timeline-row {
   display: grid;
-  grid-template-columns: 46px 1fr 56px;
+  grid-template-columns: var(--lead-width) 1fr var(--status-width);
   align-items: center;
   gap: 8px;
   min-block-size: 36px;
@@ -1625,11 +1641,18 @@ dialog.dk-dialog::backdrop {
    DESKTOP (>= 960px): FLOATING LEFT PANEL
    ========================= */
 @media (min-width: 960px) {
-  .top-dock {
-    top: 14px;
-    left: 14px;
-    right: auto;
-    width: var(--desktop-panel-width);
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--desktop-panel-width);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .top-dock,
+  .sheet-container {
+    position: relative;
+    inset: auto;
+    min-height: 0;
   }
 
   .route-bar-compact {
@@ -1646,21 +1669,12 @@ dialog.dk-dialog::backdrop {
   }
 
   .sheet-container {
-    top: 68px;
-    left: 14px;
-    right: auto;
-    bottom: 14px;
-    width: var(--desktop-panel-width);
     height: auto !important;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     border: 1px solid rgba(216, 226, 224, 0.9);
     border-top: 1px solid var(--border);
     box-shadow: 0 14px 28px rgba(15, 31, 46, 0.12);
     padding-bottom: 0;
-  }
-
-  .sheet-container[data-has-result='false'] {
-    top: 170px;
   }
 
   .sheet-handle-area {
@@ -1742,3 +1756,18 @@ dialog.dk-dialog::backdrop {
   line-height: 1.3;
 }
 .model-scope strong { display: block; }
+
+@media (max-width: 959px) {
+  .sheet-container:has(.model-scope) .sheet-handle-area {
+    min-block-size: 24px;
+  }
+
+  .sheet-container:has(.model-scope) .results-stack {
+    gap: 4px;
+  }
+
+  .sheet-container:has(.model-scope) .compare-row-v2 {
+    padding-block: 3px;
+    min-block-size: 45px;
+  }
+}
