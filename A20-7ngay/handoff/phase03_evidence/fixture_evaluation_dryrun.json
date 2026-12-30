@@ -1,0 +1,37 @@
+{
+  "status": "PASS_FIXTURE_DRY_RUN_ONLY",
+  "is_fixture_dry_run": true,
+  "not_real_holdout_performance": true,
+  "fixture_network_version": "fixture-1",
+  "fixture_seed": 120,
+  "schema": "DK7.2",
+  "feature_profile": "geometry_core",
+  "train_rows": 5040,
+  "note": "Pipeline verification only on A20-7ngay/sample (fixture=true). Do NOT report these numbers as model or holdout performance.",
+  "splits": {
+    "test_time": {
+      "edge_rows": 720,
+      "trip_count": 96,
+      "lead_min_evaluated": [
+        0
+      ],
+      "losses": 0
+    },
+    "test_area": {
+      "edge_rows": 720,
+      "trip_count": 96,
+      "lead_min_evaluated": [
+        0
+      ],
+      "losses": 0
+    },
+    "stress": {
+      "edge_rows": 360,
+      "trip_count": 48,
+      "lead_min_evaluated": [
+        0
+      ],
+      "losses": 21
+    }
+  }
+}
