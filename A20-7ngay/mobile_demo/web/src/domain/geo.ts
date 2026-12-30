@@ -15,8 +15,7 @@ export function geoJsonLineToLatLngs(coords: unknown): [number, number][] {
     if (!Array.isArray(pair) || pair.length !== 2) {
       throw new Error('Mỗi điểm GeoJSON phải có đúng 2 giá trị [lon, lat].');
     }
-    const lon = Number(pair[0]);
-    const lat = Number(pair[1]);
+    const [lon, lat] = pair;
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
       throw new Error('Tọa độ tuyến chứa giá trị không hợp lệ.');
     }

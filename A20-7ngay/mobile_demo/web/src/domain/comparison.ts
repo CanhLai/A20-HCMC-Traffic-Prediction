@@ -67,7 +67,14 @@ export function validateDk72Response(
     if (expectedMode && !r.allowed_modes.includes(expectedMode)) {
       throw new Error(`Tuyến ${r.route_id} không hỗ trợ phương tiện đã chọn.`);
     }
-    geoJsonLineToLatLngs(r.coordinates);
+    const line = geoJsonLineToLatLngs(r.coordinates);
+    // Leaflet renders pins separately. Reject a mixed or incomplete snapshot.
+    const [startLat, startLon] = line[0];
+    const [endLat, endLon] = line[line.length - 1];
+    if (r.origin?.lat !== startLat || r.origin?.lon !== startLon ||
+        r.destination?.lat !== endLat || r.destination?.lon !== endLon) {
+      throw new Error('Ghim đầu hoặc cuối không khớp với hình học tuyến.');
+    }
     routeIds.add(r.route_id);
   }
 

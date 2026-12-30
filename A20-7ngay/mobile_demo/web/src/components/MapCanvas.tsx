@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed, RefreshCw, WifiOff } from 'lucide-react';
 import { geoJsonLineToLatLngs } from '../domain/geo';
-import type { DisplayRoute, LatLon, PointTarget, SelectedPlace, SheetSnap } from '../domain/types';
+import type { DisplayRoute, LatLon, PointTarget, SelectedPlace } from '../domain/types';
 
 const HCMC_CENTER: [number, number] = [10.7769, 106.7009];
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -16,7 +16,6 @@ interface MapCanvasProps {
   routes: DisplayRoute[];
   activeRouteId: string | null;
   pickingTarget: PointTarget | null;
-  sheetSnap: SheetSnap;
   fitSignal: number;
   markerSyncVersion: number;
   onMapPick: (coords: LatLon) => void;
@@ -48,7 +47,6 @@ export function MapCanvas({
   routes,
   activeRouteId,
   pickingTarget,
-  sheetSnap,
   fitSignal,
   markerSyncVersion,
   onMapPick,
@@ -304,22 +302,22 @@ export function MapCanvas({
 
     const bounds = L.latLngBounds(points);
     const isDesktop = window.matchMedia('(min-width: 960px)').matches;
-    const sheetPx =
-      !isDesktop && sheetSnap === 'expanded'
-        ? Math.round(window.innerHeight * 0.56)
-        : !isDesktop && sheetSnap === 'half'
-          ? Math.round(window.innerHeight * 0.54)
-          : !isDesktop
-            ? 196
-            : 48;
-
     if (points.length === 1) {
-      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: true });
+      // Leaflet ignores fitBounds during an animated zoom. A fast second
+      // pick or swap must immediately replace this single-point view.
+      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: false });
       return;
     }
 
+    // Fit between the actual controls. The full A/B editor is taller than the
+    // compact result bar, and the sheet may still be animating to its target.
+    const dock = document.querySelector('.top-dock')?.getBoundingClientRect().bottom ?? 60;
+    const sheet = document.querySelector<HTMLElement>('.sheet-container');
+    const target = Number.parseFloat(sheet?.style.height ?? '') || 196;
+    const topPx = Math.max(122, dock) + 24; // also reserve the tile retry banner
+    const sheetPx = Math.min(target, Math.max(0, window.innerHeight - topPx - 110));
     map.fitBounds(bounds, {
-      paddingTopLeft: isDesktop ? [420, 64] : [48, 84],
+      paddingTopLeft: isDesktop ? [420, 64] : [48, topPx],
       paddingBottomRight: isDesktop ? [64, 64] : [48, sheetPx + 42],
       maxZoom: 16,
       animate: false,

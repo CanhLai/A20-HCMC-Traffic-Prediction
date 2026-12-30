@@ -12,7 +12,7 @@ Covers:
 from __future__ import annotations
 
 import json
-import subprocess
+import os
 import sys
 import threading
 import time
@@ -31,7 +31,7 @@ from mobile_demo.api.m1_server import create_handler  # noqa: E402
 
 DEMO_DIR = Path(__file__).resolve().parents[1]
 DIST_DIR = DEMO_DIR / "web" / "dist"
-EVIDENCE_DIR = DEMO_DIR / "docs" / "evidence"
+EVIDENCE_DIR = A20_ROOT / "reports" / "private" / "m1-regression"
 RESULTS_JSON = EVIDENCE_DIR / "e2e_m1_results.json"
 
 
@@ -100,7 +100,8 @@ def main() -> None:
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(channel="chrome", headless=True)
+            exe = os.getenv("DK_TEST_CHROMIUM")
+            browser = p.chromium.launch(executable_path=exe, channel=None if exe else "chrome", headless=True)
 
             # ----------------------------
             # U01: Multi-viewport initial open
@@ -118,7 +119,7 @@ def main() -> None:
                     "request",
                     lambda req: vietmap_requests.append(req.url) if "vietmap" in req.url.lower() else None,
                 )
-                page.goto(base_url, wait_until="networkidle", timeout=30000)
+                page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(1500)
                 m = _check_no_overflow(page, f"U01-{name}")
                 if vp["width"] < 960:
@@ -142,7 +143,7 @@ def main() -> None:
             # ----------------------------
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Asia/Ho_Chi_Minh")
             page = ctx.new_page()
-            page.goto(base_url, wait_until="networkidle", timeout=30000)
+            page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(1000)
 
             # U03: search "ben thanh"
@@ -239,9 +240,10 @@ def main() -> None:
             page.wait_for_timeout(200)
             page.get_by_role("button", name="Xác nhận mở tuyến mẫu").click()
             page.wait_for_timeout(1200)
-            _assert("Tuyến mẫu · Thời gian minh họa" in page.inner_text(".source-banner"), "U05: sample banner missing after confirm")
+            _assert("Tuyến mẫu · Giờ minh họa" in page.inner_text(".source-pill"), "U05: sample banner missing after confirm")
 
             # U02: delete both
+            page.get_by_role("button", name="Sửa điểm đi và điểm đến").click()
             page.get_by_role("button", name="Chọn hoặc sửa điểm đi A").click()
             page.wait_for_timeout(200)
             page.get_by_role("button", name="Xóa cả hai điểm").click()
@@ -265,24 +267,24 @@ def main() -> None:
                 if req.url.endswith("/api/compare")
                 else None,
             )
-            page.goto(base_url, wait_until="networkidle", timeout=30000)
+            page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(1000)
             page.get_by_role("button", name="Thử tuyến mẫu").click()
             page.wait_for_timeout(1400)
             _check_no_overflow(page, "U04-half")
             _assert(compare_count["n"] == 1, f"U04: expected 1 compare call, got {compare_count['n']}")
-            _assert(page.locator(".compare-row").count() == 3, "U04: expected 3 departure rows")
+            _assert(page.locator(".compare-row-v2").count() == 3, "U04: expected 3 departure rows")
             shot = EVIDENCE_DIR / "m1_05_results_r0_half_390x844.png"
             page.screenshot(path=str(shot))
             report["screenshots"].append(shot.name)
 
             # Switch to R1 + +15 row -> MUST NOT trigger extra /api/compare call!
-            page.get_by_role("radio", name="Tuyến R1", exact=False).click()
+            page.locator('button[data-route-id="R1"]').click()
             page.wait_for_timeout(300)
-            page.locator(".compare-row").nth(1).click()
+            page.locator(".compare-row-v2").nth(1).click()
             page.wait_for_timeout(350)
             _assert(compare_count["n"] == 1, f"U04: switching R1/+15 made extra API call ({compare_count['n']})")
-            _assert(page.locator(".summary-delta").is_visible(), "U04: delta summary not shown for +15")
+            _assert(page.locator(".hero-answer").is_visible(), "U04: delta summary not shown for +15")
             shot = EVIDENCE_DIR / "m1_08_results_r1_plus15_390x844.png"
             page.screenshot(path=str(shot))
             report["screenshots"].append(shot.name)
@@ -313,11 +315,11 @@ def main() -> None:
             # Bring back to half, test 23:50 overnight
             handle.click()
             page.wait_for_timeout(400)
-            page.get_by_role("radio", name="Chọn giờ").click()
+            page.locator(".toolbar-chip").first.click()
             page.wait_for_timeout(200)
             page.get_by_role("button", name="23:50").click()
             page.wait_for_timeout(900)
-            _assert("+1 ngày" in page.inner_text(".compare-list"), "U04/U06: +1 ngày badge missing on 23:50")
+            _assert(page.locator(".compare-depart .next-day-tag").all_inner_texts() == ["+1", "+1"], "U04/U06: +1 ngày badge missing on 23:50")
             shot = EVIDENCE_DIR / "m1_09_overnight_2350_390x844.png"
             page.screenshot(path=str(shot))
             report["screenshots"].append(shot.name)
@@ -326,7 +328,7 @@ def main() -> None:
             # Desktop result screenshot
             ctx = browser.new_context(viewport={"width": 1366, "height": 768}, device_scale_factor=2, timezone_id="Asia/Ho_Chi_Minh")
             page = ctx.new_page()
-            page.goto(base_url, wait_until="networkidle", timeout=30000)
+            page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(1200)
             page.get_by_role("button", name="Thử tuyến mẫu").click()
             page.wait_for_timeout(1400)
@@ -346,68 +348,39 @@ def main() -> None:
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Asia/Ho_Chi_Minh")
             page = ctx.new_page()
 
-            with urllib.request.urlopen(
-                urllib.request.Request(
-                    f"{base_url}/api/compare",
-                    data=json.dumps({"input_type": "sample", "mode": "motorcycle", "as_of": "2026-12-21T17:00:00+07:00"}).encode(),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-            ) as r:
-                moto_body = json.loads(r.read().decode())
+            # Hold real fixture replies until after the next UI action. Never
+            # replay a fixed as_of, which would fail DK7.2 timestamp validation.
+            pending: list[Any] = []
+            def hold(route: Any) -> None:
+                pending.append((route, route.fetch()))
 
-            with urllib.request.urlopen(
-                urllib.request.Request(
-                    f"{base_url}/api/compare",
-                    data=json.dumps({"input_type": "sample", "mode": "passenger", "as_of": "2026-12-21T17:00:00+07:00"}).encode(),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-            ) as r:
-                car_body = json.loads(r.read().decode())
+            def release(index: int) -> None:
+                route, response = pending[index]
+                route.fulfill(response=response)
 
-            call_seq = {"n": 0}
-
-            def handle_slow(route: Any) -> None:
-                call_seq["n"] += 1
-                idx = call_seq["n"]
-                body = json.loads(route.request.post_data or "{}")
-                if idx == 1:
-                    # Slow first call (1.5s) to capture loading screenshot
-                    time.sleep(1.5)
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(moto_body))
-                elif body.get("mode") == "motorcycle":
-                    # Delay stale motorcycle response longer than passenger
-                    time.sleep(1.1)
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(moto_body))
-                else:
-                    time.sleep(0.15)
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(car_body))
-
-            page.route("**/api/compare", handle_slow)
-            page.goto(base_url, wait_until="networkidle", timeout=30000)
-            page.wait_for_timeout(800)
-
-            # Rapid double click -> button locks immediately after click 1
+            page.route("**/api/compare", hold)
+            page.goto(base_url, wait_until="domcontentloaded")
             sample_btn = page.get_by_role("button", name="Thử tuyến mẫu")
-            sample_btn.click()
+            sample_btn.dblclick()
+            page.locator(".update-cancel-btn").wait_for()
             _assert(sample_btn.is_disabled(), "U07: sample button not disabled during loading")
-            page.wait_for_timeout(1800)
-            _assert(call_seq["n"] == 1, f"U07: expected 1 request, got {call_seq['n']}")
-
-            # Switch to Chọn giờ + 17:00 then rapidly Xe máy -> Ô tô
-            page.get_by_role("radio", name="Chọn giờ").click()
-            page.wait_for_timeout(300)
-            page.get_by_role("radio", name="Xe máy").click()
-            # Trigger loading screenshot using Cập nhật so sánh
-            page.get_by_role("button", name="Cập nhật so sánh").click()
-            page.wait_for_timeout(200)
+            _assert(len(pending) == 1, f"U07: expected 1 request, got {len(pending)}")
             shot = EVIDENCE_DIR / "m1_04_loading_390x844.png"
             page.screenshot(path=str(shot))
             report["screenshots"].append(shot.name)
+            release(0)
+            page.locator(".compare-row-v2").first.wait_for()
+            page.locator(".toolbar-chip").first.click()
+            page.get_by_role("button", name="17:00").click()
+            page.locator(".update-cancel-btn").wait_for()
             page.get_by_role("radio", name="Ô tô").click()
-            page.wait_for_timeout(1500)
-            _assert("Ô tô" in page.inner_text(".summary-meta"), "U07: stale motorcycle response overwrote passenger!")
+            page.wait_for_timeout(300)
+            _assert(len(pending) == 3, "U07: expected both vehicle requests")
+            release(2)
+            page.locator('.results-stack[data-committed-mode="passenger"]').wait_for()
+            release(1)
+            page.wait_for_timeout(300)
+            _assert("Ô tô" in page.inner_text(".hero-metrics"), "U07: stale motorcycle response overwrote passenger!")
             ctx.close()
             report["checks"]["U07"] = {"status": "PASS"}
             print("U07 PASS")
@@ -430,32 +403,34 @@ def main() -> None:
                 elif k == "network":
                     route.abort("failed")
                 elif k == "empty_routes":
-                    bad = json.loads(json.dumps(moto_body))
+                    bad = route.fetch().json()
                     bad["display_routes"] = []
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(bad))
                 elif k == "wrong_mode":
-                    bad = json.loads(json.dumps(moto_body))
+                    bad = route.fetch().json()
                     bad["display_routes"][0]["allowed_modes"] = ["passenger"]
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(bad))
                 elif k == "missing_row":
-                    bad = json.loads(json.dumps(moto_body))
+                    bad = route.fetch().json()
                     bad["dk72_response"]["results"] = bad["dk72_response"]["results"][:-1]
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(bad))
 
             page.route("**/api/compare", handle_err)
-            page.goto(base_url, wait_until="networkidle", timeout=30000)
+            page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(800)
 
             for kind, expected_substr in [
-                ("401", "Chưa thể kết nối dịch vụ tìm đường"),
-                ("403", "Chưa thể kết nối dịch vụ tìm đường"),
+                ("401", "Chưa thể xác thực dịch vụ tìm đường"),
+                ("403", "Chưa thể xác thực dịch vụ tìm đường"),
                 ("429", "tạm giới hạn lượt gọi"),
                 ("network", "Không thể kết nối tới máy chủ cục bộ"),
                 ("empty_routes", "Dữ liệu dự báo không hợp lệ"),
                 ("wrong_mode", "không hỗ trợ phương tiện"),
-                ("missing_row", "thiếu mốc xuất phát"),
+                ("missing_row", "Số lượng hàng kết quả không khớp"),
             ]:
                 sim_mode["kind"] = kind
+                page.reload(wait_until="domcontentloaded")
+                page.get_by_role("button", name="Thử tuyến mẫu").wait_for()
                 if page.get_by_role("button", name="Thử tuyến mẫu").is_visible():
                     page.get_by_role("button", name="Thử tuyến mẫu").click()
                 elif page.get_by_role("button", name="Mở tuyến mẫu").is_visible():
@@ -466,7 +441,7 @@ def main() -> None:
                 err_text = page.inner_text(".error-card")
                 _assert(expected_substr in err_text, f"U08[{kind}]: expected '{expected_substr}' in '{err_text}'")
                 _assert("secret-token" not in err_text, f"U08[{kind}]: leaked token!")
-                _assert(page.locator(".compare-row").count() == 0, f"U08[{kind}]: silently showed mock rows on error!")
+                _assert(page.locator(".compare-row-v2").count() == 0, f"U08[{kind}]: silently showed mock rows on error!")
                 if kind == "network":
                     shot = EVIDENCE_DIR / "m1_12_error_network_390x844.png"
                     page.screenshot(path=str(shot))
@@ -488,24 +463,25 @@ def main() -> None:
                     record_video_size={"width": 390, "height": 844},
                 )
                 vpage = vctx.new_page()
-                vpage.goto(base_url, wait_until="networkidle", timeout=30000)
+                vpage.goto(base_url, wait_until="domcontentloaded", timeout=30000)
                 vpage.wait_for_timeout(1500)
                 vpage.get_by_role("button", name="Thử tuyến mẫu").click()
                 vpage.wait_for_timeout(2000)
-                vpage.get_by_role("radio", name="Tuyến R1", exact=False).click()
+                vpage.locator('button[data-route-id="R1"]').click()
                 vpage.wait_for_timeout(1500)
-                vpage.locator(".compare-row").nth(1).click()
+                vpage.locator(".compare-row-v2").nth(1).click()
                 vpage.wait_for_timeout(1500)
                 vpage.get_by_role("radio", name="Ô tô").click()
                 vpage.wait_for_timeout(1800)
-                vpage.get_by_role("radio", name="Chọn giờ").click()
+                vpage.locator(".toolbar-chip").first.click()
                 vpage.wait_for_timeout(1000)
                 vpage.get_by_role("button", name="23:50").click()
                 vpage.wait_for_timeout(1800)
                 vpage.locator(".sheet-handle-area").click()
                 vpage.wait_for_timeout(1200)
-                raw_video = vpage.video.path()
+                video = vpage.video
                 vctx.close()
+                raw_video = video.path()
                 target_video = EVIDENCE_DIR / "m1_demo_390x844.webm"
                 if target_video.exists():
                     target_video.unlink()

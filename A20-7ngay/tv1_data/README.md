@@ -1,6 +1,10 @@
 ## Phase 02 · Release dành cho S01–S10
 
-Từ `A20-7ngay`, chạy `python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release`, `python verify.py tv1_data/demo_release` rồi `python -m tv1_data.demo_qa`. Xem [bàn giao và ranh giới holdout](PHASE02_HANDOFF.md). Phần A/B bên dưới thuộc Phase 01.
+Từ `A20-7ngay`, chạy `python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release`, `python verify.py tv1_data/demo_release` rồi `python -m tv1_data.demo_qa`. Xem [bàn giao và ranh giới holdout](PHASE02_HANDOFF.md). Bên dưới là pilot Phase 01.
+
+## Phase 02 · Mạng A/B của Thịnh
+
+Xem [bàn giao A/B](PHASE02_HANDOFF_AB.md) và [bằng chứng A/B](evidence/phase02_release.md). QA đầy đủ chạy phía TV1. EDA đọc riêng development.csv và đối chiếu hash trong manifest.json. Không dùng A/B để train ứng dụng S01–S10.
 
 ---
 

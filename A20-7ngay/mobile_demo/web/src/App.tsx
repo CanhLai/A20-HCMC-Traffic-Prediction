@@ -744,7 +744,6 @@ export default function App() {
         routes={committed?.validated.routes ?? []}
         activeRouteId={committed?.activeRouteId ?? null}
         pickingTarget={pickingTarget}
-        sheetSnap={sheetSnap}
         fitSignal={fitSignal}
         markerSyncVersion={markerSyncVersion}
         onMapPick={handleMapPick}
