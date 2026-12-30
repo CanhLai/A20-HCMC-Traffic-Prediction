@@ -16,11 +16,17 @@ def read_rows(path):
 
 def summarize(folder):
     folder = Path(folder)
-    rows = read_rows(folder / "traversals.csv")
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    development = folder / "development.csv"
+    if digest(development) != manifest["sha256"]["development.csv"]:
+        raise ValueError("Development checksum mismatch")
+    rows = read_rows(development)
+    if not rows:
+        raise ValueError("Empty development dataset")
     groups = defaultdict(list)
     for row in rows:
         if row["split"] not in {"train", "val", "cal"}:
-            continue
+            raise ValueError("Unexpected split in development")
         groups[(row["split"], row["mode"], int(row["entered_at"][11:13]))].append(row)
     summary = []
     for (split, mode, hour), values in sorted(groups.items()):
@@ -39,7 +45,6 @@ def summarize(folder):
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(summary)
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     report = {
         "status": "PASS_SYNTHETIC_EDA",
         "source": manifest["source"],

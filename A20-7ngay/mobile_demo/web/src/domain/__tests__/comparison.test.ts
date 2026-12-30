@@ -172,3 +172,16 @@ describe('comparison (M1.1 arrival-first + strict DK7.2 validation)', () => {
     expect(formatDurationVi(40.376)).toBe('<1 phút');
   });
 });
+
+describe('Leaflet route integrity before rendering', () => {
+  const snap = snapshots['motorcycle|2026-12-21T17:00:00+07:00'];
+  const routes = snap.display_routes as DisplayRoute[];
+  it.each<[string, Record<string, unknown>]>([
+    ['missing A', { origin: null }],
+    ['wrong B', { destination: routes[0].origin }],
+    ['non-numeric coordinate', { coordinates: [routes[0].coordinates[0], [null, 10], ...routes[0].coordinates.slice(1)] }],
+  ])('rejects %s', (_, change) => {
+    expect(() => validateDk72Response(snap.dk72_response,
+      [{ ...routes[0], ...change }, ...routes.slice(1)], 'motorcycle')).toThrow();
+  });
+});
