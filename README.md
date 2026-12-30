@@ -91,3 +91,4 @@ Không có dữ liệu ùn tắc thời gian thực. Kết quả trên mô phỏ
 - [Kiến trúc](docs/ARCHITECTURE.md) · [Kết quả](docs/RESULTS.md) · [Giới hạn](docs/LIMITATIONS.md) · [Tái tạo](docs/REPRODUCIBILITY.md)
 - [Dữ liệu](A20-7ngay/tv1_data/PHASE02_HANDOFF.md) · [AI](A20-7ngay/tv2_ai/PHASE02_MODEL_REPORT.md) · [Ứng dụng](A20-7ngay/mobile_demo/docs/PHASE02_MODEL_INTEGRATION_REPORT.md)
 - [Gate 01](A20-7ngay/handoff/GATE01_FINAL_REPORT.md) · [Gate 02](A20-7ngay/handoff/GATE02_FINAL_REPORT.md) · [Kiểm toán repository](docs/REPOSITORY_CLEANUP_AUDIT.md) · [Kiểm tra bản nộp](docs/SUBMISSION_READINESS_REPORT.md)
+- **Phase 03 (đang thực hiện):** [Báo cáo đánh giá & bảo vệ AI (Lai)](A20-7ngay/tv2_ai/PHASE03_EVALUATION_REPORT.md) · [Bàn giao Lai & Gate 03](A20-7ngay/handoff/PHASE03_LAI_HANDOFF.md)

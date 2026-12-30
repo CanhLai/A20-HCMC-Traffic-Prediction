@@ -1,0 +1,25 @@
+{
+  "status": "BLOCKED_AWAITING_THINH_HOLDOUT_HANDOFF",
+  "model_locked": true,
+  "model_version": "dk72-demo-tree-v1",
+  "nodes_sha256": "e92f1666d6b3b4e8edfbc8044f42aea82f956293755ff7214cbec7f3eac3b6bb",
+  "b0_sha256": "acad46c1fd545c0448b39dc5d9137e829a194612cafd7373d7991edcb4eb3264",
+  "network_version": "a20-synthetic-10-v1",
+  "expected_traversals_sha256": "2a6324ab3768139732b37d454fe532afc7141072516c5434b482bbef30ad84c5",
+  "expected_splits": [
+    "test_time",
+    "test_area",
+    "stress"
+  ],
+  "holdout_files_opened": false,
+  "missing": [
+    "handoff_receipt.json",
+    "traversals.csv"
+  ],
+  "required_from_thinh": [
+    "Thịnh xác nhận hoàn tất Phase 02 (dữ liệu, tách A/B, quản lý holdout).",
+    "Gói bàn giao chính thức từ Thịnh gồm edges.csv, manifest.json, traversals.csv cho a20-synthetic-10-v1 (seed 120).",
+    "Biên bản bàn giao (handoff_receipt.json) ghi sender, handoff_date, schema=DK7.2, network_version, và traversals_sha256 khớp manifest."
+  ],
+  "command_when_ready": "python -m tv2_ai.phase03_evaluate evaluate --data <thinh_holdout_dir> --lock handoff/phase03_evidence/model_lock.json --handoff-receipt <thinh_handoff_receipt.json> --out handoff/phase03_evidence/holdout_evaluation.json"
+}
