@@ -47,7 +47,7 @@ export function mapHttpErrorToUiError(status: number, code?: string): UiErrorSta
       canEditPoints: true,
     };
   }
-  if (code === 'ROUTING_NOT_CONFIGURED' || status === 503) {
+  if (code === 'ROUTING_NOT_CONFIGURED') {
     return {
       code: 'ROUTING_NOT_CONFIGURED',
       title: 'Chưa thể kết nối dịch vụ tìm đường',
@@ -144,6 +144,23 @@ export function mapHttpErrorToUiError(status: number, code?: string): UiErrorSta
   };
 }
 
+// A scenario lookup uses the local prediction API, never a routing provider.
+export function mapScenarioError(status: number, code?: string): UiErrorState {
+  const error = mapHttpErrorToUiError(status, code);
+  if (error.code === 'BACKEND_UNAVAILABLE') return error;
+  const auth = status === 401 || status === 403;
+  return {
+    ...error,
+    title: auth ? 'Chưa có quyền truy cập dự báo' :
+      status >= 500 ? 'Dịch vụ dự báo tạm thời không khả dụng' : error.title,
+    detail: auth ? 'Kiểm tra quyền truy cập máy chủ rồi thử lại.' :
+      'Không nhận được dự báo hợp lệ. Kiểm tra máy chủ rồi thử lại.',
+    canUseSample: false,
+    canRetry: true,
+    canEditPoints: false,
+  };
+}
+
 export class ApiRequestError extends Error {
   public readonly uiError: UiErrorState;
   constructor(uiError: UiErrorState) {
@@ -191,7 +208,9 @@ export async function requestCompare(
         // Ignore non-JSON error bodies and map by HTTP status safely.
       }
       throw new ApiRequestError(
-        mapHttpErrorToUiError(response.status, body?.code),
+        payload.scenario_id
+          ? mapScenarioError(response.status, body?.code)
+          : mapHttpErrorToUiError(response.status, body?.code),
       );
     }
 

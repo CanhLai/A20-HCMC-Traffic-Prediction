@@ -34,10 +34,9 @@ import type {
 } from './domain/types';
 import {
   ApiRequestError,
-  fetchCapabilities,
-  fetchDemoRoutes,
   requestCompare,
 } from './services/compareApi';
+import { loadStartup } from './services/startup';
 
 const DEFAULT_CUSTOM_TIME = '17:00';
 const DEFAULT_SYNTHETIC_WARNING =
@@ -66,6 +65,8 @@ interface CommittedComparison {
 
 export default function App() {
   const [capabilities, setCapabilities] = useState<CapabilitiesResponse | null>(null);
+  const [startupAttempt, setStartupAttempt] = useState(0);
+  const [startupFailed, setStartupFailed] = useState(false);
   const modelMode = capabilities?.backend === 'model';
   const [demoRoutes, setDemoRoutes] = useState<DemoScenarioSummary[]>([]);
   const [demoWarning, setDemoWarning] = useState<string>(DEFAULT_SYNTHETIC_WARNING);
@@ -120,27 +121,28 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchCapabilities(controller.signal)
-      .then((caps) => setCapabilities(caps))
-      .catch(() => {
-        // Keep safe defaults if server momentarily unreachable on boot.
-      });
-    fetchDemoRoutes(controller.signal)
-      .then((catalog) => {
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setStartupFailed(true);
+    }, 12_000);
+    loadStartup(controller.signal)
+      .then(({ caps, catalog }) => {
+        if (controller.signal.aborted) return;
+        setCapabilities(caps);
         setDemoRoutes(catalog.scenarios);
         if (catalog.warning) setDemoWarning(catalog.warning);
       })
       .catch(() => {
-        // Catalog dropdown simply remains hidden when unavailable.
-      });
+        if (!controller.signal.aborted) setStartupFailed(true);
+      })
+      .finally(() => window.clearTimeout(timeout));
     return () => {
+      window.clearTimeout(timeout);
       controller.abort();
       abortControllerRef.current?.abort();
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
-  }, []);
+  }, [startupAttempt]);
 
   const abortOnly = useCallback(() => {
     requestCounterRef.current += 1;
@@ -193,6 +195,7 @@ export default function App() {
       nextDestination?: SelectedPlace | null;
       shouldFitMap?: boolean;
     }) => {
+      if (!capabilities || (modelMode && (opts.nextInputType !== 'sample' || !opts.nextScenarioId))) return;
       abortOnly();
       lastAttemptTypeRef.current = opts.nextInputType;
       const targetScenarioId = opts.nextInputType === 'sample' ? (opts.nextScenarioId ?? null) : null;
@@ -244,6 +247,8 @@ export default function App() {
         }
         if (modelMode && (resp.dk72_response?.source !== 'synthetic' || !targetScenarioId ||
             resp.ui_source?.route_source_kind !== 'fixture' || resp.ui_source.is_real_traffic !== false ||
+            resp.ui_source.is_verified_routing !== false || resp.scenario_meta?.not_actual_road !== true ||
+            resp.display_routes?.[0]?.access_verified !== false || resp.dk72_response.advice !== null ||
             resp.dk72_response.status !== 'single_route' || resp.display_routes?.length !== 1 ||
             resp.display_routes[0]?.route_id !== 'R0')) {
           throw new Error('Nguồn dự báo hoặc tuyến mô phỏng không hợp lệ.');
@@ -314,11 +319,25 @@ export default function App() {
         if (err instanceof DOMException && err.name === 'AbortError') {
           return;
         }
-        // Clear stale results on error, preserve user's A/B and vehicle
+        // Drop the previous endpoints when the failed request targets a different scenario.
+        if (modelMode && committedRef.current?.scenarioId !== targetScenarioId) {
+          setOrigin(null);
+          setDestination(null);
+          setInputMode('idle');
+        }
+        setDeadlineDialogOpen(false);
         setCommitted(null);
         setIsEditingRoute(false);
 
-        if (err instanceof ApiRequestError) {
+        if (modelMode) {
+          const failure = err instanceof ApiRequestError ? err.uiError : null;
+          setErrorState({
+            code: failure?.code ?? 'DK72_INVALID_RESULT',
+            title: failure?.title ?? 'Dữ liệu dự báo không hợp lệ',
+            detail: `${targetScenarioId} · ${opts.nextMode === 'passenger' ? 'Ô tô' : 'Xe máy'} · ${asOfIso.slice(11, 16)}. ${failure?.detail ?? 'Kết quả không khớp yêu cầu hoặc phạm vi mô phỏng.'}`,
+            canUseSample: false, canRetry: true, canEditPoints: false,
+          });
+        } else if (err instanceof ApiRequestError) {
           setErrorState(err.uiError);
         } else {
           setErrorState({
@@ -341,7 +360,7 @@ export default function App() {
         }
       }
     },
-    [abortOnly, computeEffectiveAsOf, modelMode],
+    [abortOnly, capabilities, computeEffectiveAsOf, modelMode],
   );
 
   // Escape key closes top-most layer first
@@ -360,6 +379,7 @@ export default function App() {
         setPickingTarget(null);
       } else if (isEditingRoute) {
         setIsEditingRoute(false);
+        setSheetSnap('half');
       } else if (sheetSnap === 'expanded') {
         setSheetSnap('half');
       }
@@ -445,6 +465,7 @@ export default function App() {
   };
 
   const handleStartMapPick = (target: PointTarget) => {
+    if (isLoading) handleCancelInFlight();
     setSearchOpen(false);
     setPickingTarget(target);
     setSheetSnap('collapsed');
@@ -527,6 +548,7 @@ export default function App() {
     setPickingTarget(null);
     setSearchOpen(false);
     setSheetSnap('half');
+    setToastMsg(null);
     setMarkerSyncVersion((v) => v + 1);
   };
 
@@ -721,7 +743,7 @@ export default function App() {
   }, [committed, capabilities]);
 
   const collapsedHint = useMemo(() => {
-    if (isLoading && !committed) return 'Đang tải kết quả...';
+    if (isLoading) return 'Đang tải kết quả...';
     if (analysis && committed) {
       const row =
         analysis.rows.find((r) => r.leadMin === committed.selectedLead) ?? analysis.rows[0];
@@ -737,7 +759,7 @@ export default function App() {
   const routingDisabled = capabilities ? !capabilities.live_routing_enabled : true;
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       <MapCanvas
         origin={origin}
         destination={destination}
@@ -745,6 +767,7 @@ export default function App() {
         activeRouteId={committed?.activeRouteId ?? null}
         pickingTarget={pickingTarget}
         fitSignal={fitSignal}
+        sheetSnap={sheetSnap}
         markerSyncVersion={markerSyncVersion}
         onMapPick={handleMapPick}
         onPinDrag={handlePinDrag}
@@ -764,7 +787,10 @@ export default function App() {
         isSampleMode={inputMode === 'sample'}
         isProbeMode={committed?.uiSource.route_source_kind === 'probe'}
         isEditingRoute={isEditingRoute}
-        onToggleEditRoute={setIsEditingRoute}
+        onToggleEditRoute={(editing) => {
+          setIsEditingRoute(editing);
+          setSheetSnap(editing ? 'collapsed' : 'half');
+        }}
         onOpenSearch={handleOpenSearch}
         onSwap={handleSwap}
         onCancelPicking={() => setPickingTarget(null)}
@@ -778,8 +804,22 @@ export default function App() {
         compactIdle={inputMode === 'idle' && !analysis && !errorState}
         hasResult={Boolean(analysis)}
       >
-        {isLoading && !committed && inputMode === 'idle' && (
-          <button type="button" className="update-cancel-btn" onClick={handleCancelInFlight}>Hủy</button>
+        {!capabilities && (startupFailed ? (
+          <div className="error-card" role="alert">
+            <strong>Không tải được cấu hình hoặc danh mục tuyến.</strong>
+            <span>Kiểm tra máy chủ cục bộ rồi thử lại. Chưa thể dự báo.</span>
+            <button type="button" className="btn-secondary" onClick={() => {
+              setStartupFailed(false);
+              setStartupAttempt((attempt) => attempt + 1);
+            }}>Thử lại</button>
+          </div>
+        ) : <p role="status">Đang tải cấu hình và danh mục tuyến…</p>)}
+        {isLoading && !committed && (modelMode || inputMode === 'idle') && (
+          <div className="update-loading-bar" role="status">
+            <span className="spinner spinner--dark" aria-hidden="true" />
+            <span className="update-loading-text">Đang tính 3 mốc giờ…</span>
+            <button type="button" className="update-cancel-btn" onClick={handleCancelInFlight}>Hủy</button>
+          </div>
         )}
         {toastMsg && (
           <p className="inline-notice" role="status" aria-live="polite">
@@ -799,11 +839,16 @@ export default function App() {
         )}
 
         {modelMode && !analysis && (errorState || inputMode !== 'idle') && (
-          <button type="button" className="btn-secondary" onClick={handleClearBoth}>
-            Quay lại chọn tuyến mô phỏng
-          </button>
+          <>
+            {!errorState && inputMode === 'custom' && (
+              <p className="entry-desc">Ghim tùy chọn chỉ để xem vị trí. Chỉ S01–S10 có dự báo mô phỏng.</p>
+            )}
+            <button type="button" className="btn-secondary" onClick={handleClearBoth}>
+              Quay lại chọn tuyến mô phỏng
+            </button>
+          </>
         )}
-        {inputMode === 'idle' && !analysis && !errorState && (
+        {capabilities && inputMode === 'idle' && !analysis && !errorState && (
           <div className="entry-block">
             <h1 className="entry-heading">Đi ngay hay chờ 15–30 phút?</h1>
             <p className="entry-desc">
@@ -904,7 +949,7 @@ export default function App() {
           />
         )}
 
-        {inputMode !== 'idle' && !analysis && (
+        {capabilities && !modelMode && inputMode !== 'idle' && !analysis && (
           <TripControls
             mode={draftMode}
             timeMode={draftTimeMode}
@@ -962,6 +1007,6 @@ export default function App() {
           handleStartSample();
         }}
       />
-    </div>
+    </main>
   );
 }

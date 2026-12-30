@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed, RefreshCw, WifiOff } from 'lucide-react';
 import { geoJsonLineToLatLngs } from '../domain/geo';
-import type { DisplayRoute, LatLon, PointTarget, SelectedPlace } from '../domain/types';
+import type { DisplayRoute, LatLon, PointTarget, SelectedPlace, SheetSnap } from '../domain/types';
 
 const HCMC_CENTER: [number, number] = [10.7769, 106.7009];
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -17,6 +17,7 @@ interface MapCanvasProps {
   activeRouteId: string | null;
   pickingTarget: PointTarget | null;
   fitSignal: number;
+  sheetSnap: SheetSnap;
   markerSyncVersion: number;
   onMapPick: (coords: LatLon) => void;
   onPinDrag: (target: PointTarget, coords: LatLon) => void;
@@ -34,6 +35,8 @@ function createPinIcon(label: PointTarget, coords: LatLon): L.DivIcon {
 }
 
 function syncPinDataset(marker: L.Marker, coords: LatLon) {
+  const icon = marker.getElement();
+  if (icon) icon.title = marker.options.title ?? '';
   const el = marker.getElement()?.querySelector('.dk-pin');
   if (el) {
     el.setAttribute('data-lat', coords.lat.toFixed(6));
@@ -48,6 +51,7 @@ export function MapCanvas({
   activeRouteId,
   pickingTarget,
   fitSignal,
+  sheetSnap,
   markerSyncVersion,
   onMapPick,
   onPinDrag,
@@ -65,6 +69,7 @@ export function MapCanvas({
   const gestureCooldownRef = useRef<number | null>(null);
   const tileErrorsRef = useRef(0);
   const [tilesFailed, setTilesFailed] = useState(false);
+  const [layoutVersion, setLayoutVersion] = useState(0);
 
   const pickingRef = useRef(pickingTarget);
   pickingRef.current = pickingTarget;
@@ -80,7 +85,7 @@ export function MapCanvas({
 
   const mountTileLayer = (map: L.Map) => {
     if (tileLayerRef.current) {
-      tileLayerRef.current.remove();
+      tileLayerRef.current.off('tileload tileerror').remove();
     }
     tileErrorsRef.current = 0;
     setTilesFailed(false);
@@ -282,6 +287,26 @@ export function MapCanvas({
     }
   }, [routes, activeRouteId]);
 
+  // The editor, picking instruction and compact bar have different heights.
+  // The map lives behind them. Keep both the retry action and the fitted route clear.
+  useEffect(() => {
+    const dock = document.querySelector('.top-dock');
+    const host = containerRef.current?.parentElement;
+    if (!dock || !host) return;
+    const update = () => {
+      host.style.setProperty('--dock-bottom', `${dock.getBoundingClientRect().bottom}px`);
+      setLayoutVersion((version) => version + 1);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(dock);
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -302,28 +327,22 @@ export function MapCanvas({
 
     const bounds = L.latLngBounds(points);
     const isDesktop = window.matchMedia('(min-width: 960px)').matches;
-    if (points.length === 1) {
-      // Leaflet ignores fitBounds during an animated zoom. A fast second
-      // pick or swap must immediately replace this single-point view.
-      map.setView(points[0], Math.max(map.getZoom(), 14), { animate: false });
-      return;
-    }
-
-    // Fit between the actual controls. The full A/B editor is taller than the
-    // compact result bar, and the sheet may still be animating to its target.
+    map.invalidateSize({ pan: false });
+    // Measure the target height, not an intermediate animation frame.
     const dock = document.querySelector('.top-dock')?.getBoundingClientRect().bottom ?? 60;
     const sheet = document.querySelector<HTMLElement>('.sheet-container');
     const target = Number.parseFloat(sheet?.style.height ?? '') || 196;
-    const topPx = Math.max(122, dock) + 24; // also reserve the tile retry banner
+    const notice = document.querySelector('.map-tile-notice');
+    const topPx = dock + (notice ? notice.getBoundingClientRect().height + 8 : 0) + 24;
     const sheetPx = Math.min(target, Math.max(0, window.innerHeight - topPx - 110));
     map.fitBounds(bounds, {
-      paddingTopLeft: isDesktop ? [420, 64] : [48, topPx],
-      paddingBottomRight: isDesktop ? [64, 64] : [48, sheetPx + 42],
+      paddingTopLeft: isDesktop ? [432, 96] : [32, topPx],
+      paddingBottomRight: isDesktop ? [96, 64] : [84, sheetPx + 50],
       maxZoom: 16,
       animate: false,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitSignal]);
+  }, [fitSignal, sheetSnap, layoutVersion, tilesFailed]);
 
   const handleReloadTiles = () => {
     if (mapRef.current) {
@@ -334,13 +353,13 @@ export function MapCanvas({
   const canFit = Boolean(origin || destination || routes.length > 0);
 
   return (
-    <div className="map-layer" aria-label="Bản đồ khu vực TP.HCM">
-      <div ref={containerRef} className="leaflet-map-host" />
+    <div className="map-layer" role="region" aria-label="Bản đồ khu vực TP.HCM">
+      <div ref={containerRef} className="leaflet-map-host" role="region" aria-label="Bản đồ tương tác" />
 
       {tilesFailed && (
         <div className="map-tile-notice" role="alert">
           <WifiOff size={16} aria-hidden="true" />
-          <span>Nền bản đồ chưa tải được</span>
+          <span>Chưa tải được nền bản đồ</span>
           <button type="button" className="map-tile-reload" onClick={handleReloadTiles}>
             <RefreshCw size={13} aria-hidden="true" style={{ marginRight: 4, verticalAlign: 'middle' }} />
             Tải lại bản đồ
