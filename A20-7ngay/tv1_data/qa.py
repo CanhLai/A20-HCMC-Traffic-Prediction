@@ -72,7 +72,8 @@ def audit(folder):
         require(all(mode_counts[(split, mode)] for mode in ("motorcycle", "passenger")), "Missing mode in split")
     development = read_csv(folder / "development.csv")
     require(development == [r for r in rows if r["split"] in ("train", "val", "cal")], "Development export contains wrong labels")
-    return dict(status="PASS_SYNTHETIC_PILOT", counts=manifest["counts"],
+    status = "PASS_SYNTHETIC_RELEASE" if manifest.get("size") == "full" else "PASS_SYNTHETIC_PILOT"
+    return dict(status=status, counts=manifest["counts"],
                 optional_coverage=optional_coverage(edges), feature_order=list(feature_keys()),
                 checks=["shared verifier", "file hashes", "counts", "connected directed routes",
                         "disjoint dates/runs/pairs", "held-out B edges", "label replay", "shared traffic state",
