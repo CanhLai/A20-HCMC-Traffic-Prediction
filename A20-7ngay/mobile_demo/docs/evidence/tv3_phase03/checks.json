@@ -1,0 +1,387 @@
+{
+  "commit": "6654c3669bc593b22600581a0f85d8ce1dbe5403",
+  "backend": "model",
+  "source": "synthetic",
+  "model": "dk72-demo-tree-v1",
+  "tree_sha256": "b1a02e154d74441b95631dd023cafe4ec74a0aad7d92ec9a47089be9862941a5",
+  "nodes_sha256": "e92f1666d6b3b4e8edfbc8044f42aea82f956293755ff7214cbec7f3eac3b6bb",
+  "web_assets_sha256": {
+    "index-BB87CVQD.css": "698db286a216ce6ae5955faad14ac810be1e24340d142729ebdc6f67bcd8563b",
+    "index-DDna88wH.js": "91308e318c481e48ea08d388f971392a1cc3986067ee9da27f42ab50d32b9002"
+  },
+  "launcher_rows_at_1700": {
+    "S01 motorcycle": 3,
+    "S01 passenger": 3,
+    "S02 motorcycle": 3,
+    "S02 passenger": 3,
+    "S03 motorcycle": 3,
+    "S03 passenger": 3,
+    "S04 motorcycle": 3,
+    "S04 passenger": 3,
+    "S05 motorcycle": 3,
+    "S05 passenger": 3,
+    "S06 motorcycle": 3,
+    "S06 passenger": 3,
+    "S07 motorcycle": 3,
+    "S07 passenger": 3,
+    "S08 motorcycle": 3,
+    "S08 passenger": 3,
+    "S09 motorcycle": 3,
+    "S09 passenger": 3,
+    "S10 motorcycle": 3,
+    "S10 passenger": 3
+  },
+  "python_unittest_counts": [
+    12,
+    10,
+    32,
+    6,
+    18
+  ],
+  "vitest": 48,
+  "model_parity_rows": 240,
+  "legacy": [
+    "PASS gate01_proxy",
+    "PASS synthetic_10",
+    "PASS m1",
+    "PASS m1_1"
+  ],
+  "layout_with_osm": [
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": false
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": false
+    }
+  ],
+  "layout_with_tiles_blocked_and_local_server_restart": [
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": true,
+      "touch": true,
+      "stop_and_restart": true,
+      "retry_scenario": "S04",
+      "scenario_vehicle_time_leads": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": true,
+      "touch": true,
+      "stop_and_restart": true,
+      "retry_scenario": "S04",
+      "scenario_vehicle_time_leads": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": true,
+      "touch": true,
+      "stop_and_restart": true,
+      "retry_scenario": "S04",
+      "scenario_vehicle_time_leads": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "pins": 2,
+      "blocked": [],
+      "rows": 3,
+      "scope": true,
+      "tilesFailed": true,
+      "touch": false,
+      "stop_and_restart": true,
+      "retry_scenario": "S04",
+      "scenario_vehicle_time_leads": true
+    }
+  ],
+  "measurement_fields": [
+    "left",
+    "top",
+    "right",
+    "bottom",
+    "scrollWidth - clientWidth",
+    "hit target at center (ok = self or descendant)"
+  ],
+  "axe": {
+    "version": "4.14.1",
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa",
+      "best-practice"
+    ],
+    "viewport": [
+      360,
+      800
+    ]
+  },
+  "before": {
+    "idle": {
+      "map-tile-reloadTải lại": [
+        211,
+        78,
+        337,
+        114,
+        0,
+        "place-trigger "
+      ],
+      "btn-secondaryChọn tr": [
+        14,
+        779,
+        346,
+        825,
+        0,
+        "out"
+      ]
+    },
+    "axe_idle": [
+      [
+        "region",
+        [
+          [
+            ".map-layer"
+          ]
+        ],
+        "Fix any of the following:\n  Some page content is not contained by landmarks"
+      ]
+    ],
+    "axe_s06": [
+      [
+        "region",
+        [
+          [
+            ".map-layer"
+          ]
+        ],
+        "Fix any of the following:\n  Some page content is not contained by landmarks"
+      ]
+    ],
+    "year": {
+      "compare-row-v223:50\nM": [
+        14,
+        660,
+        346,
+        708,
+        0,
+        "ok"
+      ],
+      "compare-row-v200:05+1": [
+        14,
+        713,
+        346,
+        761,
+        0,
+        "ok"
+      ],
+      "compare-row-v200:20+1": [
+        14,
+        766,
+        346,
+        814,
+        0,
+        "ok"
+      ]
+    },
+    "axe_year": [
+      [
+        "region",
+        [
+          [
+            ".map-layer"
+          ]
+        ],
+        "Fix any of the following:\n  Some page content is not contained by landmarks"
+      ]
+    ],
+    "S01_titles": "['Điểm đi A: ĐH Bách Khoa TP.HCM', 'Điểm đến B: Sân bay Tân Sơn Nhất'] S01 · Chợ Bến Thành → Dinh Độc Lập",
+    "resize": {
+      "timeline-deadline-line00:15": [
+        315,
+        600,
+        317,
+        734,
+        16,
+        "timeline-status timeline-status--early"
+      ],
+      "timeline-track": [
+        101,
+        711,
+        297,
+        721,
+        1,
+        "ok"
+      ]
+    },
+    "desktopedit": {
+      "place-trigger Chợ Bến": [
+        27,
+        59,
+        329,
+        103,
+        0,
+        ""
+      ],
+      "place-trigger Dinh Độ": [
+        27,
+        109,
+        329,
+        153,
+        0,
+        "model-scope"
+      ]
+    }
+  },
+  "after": {
+    "idle": {
+      "map-tile-reloadTải lại": [
+        211,
+        176,
+        337,
+        212,
+        0,
+        "ok"
+      ],
+      "btn-secondaryChọn tr": [
+        14,
+        667,
+        346,
+        713,
+        0,
+        "ok"
+      ]
+    },
+    "axe_idle": [],
+    "axe_s06": [],
+    "year": {
+      "compare-row-v223:50\nM": [
+        14,
+        632,
+        346,
+        677,
+        0,
+        "ok"
+      ],
+      "compare-row-v200:05+1": [
+        14,
+        682,
+        346,
+        727,
+        0,
+        "ok"
+      ],
+      "compare-row-v200:20+1": [
+        14,
+        732,
+        346,
+        777,
+        0,
+        "ok"
+      ]
+    },
+    "axe_year": [],
+    "S01_titles": "['Điểm đi A: Chợ Bến Thành', 'Điểm đến B: Dinh Độc Lập'] S01 · Chợ Bến Thành → Dinh Độc Lập",
+    "resize": {
+      "timeline-deadline-line00:15": [
+        259,
+        588,
+        261,
+        722,
+        16,
+        "timeline-row "
+      ],
+      "timeline-track": [
+        101,
+        699,
+        297,
+        709,
+        0,
+        "ok"
+      ]
+    },
+    "desktopedit": {
+      "place-trigger Chợ Bến": [
+        27,
+        59,
+        329,
+        103,
+        0,
+        "ok"
+      ],
+      "place-trigger Dinh Độ": [
+        27,
+        109,
+        329,
+        153,
+        0,
+        "ok"
+      ]
+    }
+  },
+  "files_sha256": {
+    "A20_TV3_Demo.mp4": "c2515ce130ad9c68a8361a01774d8a62378b710892a8bd53c06beb78f4f7e8b8",
+    "home-1366.png": "d44b363d13b1b4bbfe7253cdbd4dda04278aee30cb7d03c94ca9c7e13fbb15e7",
+    "home-390.png": "2ca0d652bf790648f0b3fd4c6440388e059d6180a04d998d6cb3cd496285665b",
+    "model-503.png": "ac7c32761558ac55ed0494a300dde8def0eca7142bc28aadcdd146d17014d21c",
+    "model-e2e.json": "32e9e32ea352c3661393add1821c750f3d0e7e757df0774c65aae5845ac1d54d",
+    "osm-failed.png": "4eb8f3425e60e738888e02bf82ced691b40d9e91a7685f4eb2d3ae62fa126ae7",
+    "recording.json": "891a737226648ad4eb093d36e5d4909fb4fe64f1fdff7020b760601c07a06755",
+    "retry.png": "bc1c43e234db4a36ce00ac1315e3cefe1528a5940bd4ecf196b5e0cb2c2f0850",
+    "s06-1366.png": "1301218a27b205b8c7a6cf9642210ab48ccdd21dd194f000be4c252b9ec5f4a2",
+    "s06-360.png": "ca48972d6da5a43c0b1a6f057bd48699a3036113bf42d38ae9528aa33012eb33",
+    "s06-390.png": "5326e91ebaedfd8591be2f81f740aed2723d4cd4762a1205aaa5987f894f72fb",
+    "s06-430.png": "eb2b807273f58d2ea56bd1e7e93f3b874ff1a6458c9ebec14801ab4ed81a14b8",
+    "year-end.png": "c26c8bb0ff8ecf8a0eaeb1386ce2f0220994959fead3843757816558997f4cb3"
+  }
+}
