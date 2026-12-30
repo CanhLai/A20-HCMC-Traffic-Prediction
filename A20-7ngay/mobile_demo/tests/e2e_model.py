@@ -46,6 +46,45 @@ async def audit(page, url, report):
     await loc(".model-scope").wait_for()
     assert (await (await page.request.get(url+"/api/capabilities")).json())["backend"] == "model"
 
+    # A swapped pin used to sit behind the address editor at 390x844.
+    for target, query, place in (("đi A", "ben thanh", "Chợ Bến Thành"),
+                                 ("đến B", "hang xanh", "Ngã tư Hàng Xanh")):
+        await btn("Chọn hoặc sửa điểm " + target).click()
+        await page.get_by_placeholder("Gõ không dấu, vd: ben thanh, hang xanh...").fill(query)
+        await page.get_by_role("button", name=place).click()
+    await btn("Đảo chiều điểm đi và điểm đến").click()
+    pin = loc(".dk-pin--a")
+    await pin.hover()
+    box = await pin.bounding_box()
+    await page.mouse.down()
+    await page.mouse.move(box["x"] + box["width"]/2 + 28, box["y"] + box["height"]/2 + 20, steps=6)
+    await page.mouse.up()
+    places = loc(".place-trigger .place-value")
+    await places.filter(has_text="Điểm đã ghim A").wait_for(timeout=5000)
+    assert await places.all_inner_texts() == ["Điểm đã ghim A", "Chợ Bến Thành"]
+    assert not queries
+    report["swap_drag"] = "PASS"
+    await page.reload(wait_until="domcontentloaded")
+    await loc(".model-scope").wait_for()
+
+    async def check_map(data, raw):
+        coords = raw["routes"][0]["geometry"]["coordinates"]
+        assert len(data["display_routes"]) == 1
+        route = data["display_routes"][0]
+        assert route["route_id"] == "R0" and route["coordinates"] == coords
+        assert route["access_verified"] is False
+        # Wait for the Leaflet layer update after React commits a new scenario.
+        await page.wait_for_function("""([a,b]) => {
+          const pin = (key, [lon, lat]) => {
+            const node = document.querySelector('.dk-pin--'+key);
+            return node && Math.abs(+node.dataset.lat-lat)<1e-6 &&
+                           Math.abs(+node.dataset.lon-lon)<1e-6;
+          };
+          const paths = document.querySelectorAll('.leaflet-overlay-pane path.leaflet-interactive');
+          return pin('a',a) && pin('b',b) && paths.length===1 && paths[0].getTotalLength()>0;
+        }""", arg=[coords[0], coords[-1]])
+        assert await loc(".model-scope").is_visible()
+
     async def check(action, sid, mode):
         async with page.expect_response("**/api/compare") as info:
             await action
@@ -63,6 +102,7 @@ async def audit(page, url, report):
         await loc(".update-loading-bar").wait_for(state="hidden")
         assert await loc("#result-scenario-select").input_value() == sid
         assert "synthetic" in await loc(".source-pill").inner_text()
+        await check_map(data, raw)
         rows = loc(".compare-row-v2")
         assert await rows.count() == 3
         for i, row in enumerate(expected["results"]):
@@ -75,7 +115,11 @@ async def audit(page, url, report):
 
     async def depart(hhmm):
         await loc(".toolbar-chip").first.click()
-        await btn(hhmm).click()
+        if hhmm == "12:00":
+            await loc("#dialog-time-input").fill(hhmm)
+            await btn("Xong").click()
+        else:
+            await btn(hhmm).click()
 
     async def layout(w, h):
         await page.set_viewport_size({"width": w, "height": h})
@@ -95,12 +139,21 @@ async def audit(page, url, report):
         await page.screenshot(path=OUT/f"model-{w}.png")
 
     await check(loc("#demo-scenario-select").select_option("S01"), "S01", "motorcycle")
-    await check(depart("17:00"), "S01", "motorcycle")
+    # Traverse the four clocks in a cycle to avoid no-op inputs.
+    clocks = ["07:30", "12:00", "23:50", "17:00"]
+    matrix = set()
     for i in range(1, 11):
         sid = f"S{i:02}"
         if i != 1:
             await check(loc("#result-scenario-select").select_option(sid), sid, "motorcycle")
-        await check(radio("Ô tô").click(), sid, "passenger")
+        for mode in ("motorcycle", "passenger"):
+            if mode == "passenger":
+                await check(radio("Ô tô").click(), sid, mode)
+            for hhmm in clocks:
+                await check(depart(hhmm), sid, mode)
+                payload = report["cases"][-1]["request"]
+                assert payload["as_of"] == f"2026-12-28T{hhmm}:00+07:00", payload
+                matrix.add((sid, mode, hhmm))
         if sid == "S06":
             await loc('[data-lead-min="15"]').click()
             for w, h in [(390, 844), (360, 800), (430, 932), (1366, 768)]:
@@ -108,6 +161,9 @@ async def audit(page, url, report):
             await page.set_viewport_size(dict(width=390, height=844))
         if i < 10:
             await check(radio("Xe máy").click(), sid, "motorcycle")
+        print("verified", sid, len(matrix), flush=True)
+    assert len(matrix) == 80
+    report["matrix"] = dict(requests=len(matrix), rows=3*len(matrix), clocks=clocks)
 
     # Delay only the delivery of a genuine response, then cancel or replace the request.
     async def race(change, next_action):
@@ -164,13 +220,16 @@ async def audit(page, url, report):
         assert "mô hình AI" in report["missing_model"]
         await page.screenshot(path=OUT/"missing.png")
     await check(btn("Thử lại").click(), "S02", "passenger")
-    for kind in ("no_route", "server500", "disconnected", "wrong_source"):
+    for kind in ("no_route", "server500", "disconnected", "wrong_source", "wrong_pin"):
         async def negative(route):
             if kind == "disconnected":
                 await route.abort()
-            elif kind == "wrong_source":
+            elif kind in ("wrong_source", "wrong_pin"):
                 data = await (await route.fetch()).json()
-                data["dk72_response"]["source"] = "mock"
+                if kind == "wrong_pin":
+                    data["display_routes"][0]["origin"] = None
+                else:
+                    data["dk72_response"]["source"] = "mock"
                 await route.fulfill(json=data)
             else:
                 status, code = (422, "NO_ROUTE_FOR_MODE") if kind == "no_route" else (500, "SERVER_ERROR")
