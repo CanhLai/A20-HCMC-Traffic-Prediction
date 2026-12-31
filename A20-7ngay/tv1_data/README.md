@@ -1,14 +1,30 @@
-## Phase 02 · Release dành cho S01–S10
+# TV1 Data · A20 V3 · DK7.2
 
-Từ `A20-7ngay`, chạy `python -m tv1_data.demo_release --seed 120 --out tv1_data/demo_release`, `python verify.py tv1_data/demo_release` rồi `python -m tv1_data.demo_qa`. Xem [bàn giao và ranh giới holdout](PHASE02_HANDOFF.md). Bên dưới là pilot Phase 01.
+**Phase 03 đang chờ Thịnh xác nhận bàn giao** (`HOLDOUT_RELEASE_PENDING_THINH_CONFIRMATION`).
+Dữ liệu hoàn toàn mô phỏng. Nhóm chưa kiểm chứng dự báo trên giao thông thực tế TP.HCM.
 
-## Phase 02 · Mạng A/B của Thịnh
+| Mục đích | Tài liệu và lệnh |
+|---|---|
+| Tái tạo V3 và xem một hàng đến API | [D5–D6](PHASE03_HANDOFF.md) · `python -m tv1_data.phase3 development --data <thư-mục-dev>` |
+| Xem kết quả đã kiểm và giới hạn | [Nhật ký kiểm thử](evidence/phase03_readiness.md) · [Số đếm và ví dụ train](evidence/phase03_development.json) |
+| Bàn giao riêng sau khóa | [Việc của Thịnh và Lai](../handoff/PHASE03_THINH_HANDOFF.md) · `preflight` chỉ kiểm metadata. Lai dùng duy nhất `tv2_ai.phase03_evaluate` để chấm. |
+| Đối chiếu lịch sử | [Release V3](PHASE02_HANDOFF.md) · [Pilot A/B](PHASE02_HANDOFF_AB.md) |
 
-Xem [bàn giao A/B](PHASE02_HANDOFF_AB.md) và [bằng chứng A/B](evidence/phase02_release.md). QA đầy đủ chạy phía TV1. EDA đọc riêng development.csv và đối chiếu hash trong manifest.json. Không dùng A/B để train ứng dụng S01–S10.
+### Chạy V3 an toàn
+
+Dùng Python 3.12 và môi trường của dự án đã thiết lập trên checkout sạch. Từ `A20-7ngay/`, kích hoạt venv ở gốc repo và chọn thư mục đầu ra mới, trống.
+
+```bash
+python -m tv1_data.demo_release --development-only --seed 120 --out reports/private/dev03
+python -m tv1_data.phase3 development --data reports/private/dev03
+python -m unittest discover -s tv1_data/tests -v
+```
+
+Giữ `--development-only`. Quy trình sinh đầy đủ và `demo_qa` trong tài liệu Phase 02 dành cho bên giữ dữ liệu. Không dùng chúng để tái tạo gói bàn giao. V3 có 115 cạnh S01–S10 vùng A và 30 cạnh B1–B3 vùng B. Mạng A/B 20 cạnh bên dưới chỉ phục vụ pilot và QA hợp đồng.
 
 ---
 
-# Thịnh — Data / Phase 01 / DK7.2
+## Pilot A/B của Thịnh · Phase 01–02
 
 Bộ pilot mô phỏng để kiểm hợp đồng và bàn giao Data–AI. Chưa có dữ liệu giao thông quan sát, tuyến thật của Khoa hoặc bằng chứng quyền đi theo xe. `fixture=false` nghĩa là bộ dữ liệu được sinh độc lập bởi pipeline này, **không có nghĩa là dữ liệu thật**; `source=synthetic` luôn được giữ.
 
@@ -18,7 +34,7 @@ Chạy từ thư mục `A20-7ngay/`, Python 3.10+ và thư viện chuẩn:
 python -m tv1_data.generate --seed 120 --out tv1_data/pilot
 python verify.py tv1_data/pilot
 python -m tv1_data.qa tv1_data/pilot
-python -m unittest discover -s tv1_data/tests -v
+python -m unittest tv1_data.tests.test_data tv1_data.tests.test_release_eda -v
 ```
 
 Chạy lại trọn bộ kiểm tra, lưu stdout/stderr và mã thoát vào `tv1_data/evidence/`:
@@ -85,9 +101,9 @@ Thứ tự: `length_m, mid_lat, mid_lon, motorcycle, weekday, is_weekend, time_s
 
 ## Tách tập và bàn giao
 
-Tách toàn bộ theo ngày, run và pair; train < val < cal < test_time. B độc lập cả tọa độ và edge ID với A. Stress có ngày riêng, chỉ kiểm logic. `development.csv` chỉ chứa train/val/cal (672 hàng). **Bàn giao cho Lai `edges.csv`, `development.csv`, `manifest.json` và tài liệu; giữ `traversals.csv` ở phía Data đến khi khóa model.** Đây là quy trình giữ nhãn, không phải cơ chế bảo mật: người có generator vẫn có thể sinh lại.
+Tách toàn bộ theo ngày, run và pair; train < val < cal < test_time. B độc lập cả tọa độ và edge ID với A. Stress có ngày riêng, chỉ kiểm logic. `development.csv` chỉ chứa train/val/cal (672 hàng). **Bàn giao cho Lai `edges.csv`, `development.csv`, `manifest.json` và tài liệu; giữ `traversals.csv` của pilot ở phía Data, tách khỏi quy trình V3.** Đây là quy trình giữ nhãn, không phải cơ chế bảo mật: người có generator vẫn có thể sinh lại.
 
-`pilot/` và `release/` được bỏ qua trong Git theo bộ khởi động; clone mới phải chạy generator. Code, config, manifest bằng chứng, QA, 10 hàng train và logs nằm ngoài các thư mục bị bỏ qua, sẵn sàng đưa vào commit. Không commit nhãn holdout. Chưa sinh release phase 2. Khi nhóm sẵn sàng, cùng pipeline hỗ trợ:
+`pilot/` và `release/` được bỏ qua trong Git theo bộ khởi động; clone mới phải chạy generator. Code, config, manifest bằng chứng, QA, 10 hàng train và logs nằm ngoài các thư mục bị bỏ qua, sẵn sàng đưa vào commit. Không commit nhãn holdout. Bản full của pilot Phase 02 đã có [bằng chứng riêng](evidence/phase02_release.md). Tái tạo pilot full bằng lệnh sau.
 
 ```powershell
 python -m tv1_data.generate --seed 120 --full --out tv1_data/release

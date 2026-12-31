@@ -1,0 +1,238 @@
+{
+  "status": "DEVELOPMENT_ONLY",
+  "holdout_files_opened": false,
+  "network_version": "a20-synthetic-10-v1",
+  "simulator_version": "demo-flow-1",
+  "seed": 120,
+  "schema": "DK7.2",
+  "feature_order": [
+    "length_m",
+    "mid_lat",
+    "mid_lon",
+    "motorcycle",
+    "weekday",
+    "is_weekend",
+    "time_sin",
+    "time_cos"
+  ],
+  "model_version": "dk72-demo-tree-v1",
+  "nodes_sha256": "e92f1666d6b3b4e8edfbc8044f42aea82f956293755ff7214cbec7f3eac3b6bb",
+  "b0_sha256": "acad46c1fd545c0448b39dc5d9137e829a194612cafd7373d7991edcb4eb3264",
+  "lock_sha256": "e05ec3f3b10b6fe3bec1a2673a24139c958cb2703fb59b7d37c85b3311c547d6",
+  "edges_sha256": "19709301a2a66496acfa3bdf3a3bc39da64cbafccf080a0f01489d83784e6cc1",
+  "development_sha256": "4c53292590eb242e1538d8b47ce9199706a6186c043738d2911b8765e8a41e1c",
+  "edges_by_area": {
+    "A": 115,
+    "B": 30
+  },
+  "observed_development": {
+    "train": {
+      "days": [
+        "2026-01-05",
+        "2026-01-06",
+        "2026-01-07",
+        "2026-01-08",
+        "2026-01-09",
+        "2026-01-10",
+        "2026-01-11",
+        "2026-01-12",
+        "2026-01-13",
+        "2026-01-14",
+        "2026-01-15",
+        "2026-01-16",
+        "2026-01-17",
+        "2026-01-18"
+      ],
+      "trips": 9520,
+      "rows": 109480,
+      "area": "A",
+      "rows_by_mode": {
+        "motorcycle": 54740,
+        "passenger": 54740
+      },
+      "trips_by_mode": {
+        "motorcycle": 4760,
+        "passenger": 4760
+      }
+    },
+    "val": {
+      "days": [
+        "2026-01-19",
+        "2026-01-20",
+        "2026-01-21",
+        "2026-01-22",
+        "2026-01-23",
+        "2026-01-24",
+        "2026-01-25"
+      ],
+      "trips": 4760,
+      "rows": 54740,
+      "area": "A",
+      "rows_by_mode": {
+        "motorcycle": 27370,
+        "passenger": 27370
+      },
+      "trips_by_mode": {
+        "motorcycle": 2380,
+        "passenger": 2380
+      }
+    },
+    "cal": {
+      "days": [
+        "2026-01-26",
+        "2026-01-27",
+        "2026-01-28",
+        "2026-01-29",
+        "2026-01-30",
+        "2026-01-31",
+        "2026-02-01"
+      ],
+      "trips": 4760,
+      "rows": 54740,
+      "area": "A",
+      "rows_by_mode": {
+        "motorcycle": 27370,
+        "passenger": 27370
+      },
+      "trips_by_mode": {
+        "motorcycle": 2380,
+        "passenger": 2380
+      }
+    }
+  },
+  "expected_only": {
+    "test_time": {
+      "days": [
+        "2026-02-02",
+        "2026-02-03",
+        "2026-02-04",
+        "2026-02-05",
+        "2026-02-06",
+        "2026-02-07",
+        "2026-02-08"
+      ],
+      "trips": 4760,
+      "rows": 54740,
+      "area": "A",
+      "rows_by_mode": {
+        "motorcycle": 27370,
+        "passenger": 27370
+      },
+      "trips_by_mode": {
+        "motorcycle": 2380,
+        "passenger": 2380
+      }
+    },
+    "test_area": {
+      "days": [
+        "2026-02-09",
+        "2026-02-10",
+        "2026-02-11",
+        "2026-02-12",
+        "2026-02-13",
+        "2026-02-14",
+        "2026-02-15"
+      ],
+      "trips": 1428,
+      "rows": 14280,
+      "area": "B",
+      "rows_by_mode": {
+        "motorcycle": 7140,
+        "passenger": 7140
+      },
+      "trips_by_mode": {
+        "motorcycle": 714,
+        "passenger": 714
+      }
+    },
+    "stress": {
+      "days": [
+        "2026-02-16",
+        "2026-02-17"
+      ],
+      "trips": 1360,
+      "rows": 15640,
+      "area": "A",
+      "rows_by_mode": {
+        "motorcycle": 7820,
+        "passenger": 7820
+      },
+      "trips_by_mode": {
+        "motorcycle": 680,
+        "passenger": 680
+      }
+    }
+  },
+  "example": {
+    "split": "train",
+    "pair_id": "120:2026-01-05:450:motorcycle:S01",
+    "seq": 0,
+    "edge_id": "S01:R0:seg0000",
+    "features": {
+      "length_m": 72.56648,
+      "mid_lat": 10.77275655,
+      "mid_lon": 106.69779475,
+      "motorcycle": 1,
+      "weekday": 0,
+      "is_weekend": 0,
+      "time_sin": 0.9238795325112867,
+      "time_cos": -0.3826834323650897
+    },
+    "label_s": [
+      31.768484,
+      31.768484
+    ],
+    "prediction_s": [
+      44.256415166988354,
+      41.21403688716117
+    ],
+    "api_request": {
+      "input_type": "sample",
+      "scenario_id": "S01",
+      "mode": "motorcycle",
+      "as_of": "2026-01-05T07:30:00+07:00"
+    },
+    "dk72_response": {
+      "schema": "DK7.2",
+      "source": "synthetic",
+      "feature_profile": "geometry_core",
+      "status": "single_route",
+      "advice": null,
+      "results": [
+        {
+          "route_id": "R0",
+          "lead_min": 0,
+          "depart_at": "2026-01-05T07:30:00+07:00",
+          "arrive_at": "2026-01-05T07:36:06.286771+07:00",
+          "length_m": 600.594,
+          "travel_s": 366.287,
+          "heavy_s": 341.107,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 15,
+          "depart_at": "2026-01-05T07:45:00+07:00",
+          "arrive_at": "2026-01-05T07:50:55.689967+07:00",
+          "length_m": 600.594,
+          "travel_s": 355.69,
+          "heavy_s": 295.863,
+          "eta_low_s": null,
+          "eta_high_s": null
+        },
+        {
+          "route_id": "R0",
+          "lead_min": 30,
+          "depart_at": "2026-01-05T08:00:00+07:00",
+          "arrive_at": "2026-01-05T08:03:37.438128+07:00",
+          "length_m": 600.594,
+          "travel_s": 217.438,
+          "heavy_s": 141.214,
+          "eta_low_s": null,
+          "eta_high_s": null
+        }
+      ]
+    }
+  }
+}

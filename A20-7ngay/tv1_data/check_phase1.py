@@ -24,7 +24,8 @@ def main():
         ["-m", "tv1_data.generate", "--seed", "120", "--out", "tv1_data/pilot"],
         ["verify.py", "tv1_data/pilot"],
         ["-m", "tv1_data.qa", "tv1_data/pilot", "--out", "tv1_data/evidence/pilot_qa.json"],
-        ["-m", "unittest", "discover", "-s", "tv1_data/tests", "-v"],
+        # Pilot checks remain usable before the V3 environment and artifacts exist.
+        ["-m", "unittest", "tv1_data.tests.test_data", "tv1_data.tests.test_release_eda", "-v"],
         ["-m", "tv1_data.audit_probe", "--route", "sample/route_geometry_fixture.json",
          "--out", "tv1_data/evidence/fixture_optional_coverage.json"],
     ]
