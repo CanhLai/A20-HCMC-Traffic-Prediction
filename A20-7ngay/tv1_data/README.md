@@ -1,4 +1,9 @@
-# Thịnh — Data / Phase 01 / DK7.2
+# Thịnh — Data / DK7.2
+
+Phase 02 đã có release mô phỏng: xem [PHASE02_HANDOFF.md](PHASE02_HANDOFF.md).
+Phase 03 có công cụ đánh giá sau khóa model và hướng dẫn tái tạo:
+[PHASE03_HANDOFF.md](PHASE03_HANDOFF.md). Chưa có model/B0 đã khóa từ Lai,
+nên chưa công bố kết quả test cuối hoặc xác nhận hoàn tất Gate 03.
 
 Bộ pilot mô phỏng để kiểm hợp đồng và bàn giao Data–AI. Chưa có dữ liệu giao thông quan sát, tuyến thật của Khoa hoặc bằng chứng quyền đi theo xe. `fixture=false` nghĩa là bộ dữ liệu được sinh độc lập bởi pipeline này, **không có nghĩa là dữ liệu thật**; `source=synthetic` luôn được giữ.
 
@@ -77,7 +82,7 @@ Thứ tự: `length_m, mid_lat, mid_lon, motorcycle, weekday, is_weekend, time_s
 
 Tách toàn bộ theo ngày, run và pair; train < val < cal < test_time. B độc lập cả tọa độ và edge ID với A. Stress có ngày riêng, chỉ kiểm logic. `development.csv` chỉ chứa train/val/cal (672 hàng). **Bàn giao cho Lai `edges.csv`, `development.csv`, `manifest.json` và tài liệu; giữ `traversals.csv` ở phía Data đến khi khóa model.** Đây là quy trình giữ nhãn, không phải cơ chế bảo mật: người có generator vẫn có thể sinh lại.
 
-`pilot/` và `release/` được bỏ qua trong Git theo bộ khởi động; clone mới phải chạy generator. Code, config, manifest bằng chứng, QA, 10 hàng train và logs nằm ngoài các thư mục bị bỏ qua, sẵn sàng đưa vào commit. Không commit nhãn holdout. Chưa sinh release phase 2. Khi nhóm sẵn sàng, cùng pipeline hỗ trợ:
+`pilot/` và `release/` được bỏ qua trong Git theo bộ khởi động; clone mới phải chạy generator. Code, config, manifest bằng chứng, QA, 10 hàng train và logs nằm ngoài các thư mục bị bỏ qua, sẵn sàng đưa vào commit. Không commit nhãn holdout. Release Phase 2 đã được sinh tại workspace; tái tạo bằng:
 
 ```powershell
 python -m tv1_data.generate --seed 120 --full --out tv1_data/release
