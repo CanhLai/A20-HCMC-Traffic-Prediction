@@ -1,1 +1,3 @@
-# Python >=3.10; standard library only. No pip dependencies.
+# Phase 01/02 pilot: Python >=3.10, standard library only.
+# Phase 03 uses the locked TV2 stack. From the repo root use Python 3.12
+# and scripts/demo.py setup on a fresh clone. See PHASE03_HANDOFF.md.
