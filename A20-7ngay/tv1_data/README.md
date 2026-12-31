@@ -5,6 +5,7 @@ Dữ liệu hoàn toàn mô phỏng. Nhóm chưa kiểm chứng dự báo trên 
 
 | Mục đích | Tài liệu và lệnh |
 |---|---|
+| Chuẩn bị 03/01/2027 | [Phiếu bàn giao và lệnh](../handoff/PHASE03_THINH_HANDOFF.md) · [Bảng trống](PHASE03_RESULTS_TEMPLATE.md) · [Phân công và Gate 03](PHASE03_GATE_CHECKLIST.md) |
 | Tái tạo V3 và xem một hàng đến API | [D5–D6](PHASE03_HANDOFF.md) · `python -m tv1_data.phase3 development --data <thư-mục-dev>` |
 | Xem kết quả đã kiểm và giới hạn | [Nhật ký kiểm thử](evidence/phase03_readiness.md) · [Số đếm và ví dụ train](evidence/phase03_development.json) |
 | Bàn giao riêng sau khóa | [Việc của Thịnh và Lai](../handoff/PHASE03_THINH_HANDOFF.md) · `preflight` chỉ kiểm metadata. Lai dùng duy nhất `tv2_ai.phase03_evaluate` để chấm. |

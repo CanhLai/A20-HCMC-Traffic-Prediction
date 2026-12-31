@@ -69,7 +69,7 @@ class TransferTests(unittest.TestCase):
 
     def test_prior_attempt_blocks_even_if_interrupted(self):
         ai.PRIVATE.mkdir()
-        for name in ("official.jsonl", "holdout_evaluation.json"):
+        for name in ("official.jsonl", "holdout_evaluation.json", "aggregates.json", "summary.md"):
             path = ai.PRIVATE / name
             path.touch()
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Prior official"):
