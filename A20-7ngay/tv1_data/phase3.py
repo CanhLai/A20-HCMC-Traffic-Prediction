@@ -10,6 +10,7 @@ from shared import contract as dk
 from tv1_data.demo_release import DEV, make_network
 from tv1_data.generate import HERE, digest
 from tv1_data.qa import require
+from tv1_data.phase3_tables import write_summary
 from tv2_ai import phase03_evaluate as ai
 from tv2_ai import predictor
 from tv2_ai.evaluate import fit_b0
@@ -130,7 +131,7 @@ def preflight(folder, receipt_sha256, no_prior_run):
     """Receiver check only. No label hashing, reservation, receipt creation or evaluation."""
     lock, _, ref = locked_release()
     require(no_prior_run is True, "Confirm no previous attempt with TV1 across all machines")
-    for name in ("official.jsonl", "holdout_evaluation.json"):
+    for name in ("official.jsonl", "holdout_evaluation.json", "aggregates.json", "summary.md"):
         path = ai.PRIVATE / name
         require(not path.exists() and not path.is_symlink(), "Prior official attempt or result")
     require(re.fullmatch(r"[0-9a-f]{64}", receipt_sha256 or ""),
@@ -179,7 +180,7 @@ def reconcile_counts(report, ref):
                 checked_splits=list(ai.HOLDOUT_SPLITS))
 
 
-def reconcile(path, receipt_sha256):
+def reconcile(path, receipt_sha256, *, summary_md=False):
     lock, _, ref = locked_release()
     require(re.fullmatch(r"[0-9a-f]{64}", receipt_sha256 or ""),
             "Independent receipt SHA-256 required")
@@ -192,7 +193,14 @@ def reconcile(path, receipt_sha256):
     require(all(report.get(k) == v for k, v in required.items()), "Wrong report provenance")
     require(all("failure_cases" not in block for block in report["splits"].values()),
             "Use Lai's aggregate export only")
-    return reconcile_counts(report, ref)
+    result = reconcile_counts(report, ref)
+    if summary_md:
+        # Project the same validated object. Never reopen the input or the detailed report.
+        require(report.get("model_locked") is True and report.get("model_frozen_verified") is True
+                and "is_fixture_dry_run" not in report, "Expected a frozen model report")
+        write_summary(report["splits"], lock["phase02_validation_reference"], ai.PRIVATE)
+        result["summary_written"] = True
+    return result
 
 
 def main(argv=None):
@@ -208,12 +216,14 @@ def main(argv=None):
     review = commands.add_parser("reconcile", help="Check sample counts in TV2 aggregate JSON")
     review.add_argument("--report", type=Path, required=True)
     review.add_argument("--receipt-sha256", required=True)
+    review.add_argument("--summary-md", action="store_true",
+                        help="Write aggregate tables to reports/private/phase03/summary.md once")
     args = parser.parse_args(argv)
     try:
         if args.action == "development":
             report = development(args.data)
         elif args.action == "reconcile":
-            report = reconcile(args.report, args.receipt_sha256)
+            report = reconcile(args.report, args.receipt_sha256, summary_md=args.summary_md)
         else:
             report = preflight(args.data, args.receipt_sha256, args.confirm_no_prior_run)
     except (ValueError, KeyError, OSError, TypeError, AttributeError, predictor.ModelError) as exc:
